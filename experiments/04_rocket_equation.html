@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 04 · 推进剂翻倍，速度增量也会翻倍吗？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
+  <title>实验 04 · 油箱越加满，越飞不出去 | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -15,12 +15,12 @@
         <div class="stage-header">
           <div class="stage-title">
             <span class="live-dot" id="live-dot"></span>
-            <span>推进剂质量与理想速度增量</span>
+            <span>火箭结构剖面 & 齐奥尔科夫斯基速度极限曲线</span>
           </div>
           <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>推进剂与 Δv</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>7.80 km/s 目标线</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>单级 Δv 上限</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>当前燃料与速度</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>7.80 km/s 入轨线</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>单级物理死墙</span>
           </div>
         </div>
 
@@ -30,19 +30,19 @@
 
         <div class="telemetry-bar">
           <div class="tele-item">
-            <div class="tele-label">推进剂质量 / 级数</div>
+            <div class="tele-label">燃料总重 / 级数</div>
             <div class="tele-val" id="t-fuel">40 t · 1 级</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">初始总质量（含空壳）</div>
+            <div class="tele-label">起飞总重（含空壳）</div>
             <div class="tele-val" id="t-mass">50.4 t</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">累计速度增量 Δv</div>
+            <div class="tele-label">最终速度 Δv</div>
             <div class="tele-val accent" id="t-dv">0.00 km/s</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">距目标 Δv (7.80)</div>
+            <div class="tele-label">距离入轨 (7.80)</div>
             <div class="tele-val warn" id="t-gap">-2.75 km/s</div>
           </div>
         </div>
@@ -50,17 +50,17 @@
 
       <aside class="card panel-card">
         <div>
-          <div class="panel-kicker">02 · 改变速度</div>
-          <h1 class="panel-heading">推进剂翻倍，速度增量也会翻倍吗？</h1>
+          <div class="panel-kicker">展区二 · 怎么在太空「去」</div>
+          <h1 class="panel-heading">油箱越加满，越飞不出去</h1>
           <p class="panel-lead">
-            载荷固定为 5 吨，目标是让理想速度增量 Δv 达到 <strong>7.80 km/s</strong>。先给单级火箭加推进剂，再用相同推进剂试试分级。
+            把 5 吨卫星送入近地轨道需要 <strong>7.80 km/s</strong> 的速度。试着不断加大油箱加满燃料，看看单级火箭到底能不能飞进太空！
           </p>
         </div>
 
         <div class="control-group">
           <div class="control-row">
             <div class="control-label-line">
-              <span>推进剂质量（每吨配 0.135 吨结构）</span>
+              <span>燃料质量（每加 1 吨油需配 0.135 吨油箱空壳）</span>
               <span class="control-num" id="fuel-readout">40 t</span>
             </div>
             <input type="range" id="fuel-slider" min="20" max="640" step="10" value="40" />
@@ -73,7 +73,7 @@
           </div>
 
           <div class="preset-row">
-            <button class="preset-btn" id="double-btn" type="button">推进剂翻倍 ×2</button>
+            <button class="preset-btn" id="double-btn" type="button">燃料翻倍 ×2</button>
             <button class="preset-btn active" data-stage="1">1 级（不扔油箱）</button>
             <button class="preset-btn" id="stage2-btn" data-stage="2">2 级（分级抛壳）</button>
             <button class="preset-btn" data-stage="3">3 级（多级抛壳）</button>
@@ -90,26 +90,24 @@
         </div>
 
         <div class="feedback-box info" id="feedback-box">
-          <strong>从单级、40 吨推进剂开始</strong>
-          先点火，再点「推进剂翻倍」。对比两次 Δv，能达到原来的两倍吗？
+          <strong>先按“推力不够就加大油箱”的直觉试试</strong>
+          当前是 1 级火箭、40 吨燃料。点 <strong>点火试飞</strong>，速度不够就狂点 <strong>燃料翻倍 ×2</strong> 看看会发生什么！
         </div>
 
         <details class="principle-box">
-          <summary>原理、假设与资料</summary>
+          <summary>背后物理原理与真实航天案例</summary>
           <div class="principle-body">
-            <p><strong>同样的推进剂，为什么分级更有用？</strong></p>
-            <p>推进剂越多，储箱也越重。单级火箭燃烧结束时还带着全部空壳，初始质量与燃尽质量的比值逐渐接近上限。增加推进剂仍能提高理想速度增量，但收益越来越小。</p>
-            <p>本关固定载荷为 5 吨，有效排气速度为 3.20 km/s，每吨推进剂对应 0.135 吨结构。两级按 70% 和 30% 分配推进剂，三级按 58%、28%、14% 分配。前一级烧完后抛掉空壳，后一级就少带了一部分质量。</p>
-            <div class="formula-chip">每级 Δv = 排气速度 × ln(点火前质量 / 抛壳前的燃尽质量)</div>
-            <p><strong>模型边界</strong>　各级 Δv 相加。按本关参数，单级上限约 6.81 km/s。目标 7.80 km/s 是教学设定，省略重力损失、气动阻力和飞行方向，不能凭它判定实际入轨。</p>
-            <p class="sources"><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/ideal-rocket-equation/" target="_blank" rel="noopener noreferrer">NASA · 理想火箭方程 ↗</a></p>
+            <p><strong>1. 燃料的指数级“自重税”。</strong>你每多加一吨燃料，火箭前面就得先多烧几吨燃料去把这新加的燃料和它的金属储箱抬上天。随着燃料增加，边际收益按对数断崖式暴跌。</p>
+            <p><strong>2. 单级火箭存在不可逾越的物理死墙。</strong>只要储箱结构系数 ε = 13.5% 且喷气速度 v_e = 3.20 km/s，哪怕把整个地球的燃料都塞进一级火箭里，质量比极限也只有 (1+ε)/ε ≈ 8.41，速度死死锁死在 <strong>6.81 km/s</strong>，永远摸不到 7.80 km/s 入轨线！</p>
+            <div class="formula-chip">Δv = v_e · ln(m₀ / m_f)　|　单级上限 = v_e · ln((1+ε)/ε) = 6.81 km/s</div>
+            <p><strong>真实航天案例：</strong>这就是为什么从土星五号到长征五号、猎鹰 9 号，所有入轨火箭都必须做成<strong>多级火箭</strong>——烧完一段立刻把沉重的空油箱和发动机扔进大海，让上面的轻盈级轻松冲破第一宇宙速度。</p>
           </div>
         </details>
       </aside>
     </div>
   </main>
 
-  <script src="../shared.js?v=0.3.0"></script>
+  <script src="../shared.js"></script>
   <script>
     LabCore.renderTopbar("04");
 
@@ -133,6 +131,7 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
 
     const tFuel = document.getElementById("t-fuel");
     const tMass = document.getElementById("t-mass");
@@ -147,15 +146,8 @@
       curDv: 0,
       revealWall: false,
       testedPts: [], // { fuel, dv, stages }
+      rafId: null
     };
-
-    const playback = LabCore.createPlayback({
-      state, finish: finishBurn,
-      hz: 60, step: loop, start: startBurn,
-      render: () => { updateStaticReadouts(); draw(); },
-      summary: "1× · 全程 12 秒",
-      caption: () => `第 ${Math.min(state.stages, 1 + Math.floor(state.burnProg * state.stages))} 级 · 演示进度 ${Math.floor(100 * state.burnProg)}%`
-    });
 
     function calcBreakdown(fuel, stages) {
       const sp = SPLITS[stages];
@@ -182,7 +174,7 @@
       fuelReadout.textContent = `${state.fuel} t`;
       tFuel.textContent = `${state.fuel} t · ${state.stages} 级`;
       tMass.textContent = `${res.totalMass.toFixed(1)} t`;
-      const dispDv = state.phase === "idle" ? res.totalDv : state.curDv;
+      const dispDv = state.phase === "idle" ? 0 : state.curDv;
       tDv.textContent = `${dispDv.toFixed(2)} km/s`;
       tDv.className = "tele-val " + (dispDv >= TARGET_DV ? "ok" : dispDv > 0 ? "warn" : "accent");
       const gap = res.totalDv - TARGET_DV;
@@ -191,12 +183,6 @@
     }
 
     function setFuel(f) {
-      if (playback.mode !== "ready") {
-        playback.reset();
-        state.phase = "idle";
-        feedbackBox.className = "feedback-box info";
-        feedbackBox.textContent = "推进剂质量已改变。点击点火，用新参数开始。";
-      }
       state.fuel = Math.max(20, Math.min(640, Math.round(f / 10) * 10));
       fuelSlider.value = state.fuel;
       if (state.phase === "done") state.phase = "idle";
@@ -225,31 +211,34 @@
     });
 
     function startBurn() {
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       state.phase = "burning";
       state.burnProg = 0;
       state.curDv = 0;
+      liveDot.classList.add("running");
       feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>点火试飞中（${state.stages} 级 · ${state.fuel} t 推进剂）</strong>观察左侧油箱消耗与抛壳动作，以及右侧速度曲线的增长……`;
-      playback.begin();
+      feedbackBox.innerHTML = `<strong>点火试飞中（${state.stages} 级 · ${state.fuel} t 燃料）</strong>观察左侧油箱消耗与抛壳动作，以及右侧速度曲线的增长……`;
+      loop();
     }
 
     function resetAll() {
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       state.phase = "idle";
       state.burnProg = 0;
       state.curDv = 0;
       state.revealWall = false;
       state.testedPts = [];
+      liveDot.classList.remove("running");
       stage2Btn.classList.remove("highlight");
       setStages(1);
       setFuel(40);
       feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>从单级、40 吨推进剂开始</strong>点火后记下 Δv，再点「推进剂翻倍」。比较每次的增量。`;
+      feedbackBox.innerHTML = `<strong>先按“推力不够就加大油箱”的直觉试试</strong>当前是 1 级火箭、40 吨燃料。点 <strong>点火试飞</strong>，速度不够就狂点 <strong>燃料翻倍 ×2</strong> 看看会发生什么！`;
       draw();
     }
 
     function finishBurn() {
+      liveDot.classList.remove("running");
       state.phase = "done";
       const res = calcBreakdown(state.fuel, state.stages);
       state.curDv = res.totalDv;
@@ -261,8 +250,8 @@
         stage2Btn.classList.remove("highlight");
         feedbackBox.className = "feedback-box win";
         feedbackBox.innerHTML = `
-          <strong>达到本关目标！理想 Δv = ${res.totalDv.toFixed(2)} km/s</strong>
-          保持 ${state.fuel} 吨推进剂不变，换成单级再对比。分级让后面的发动机少推了几段空壳。
+          <strong>突破第一宇宙速度！最终 Δv = ${res.totalDv.toFixed(2)} km/s（成功入轨）</strong>
+          ${state.stages} 级火箭仅用 ${state.fuel} 吨燃料就甩掉空油箱轻装上阵，轻松跨过 7.80 km/s 入轨线——比单级塞满 640 吨油还要快得多！
           <div>${LabCore.nextLinkHtml("04")}</div>
         `;
       } else {
@@ -270,23 +259,23 @@
           state.revealWall = true;
           stage2Btn.classList.add("highlight");
           feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>单级火箭增益有限。推进剂塞到 ${state.fuel} 吨，理想 Δv 仅为 ${res.totalDv.toFixed(2)} km/s</strong>
-            按本关结构比例，单级理想 Δv 上限为 ${WALL_1STAGE.toFixed(2)} km/s。试试<strong>两级</strong>，看看提前抛掉结构能省下多少质量。`;
+          feedbackBox.innerHTML = `<strong>撞上物理死墙！燃料塞到 ${state.fuel} 吨，速度却卡死在 ${res.totalDv.toFixed(2)} km/s</strong>
+            单级火箭的理论天花板只有 <strong>${WALL_1STAGE.toFixed(2)} km/s</strong>，因为新加的燃料几乎全用来背“更多的油箱空壳”了。点击亮起的 <strong>2 级（分级抛壳）</strong> 破局！`;
         } else if (state.stages === 1) {
           feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>理想 Δv 为 ${res.totalDv.toFixed(2)} km/s，低于目标。</strong>
-            点击<strong>推进剂翻倍</strong>，比较前后两次 Δv。`;
+          feedbackBox.innerHTML = `<strong>速度只有 ${res.totalDv.toFixed(2)} km/s，还没够到 7.80 km/s</strong>
+            按地面直觉，多点几次 <strong>燃料翻倍 ×2</strong>，看看把油箱撑爆能不能把速度顶上去！`;
         } else {
           feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>${state.stages} 级火箭的理想 Δv 为 ${res.totalDv.toFixed(2)} km/s。</strong>仍低于 7.80 km/s。把推进剂调到 160 吨再点火试试。`;
+          feedbackBox.innerHTML = `<strong>${state.stages} 级火箭达到 ${res.totalDv.toFixed(2)} km/s，离 7.80 km/s 只差一点点！</strong>把燃料调到 120～160 吨就能轻松入轨。`;
         }
       }
       updateStaticReadouts();
       draw();
     }
 
-    function loop(dt, tick) {
-      state.burnProg = Math.min(1, tick / (12 * 60));
+    function loop() {
+      state.burnProg += 0.022;
       const res = calcBreakdown(state.fuel, state.stages);
       // Compute instantaneous dv at burnProg
       const totalSegs = state.stages;
@@ -301,8 +290,13 @@
       accDv += VE * Math.log(seg.m0 / curM);
       state.curDv = accDv;
 
+      updateStaticReadouts();
+      draw();
+
       if (state.burnProg >= 1) {
-        return true;
+        finishBurn();
+      } else {
+        state.rafId = requestAnimationFrame(loop);
       }
     }
 
@@ -335,8 +329,8 @@
       for (let i = 0; i < state.stages; i++) {
         const sh = bodyH * sp[i];
         const sw = bodyW * (1 - i * 0.14);
-        const burned = segFloat >= i + 1;
-        const active = state.phase === "burning" && segFloat >= i && segFloat < i + 1;
+        const burned = segFloat > i + 1;
+        const active = state.phase === "burning" && segFloat >= i && segFloat <= i + 1;
         const localFrac = burned ? 1 : active ? segFloat - i : 0;
 
         // If jettisoned (burned and not top stage)
@@ -403,7 +397,7 @@
       ctx.fillStyle = "rgba(148,163,184,0.85)";
       ctx.font = "600 11.5px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`当前火箭：${state.stages} 级 · ${state.fuel} t 推进剂`, rx, h - 18);
+      ctx.fillText(`当前火箭：${state.stages} 级 · ${state.fuel} t 燃料`, rx, h - 18);
       ctx.textAlign = "left";
 
       // --- RIGHT: Tsiolkovsky Curve Chart ---
@@ -430,8 +424,8 @@
       }
       ctx.fillStyle = "rgba(226,232,240,0.85)";
       ctx.font = "600 11.5px sans-serif";
-      ctx.fillText("理想速度增量 Δv (km/s)", gx, gy - 14);
-      ctx.fillText("推进剂总质量 (吨)", gx + gw - 85, gy + gh + 32);
+      ctx.fillText("最终速度 Δv (km/s)", gx, gy - 14);
+      ctx.fillText("燃料总质量 (吨)", gx + gw - 85, gy + gh + 32);
 
       [0, 160, 320, 480, 640].forEach((f) => {
         const xx = xOf(f);
@@ -451,7 +445,7 @@
       ctx.stroke();
       ctx.fillStyle = "#34d399";
       ctx.font = "700 11px sans-serif";
-      ctx.fillText("7.80 km/s Δv 目标线", gx + 6, yOf(TARGET_DV) - 6);
+      ctx.fillText("7.80 km/s 近地轨道入轨线", gx + 6, yOf(TARGET_DV) - 6);
       ctx.restore();
 
       // 1-stage asymptotic red wall (revealed after trap or when >=2 stages)
@@ -466,7 +460,7 @@
         ctx.stroke();
         ctx.fillStyle = "#f87171";
         ctx.font = "700 11px sans-serif";
-        ctx.fillText(`单级 Δv 上限 ${WALL_1STAGE.toFixed(2)} km/s`, gx + 6, yOf(WALL_1STAGE) - 5);
+        ctx.fillText(`单级物理极限死墙 ${WALL_1STAGE.toFixed(2)} km/s`, gx + 6, yOf(WALL_1STAGE) - 5);
         ctx.restore();
       }
 
@@ -511,7 +505,7 @@
     launchBtn.addEventListener("click", startBurn);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
         e.preventDefault();
         startBurn();
       } else if (e.key === "r" || e.key === "R") {

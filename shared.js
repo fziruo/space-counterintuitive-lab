@@ -5,82 +5,82 @@
   const EXPERIMENTS = [
     {
       id: "01",
-      zone: "01 · 绕地飞行",
+      zone: "展区一 · 怎么在太空「动」",
       zoneKey: "motion",
-      title: "飞到 600 公里高，为什么还会掉下来？",
-      shortTitle: "01 入轨方向",
-      trap: "同样的速度，朝上飞和横着飞，哪一种能绕地球一圈？",
-      concept: "横向速度与自由落体",
+      title: "垂直上天，垂直摔死",
+      shortTitle: "01 垂直上天垂直摔死",
+      trap: "直觉觉得去 400 km 高空，垂直往上飞最近最省油。",
+      concept: "入轨与横向高速自由落体",
       file: "01_orbit_launch.html"
     },
     {
       id: "02",
-      zone: "01 · 绕地飞行",
+      zone: "展区一 · 怎么在太空「动」",
       zoneKey: "motion",
-      title: "追前面的卫星，先加速还是先减速？",
-      shortTitle: "02 追赶卫星",
-      trap: "两颗卫星在同一条圆轨道上。你只许点火一次，飞完一圈后能靠近多少？",
-      concept: "轨道周期与调相",
+      title: "想追上前车，必须先踩刹车",
+      shortTitle: "02 追前车先踩刹车",
+      trap: "直觉觉得同轨追前车，当然要猛踩油门加速。",
+      concept: "轨道交会与高度-周期耦合",
       file: "02_rendezvous.html"
     },
     {
       id: "03",
-      zone: "02 · 改变速度",
+      zone: "展区二 · 怎么在太空「去」",
       zoneKey: "energy",
-      title: "朝太阳发射，为什么会擦肩而过？",
-      shortTitle: "03 飞向太阳",
-      trap: "从地球轨道出发，用同样大小的速度增量试试三个方向，哪个能逃离太阳引力束缚？",
-      concept: "角动量与太阳逃逸速度",
+      title: "把垃圾扔进太阳，比飞出太阳系还难",
+      shortTitle: "03 扔垃圾进太阳",
+      trap: "直觉觉得太阳引力巨大，瞄准它推一把就会掉进去。",
+      concept: "公转角动量与行星际逃逸",
       file: "03_sun_trash.html"
     },
     {
       id: "04",
-      zone: "02 · 改变速度",
+      zone: "展区二 · 怎么在太空「去」",
       zoneKey: "energy",
-      title: "推进剂翻倍，速度增量也会翻倍吗？",
-      shortTitle: "04 火箭分级",
-      trap: "同样多的推进剂，分级抛掉空壳能多获得多少速度增量？",
-      concept: "火箭方程与分级",
+      title: "油箱越加满，越飞不出去",
+      shortTitle: "04 油箱越加越飞不动",
+      trap: "直觉觉得推力不够就把油箱做大一倍、加满燃料。",
+      concept: "齐奥尔科夫斯基方程与分级",
       file: "04_rocket_equation.html"
     },
     {
       id: "05",
-      zone: "03 · 在轨生存",
+      zone: "展区三 · 怎么在太空「活」",
       zoneKey: "survive",
-      title: "真空里，为什么风扇救不了芯片？",
-      shortTitle: "05 真空散热",
-      trap: "芯片持续发热 150 瓦。开风扇、展开散热板、改变朝向，分别有什么用？",
-      concept: "对流与热辐射",
+      title: "零下 270℃ 的太空，芯片却中暑了",
+      shortTitle: "05 太空芯片中暑",
+      trap: "直觉觉得冰冷太空里开风扇随便一吹就能散热。",
+      concept: "真空绝热与热辐射散热",
       file: "05_thermal_vacuum.html"
     },
     {
       id: "06",
-      zone: "03 · 在轨生存",
+      zone: "展区三 · 怎么在太空「活」",
       zoneKey: "survive",
-      title: "一圈发电够用，卫星还会断电吗？",
-      shortTitle: "06 地影供电",
-      trap: "要完成四次计算。把同一项任务从地影移到日照，剩余电量会怎样变化？",
-      concept: "地影、储能与任务排班",
+      title: "发电比用电多，卫星却黑屏了",
+      shortTitle: "06 发电多却黑屏",
+      trap: "直觉觉得一圈总发电大于总耗电，绝不会断电。",
+      concept: "日照地影周期与电池上限",
       file: "06_power_eclipse.html"
     },
     {
       id: "07",
-      zone: "04 · 通信与自主决策",
+      zone: "展区四 · 怎么在太空「连与算」",
       zoneKey: "comms",
-      title: "在地球按下刹车，月球车还会走多远？",
-      shortTitle: "07 遥控月球车",
-      trap: "画面和指令在地月之间各走约 1.28 秒。让车自己决定刹车，结果会变吗？",
-      concept: "通信时延与车载决策",
+      title: "按了刹车，月球车却冲进了坑里",
+      shortTitle: "07 月球车刹车时延",
+      trap: "直觉觉得光速无线电几乎无延迟，看到再按来得及。",
+      concept: "地月双程时延与星上自主",
       file: "07_moon_delay.html"
     },
     {
       id: "08",
-      zone: "04 · 通信与自主决策",
+      zone: "展区四 · 怎么在太空「连与算」",
       zoneKey: "comms",
-      title: "卫星离得近，为什么信号很快就断了？",
-      shortTitle: "08 卫星接力",
-      trap: "十分钟下载 6 GB。你会升高一颗卫星，还是让多颗低轨卫星接力？",
-      concept: "可见时间与星座切换",
+      title: "离你越近，信号反而越留不住",
+      shortTitle: "08 低轨信号留不住",
+      trap: "直觉觉得卫星离地面越近，信号越强也越稳越久。",
+      concept: "低轨过境窗口与星座接力",
       file: "08_leo_handover.html"
     }
   ];
@@ -190,7 +190,7 @@
   function nextLinkHtml(expId) {
     const next = getNextExperiment(expId);
     if (!next) {
-      return `<a class="next-cta" href="../index.html">返回首页查看进度 →</a>`;
+      return `<a class="next-cta" href="../index.html">已全部完成 · 返回首页查看进度 →</a>`;
     }
     return `<a class="next-cta" href="./${next.file}">进入下一关：${next.shortTitle} →</a>`;
   }
@@ -212,7 +212,6 @@
       if (notify && onResize) onResize(width, height);
     }
 
-    // 首次只测量尺寸。各实验会在状态和 view 初始化后绘制第一帧。
     resize(false);
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(resize);
@@ -256,236 +255,7 @@
     }
   }
 
-  // Simulation ticks are fixed. The browser clock decides how many to run before painting.
-  function createPlayback({ state, hz, step, finish, render, start, summary, caption,
-                            canStart = () => true, onRestore = () => {} }) {
-    const canvas = document.querySelector(".canvas-wrap");
-    const controls = document.createElement("div");
-    controls.className = "playback";
-    controls.setAttribute("role", "group");
-    controls.setAttribute("aria-label", "播放控制");
-    controls.innerHTML = `
-      <label class="play-timeline">
-        <span class="time-label">演示进度</span>
-        <input type="range" class="play-seek" min="0" max="1000" step="1" value="0"
-               aria-label="演示进度" title="拖动回看或快进，松开后点击继续">
-        <span class="time-readout"></span>
-      </label>
-      <div class="play-actions">
-        <button type="button" class="play-toggle"></button>
-        <button type="button" class="play-step" title="暂停后前进约 0.25 秒的演示时间">单步</button>
-      </div>
-      <span class="play-caption"></span>
-      <div class="play-rates" role="group" aria-label="播放速度">
-        <span>速度</span>
-        ${[0.25, 0.5, 1, 2].map(n => `<button type="button" data-rate="${n}" aria-pressed="${n === 1}">${n}×</button>`).join("")}
-      </div>`;
-    canvas.after(controls);
-    const seek = controls.querySelector(".play-seek");
-    const readout = controls.querySelector(".time-readout");
-    const feedback = document.getElementById("feedback-box");
-    const toggle = controls.querySelector(".play-toggle");
-    const single = controls.querySelector(".play-step");
-    const label = controls.querySelector(".play-caption");
-    const speeds = controls.querySelectorAll("[data-rate]");
-    const dot = document.getElementById("live-dot");
-    let mode = "ready", speed = 1, frame = null, last = 0, fraction = 0, ticks = 0;
-
-    // Only store the start and the actions that change a run. A seek restores
-    // the nearest checkpoint and replays the same fixed model steps, never video.
-    const checkpoints = new Map();
-    let limit = 0, openEnded = false;
-
-    function savePoint() {
-      checkpoints.set(ticks, {
-        model: structuredClone(state),
-        message: feedback.innerHTML,
-        style: feedback.className
-      });
-    }
-
-    function restorePoint(tick) {
-      const point = checkpoints.get(tick);
-      Object.assign(state, structuredClone(point.model));
-      feedback.className = point.style;
-      feedback.innerHTML = point.message;
-      controls.closest(".lab-grid").querySelectorAll(".highlight").forEach(el => el.classList.remove("highlight"));
-      onRestore();
-    }
-
-    // step() mutates only model data. It returns undefined until a terminal
-    // tick, so measuring the length never awards a badge or paints a result.
-    // The thermal model can run indefinitely. Extend it in 30-second sections.
-    function measure() {
-      const original = structuredClone(state);
-      const boundary = (Math.floor(ticks / (30 * hz)) + 1) * 30 * hz;
-      openEnded = true;
-      limit = boundary;
-      try {
-        for (let n = ticks + 1; n <= boundary; n++) {
-          if (step(1 / hz, n) !== undefined) {
-            limit = n;
-            openEnded = false;
-            break;
-          }
-        }
-      } finally {
-        Object.assign(state, original);
-      }
-    }
-
-    function record() {
-      // An edit in the past replaces subsequent actions, not the earlier run.
-      for (const n of checkpoints.keys()) if (n > ticks) checkpoints.delete(n);
-      savePoint();
-      measure();
-      describe();
-    }
-
-    function describe() {
-      const message = mode === "ready" ? summary : caption(ticks / hz);
-      if (label.textContent !== message) label.textContent = message;
-      const max = limit || 1000;
-      if (seek.max !== String(max)) seek.max = String(max);
-      seek.value = String(ticks);
-      seek.style.setProperty("--played", (100 * ticks / max) + "%");
-      const time = (ticks / hz).toFixed(2);
-      const duration = (limit / hz).toFixed(2) + (openEnded ? "+" : "");
-      readout.textContent = limit ? time + " / " + duration + " 秒" : "拖动预览";
-      seek.setAttribute("aria-valuetext", limit ? time + " 秒，共 " + duration + " 秒" : "拖动预览");
-    }
-
-    function refresh() {
-      toggle.disabled = (mode === "ready" || mode === "ended") && !canStart();
-      seek.disabled = mode === "ready" && !canStart();
-      describe();
-    }
-
-    function change(next) {
-      if (frame !== null) cancelAnimationFrame(frame);
-      frame = null;
-      mode = next;
-      controls.dataset.mode = mode;
-      toggle.textContent = { ready: "开始", playing: "暂停", paused: "继续", ended: "重播" }[mode];
-      single.disabled = mode !== "paused";
-      dot.classList.toggle("running", mode === "playing");
-      dot.classList.toggle("paused", mode === "paused");
-      refresh();
-      if (mode === "playing") {
-        last = performance.now();
-        frame = requestAnimationFrame(advance);
-      }
-    }
-
-    function run(count) {
-      for (let i = 0; i < count; i++) {
-        if (ticks === limit && openEnded) {
-          savePoint();
-          measure();
-        }
-        ticks++;
-        if (checkpoints.has(ticks)) {
-          restorePoint(ticks);
-          continue;
-        }
-        const outcome = step(1 / hz, ticks);
-        if (outcome !== undefined) {
-          limit = ticks;
-          openEnded = false;
-          finish(outcome);
-          change("ended");
-          return;
-        }
-      }
-      render();
-      describe();
-    }
-
-    function advance(now) {
-      frame = null;
-      // Skip long stalls. Never jump over a scene when returning to a tab.
-      const elapsed = Math.max(0, Math.min(250, now - last));
-      last = Math.max(last, now);
-      fraction += elapsed * hz * speed / 1000;
-      const count = Math.floor(fraction + 1e-9);
-      fraction -= count;
-      if (count > 0) run(count);
-      if (mode === "playing") frame = requestAnimationFrame(advance);
-    }
-
-    function jump(target) {
-      change("paused");
-      fraction = 0;
-      let from = 0;
-      for (const t of checkpoints.keys()) if (t <= target && t > from) from = t;
-      ticks = from;
-      restorePoint(from);
-      run(target - from);
-    }
-
-    seek.addEventListener("pointerdown", () => {
-      if (mode === "playing") change("paused");
-    });
-    seek.addEventListener("input", () => {
-      const ratio = Number(seek.value) / Number(seek.max);
-      if (mode === "ready" && canStart()) start();
-      if (limit) jump(Math.round(ratio * limit));
-    });
-
-    toggle.addEventListener("click", () => {
-      if (mode === "playing") change("paused");
-      else if (mode === "paused") change("playing");
-      else if (mode === "ended") { jump(0); change("playing"); }
-      else start();
-    });
-    single.addEventListener("click", () => {
-      if (mode === "paused") run(Math.round(hz / 4));
-    });
-    for (const button of speeds) {
-      button.addEventListener("click", () => {
-        speed = Number(button.dataset.rate);
-        for (const other of speeds) other.setAttribute("aria-pressed", String(other === button));
-      });
-    }
-    // A mouse/touch speed choice should leave Space available for the rover brake.
-    controls.addEventListener("click", e => {
-      if (e.detail && e.target.tagName === "BUTTON") e.target.blur();
-    });
-    controls.addEventListener("keydown", e => {
-      if (e.code === "Space") e.stopPropagation();
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && mode === "playing") change("paused");
-    });
-    window.addEventListener("pagehide", () => {
-      if (mode === "playing") change("paused");
-    });
-
-    change("ready");
-    return {
-      get mode() { return mode; },
-      begin() {
-        ticks = fraction = 0;
-        checkpoints.clear();
-        record();
-        change("playing");
-        render();
-        if (window.innerWidth <= 980 && canvas.getBoundingClientRect().top < 52) {
-          canvas.scrollIntoView({block:"start", behavior:"instant"});
-        }
-      },
-      refresh,
-      record,
-      reset() {
-        ticks = fraction = limit = 0;
-        checkpoints.clear();
-        change("ready");
-      }
-    };
-  }
-
   global.LabCore = {
-    createPlayback,
     EXPERIMENTS,
     getProgress,
     isComplete,

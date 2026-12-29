@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 06 · 一圈发电够用，卫星还会断电吗？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
+  <title>实验 06 · 发电比用电多，卫星却黑屏了 | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
   <style>
     .slot-grid {
       display: grid;
@@ -75,22 +75,22 @@
             <div class="tele-val ok" id="t-soc">32.0 / 32 Wh</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">满电时未利用的电能</div>
+            <div class="tele-label">白天满电溢出浪费</div>
             <div class="tele-val warn" id="t-waste">0.0 Wh</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">可发电量 / 计划用电</div>
-            <div class="tele-val accent" id="t-balance">135 / 120 Wh</div>
+            <div class="tele-label">总发电 vs 总用电</div>
+            <div class="tele-val accent" id="t-balance">135 vs 120 Wh</div>
           </div>
         </div>
       </section>
 
       <aside class="card panel-card">
         <div>
-          <div class="panel-kicker">03 · 在轨生存</div>
-          <h1 class="panel-heading">一圈发电够用，卫星还会断电吗？</h1>
+          <div class="panel-kicker">展区三 · 怎么在太空「活」</div>
+          <h1 class="panel-heading">发电比用电多，卫星却黑屏了</h1>
           <p class="panel-lead">
-            卫星满电出发，电池最多能存 <strong>32 Wh</strong>。一圈能发 135 Wh，按计划要用 120 Wh。选 4 段安排计算，让卫星全程不断电。
+            绕地一圈（96 分钟）能发 <strong>135 Wh</strong>，总任务只需 <strong>120 Wh</strong>（净赚 15 Wh！），电池满电 32 Wh 出发。请从 8 个时段里选 <strong>4 段</strong>开启星上计算，跑完一整圈不断电。
           </p>
         </div>
 
@@ -117,26 +117,24 @@
         </div>
 
         <div class="feedback-box info" id="feedback-box">
-          <strong>一圈能多发 15 Wh，够了吗？</strong>
-          先按原排班飞一圈。进入地影后，留意电量在哪个时段降到零。
+          <strong>总账还盈余 +15 Wh，看起来稳赢？</strong>
+          当前默认排班为第 <strong>2、4、6、7</strong> 段计算。直接按 <strong>Space</strong> 飞行一圈，看看卫星能不能熬过地影区！
         </div>
 
         <details class="principle-box">
-          <summary>原理、假设与资料</summary>
+          <summary>背后物理原理与真实航天案例</summary>
           <div class="principle-body">
-            <p><strong>多发的 15 Wh 去了哪里？</strong></p>
-            <p>每段 12 分钟，前五段各能发 27 Wh，后三段进入地影，发电为零。平台始终消耗 40 W，每段用 8 Wh。计算再增加 70 W，每次用 14 Wh。一圈计划用电为 8 × 8 + 4 × 14 = 120 Wh。</p>
-            <p>电池只有 32 Wh，满电后多余的发电能力无法留到夜里。地影中仅平台就要 24 Wh。只要再安排一段计算，总需求就达到 38 Wh。把这一段移回日照区，再观察电池曲线。</p>
-            <div class="formula-chip">电量变化（Wh）= 净功率（W）× 时长（小时）</div>
-            <p><strong>模型边界</strong>　满电出发，电量为零即失败。假设充放电无损耗，忽略功率上限和电池衰减。真实任务是否适合移到白天，还取决于时限和热控条件。</p>
-            <p class="sources"><a href="https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/" target="_blank" rel="noopener noreferrer">NASA · 航天器供电 ↗</a></p>
+            <p><strong>1. 白天多发的电，电池装不下就白白浪费了。</strong>卫星满电（32 Wh）出发，前 5 段处于日照区，每段发电 27 Wh；但电池一充满就存在容量天花板，白天多余的电能无法留到夜里使用。</p>
+            <p><strong>2. 地影区 36 分钟纯吃老本。</strong>卫星平台自身待机每段消耗 8 Wh（40 W），进入 3 段地影区光是保命就要花掉 24 Wh；只要把哪怕 1 段计算任务（14 Wh）留在夜里，地影耗电就会飙到 <strong>38 Wh > 32 Wh 电池上限</strong>，瞬间黑屏重启！</p>
+            <div class="formula-chip">地影 3 段保命 = 24 Wh ≤ 32 Wh（余 8 Wh）　|　夜间多加 1 段计算 = 38 Wh > 32 Wh（断电）</div>
+            <p><strong>真实航天案例：</strong>低轨遥感与算力卫星（如算力星座、SAR 雷达卫星）的星上调度算法绝不能只算“整圈能量总账”，而是必须做<strong>逐时段电池余量约束（Energy-Aware Scheduling）</strong>，把高功耗推理与压缩任务优先塞进日照区，顺带消纳原本会溢出的光伏电。</p>
           </div>
         </details>
       </aside>
     </div>
   </main>
 
-  <script src="../shared.js?v=0.3.0"></script>
+  <script src="../shared.js"></script>
   <script>
     LabCore.renderTopbar("06");
 
@@ -158,6 +156,7 @@
     const runBtn = document.getElementById("run-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
 
     const tTime = document.getElementById("t-time");
     const tSoc = document.getElementById("t-soc");
@@ -172,16 +171,8 @@
       blackoutMin: null,
       curve: [], // { min, soc }
       ghostCurve: null,
+      rafId: null
     };
-
-    const playback = LabCore.createPlayback({
-      state, finish: finishRun,
-      hz: 48, step: loop, start: startRun,
-      canStart: () => selectedCount() === 4,
-      render: () => { updateTelemetry(); draw(); },
-      summary: "1× · 每段 2 秒，全程 16 秒",
-      caption: () => `第 ${Math.min(8, 1 + Math.floor(state.curMin / SLOT_MIN))} 段 · ${state.curMin < 60 ? "日照" : "地影"} · ${state.curMin.toFixed(1)} 分`
-    });
 
     function selectedCount() {
       return state.selected.filter(Boolean).length;
@@ -197,24 +188,16 @@
         btn.innerHTML = `<span class="s-num">第 ${i + 1} 段</span><span class="s-env">${isSun ? "☀ 日照" : "☾ 地影"}${state.selected[i] ? " · 算" : ""}</span>`;
         btn.addEventListener("click", () => {
           if (state.phase === "running") return;
-          if (playback.mode === "ended") {
-            playback.reset();
-            feedbackBox.className = "feedback-box info";
-            feedbackBox.textContent = "排班已修改。选好 4 段后再运行一次。";
-          }
           state.selected[i] = !state.selected[i];
-          presetTrap.classList.remove("active"); presetSun.classList.remove("active");
           renderSlotButtons();
           draw();
         });
         slotGrid.appendChild(btn);
       }
       const cnt = selectedCount();
-      document.getElementById("t-balance").textContent = `135 / ${8 * BUS_WH + cnt * COMP_WH} Wh`;
       slotCount.textContent = `已选 ${cnt} / 4 段`;
       slotCount.style.color = cnt === 4 ? "var(--accent)" : "var(--danger)";
       runBtn.disabled = cnt !== 4;
-      playback.refresh();
     }
 
     presetTrap.addEventListener("click", () => {
@@ -237,7 +220,7 @@
 
     function startRun() {
       if (selectedCount() !== 4) return;
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       if (state.curve.length > 5 && state.phase === "failed") {
         state.ghostCurve = state.curve.slice();
       }
@@ -247,14 +230,15 @@
       state.waste = 0;
       state.blackoutMin = null;
       state.curve = [{ min: 0, soc: CAP_WH }];
+      liveDot.classList.add("running");
       runBtn.textContent = "重新按排班飞行";
       feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>模拟运行中</strong>看电池何时充满，何时开始放电。`;
-      playback.begin();
+      feedbackBox.innerHTML = `<strong>正在模拟 96 分钟轨道飞行…</strong>盯着电池电量曲线与日照区的“满电溢出浪费”！`;
+      loop();
     }
 
     function resetAll() {
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       state.phase = "idle";
       state.curMin = 0;
       state.soc = CAP_WH;
@@ -263,10 +247,11 @@
       state.curve = [];
       state.ghostCurve = null;
       state.selected = [false, true, false, true, false, true, true, false];
+      liveDot.classList.remove("running");
       presetSun.classList.remove("highlight");
       renderSlotButtons();
       feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>一圈能多发 15 Wh，够了吗？</strong>先按原排班飞一圈，观察进入地影后的电池余量。`;
+      feedbackBox.innerHTML = `<strong>总账还盈余 +15 Wh，看起来稳赢？</strong>当前默认排班为第 <strong>2、4、6、7</strong> 段计算。直接按 <strong>Space</strong> 飞行一圈，看看卫星能不能熬过地影区！`;
       updateTelemetry();
       draw();
     }
@@ -279,14 +264,15 @@
     }
 
     function finishRun(won) {
+      liveDot.classList.remove("running");
       if (won) {
         state.phase = "won";
         LabCore.markComplete("06");
         presetSun.classList.remove("highlight");
         feedbackBox.className = "feedback-box win";
         feedbackBox.innerHTML = `
-          <strong>完成了 4 段计算，还剩 ${state.soc.toFixed(1)} Wh。</strong>
-          四段计算都在日照区。进入地影时电池满电，平台运行 36 分钟消耗 24 Wh，刚好还剩 8 Wh。
+          <strong>完美通关！同样的 4 段计算全部完成，电池还剩 ${state.soc.toFixed(1)} Wh！</strong>
+          把高功耗任务挪回日照区后，白天“用不完就会溢出”的太阳能被直接吃掉，电池满电进入地影只需扛住 24 Wh 平台保命功耗，安稳过夜！
           <div>${LabCore.nextLinkHtml("06")}</div>
         `;
       } else {
@@ -294,14 +280,14 @@
         presetSun.classList.add("highlight");
         feedbackBox.className = "feedback-box fail";
         feedbackBox.innerHTML = `<strong>第 ${state.blackoutMin.toFixed(1)} 分钟电量耗尽，卫星黑屏！</strong>
-          日照期间有 ${state.waste.toFixed(1)} Wh 的发电潜力因电池充满而未能利用。地影中仅平台就要 24 Wh，再开一次计算就超过了 32 Wh 的储量。试试把四次计算都放到日照区。`;
+          你看：白天电池早就充满了，多余的 <strong>${state.waste.toFixed(1)} Wh</strong> 太阳能全溢出浪费了；进地影后纯靠 32 Wh 电池扛不住夜间计算！把地影里的任务全部挪回 <strong>第 1～5 段日照区</strong> 再试！`;
       }
       updateTelemetry();
       draw();
     }
 
     function loop() {
-      const stepMin = 0.125; // 96 minutes in 16 seconds, 2 s per slot
+      const stepMin = 0.75;
       const slotIdx = Math.min(7, Math.floor(state.curMin / SLOT_MIN));
       const isSun = slotIdx < 5;
       const isComp = state.selected[slotIdx];
@@ -320,7 +306,8 @@
         state.soc = 0;
         state.blackoutMin = state.curMin;
         state.curve.push({ min: state.curMin, soc: 0 });
-        return false;
+        finishRun(false);
+        return;
       }
 
       if (state.soc + dE > CAP_WH) {
@@ -332,8 +319,13 @@
       state.curMin = nextMin;
       state.curve.push({ min: state.curMin, soc: state.soc });
 
+      updateTelemetry();
+      draw();
+
       if (state.curMin >= 96.0) {
-        return true;
+        finishRun(true);
+      } else {
+        state.rafId = requestAnimationFrame(loop);
       }
     }
 
@@ -401,7 +393,7 @@
       if (isOverflow) {
         ctx.fillStyle = "#fde047";
         ctx.font = "700 11px sans-serif";
-        ctx.fillText("满电 · 余量未储存", sx + 12, sy - 10);
+        ctx.fillText("⚡ 满电溢出浪费!", sx + 12, sy - 10);
       }
 
       // Satellite icon
@@ -487,7 +479,7 @@
     runBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {

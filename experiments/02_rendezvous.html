@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 02 · 追前面的卫星，先加速还是先减速？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
+  <title>实验 02 · 想追上前车，必须先踩刹车 | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -15,12 +15,12 @@
         <div class="stage-header">
           <div class="stage-title">
             <span class="live-dot" id="live-dot"></span>
-            <span>两星相距多远 · 初始轨道高度 2,000 km</span>
+            <span>2,000 km 轨道交会调相仿真（RK4 实时积分）</span>
           </div>
           <div class="stage-legend">
             <span class="legend-item"><span class="legend-swatch" style="background:#fbbf24"></span>目标前星（领先 30°）</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>你的追踪星</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>减速降轨</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>降轨超车</span>
             <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>升轨落后</span>
           </div>
         </div>
@@ -51,10 +51,10 @@
 
       <aside class="card panel-card">
         <div>
-          <div class="panel-kicker">01 · 绕地飞行</div>
-          <h1 class="panel-heading">追前面的卫星，先加速还是先减速？</h1>
+          <div class="panel-kicker">展区一 · 怎么在太空「动」</div>
+          <h1 class="panel-heading">想追上前车，必须先踩刹车</h1>
           <p class="panel-lead">
-            两颗卫星在同一条 2,000 km 高的圆轨道上，前星领先 30°。你只能沿切线点火一次。等你的卫星绕回起点时，能让两星<strong>相距不超过 250 km</strong>吗？
+            你和目标卫星在同一条 2,000 km 高的圆轨道上飞行，前星领先 30°（约 4,333 km）。你只能在起点沿轨道切线点火一次，让自己在绕回起点时<strong>追上前星（相距 ≤ 250 km）</strong>。
           </p>
         </div>
 
@@ -95,21 +95,19 @@
         </div>
 
         <details class="principle-box">
-          <summary>原理、假设与资料</summary>
+          <summary>背后物理原理与真实航天案例</summary>
           <div class="principle-body">
-            <p><strong>减速以后，为什么能更早绕回来？</strong></p>
-            <p>你和前星最初都在 2,000 km 高的圆轨道上，相差 30°。保持速度时，两星周期相同，间距不变。向前加速会抬高远地点，拉长周期。</p>
-            <p>反向点火会让你暂时更落后，却降低了近地点、缩短了周期。若你绕一圈时前星恰好飞了 330°，两星就会同时回到你的出发点。减得过多会错过目标，甚至触及高度下限。</p>
-            <div class="formula-chip">周期 T = 2π√(a³/μ) · a 为半长轴，μ 为地球引力参数</div>
-            <p><strong>模型边界</strong>　简化为同一平面内的一次瞬时变速。高度降至 130 km 即判失败。成功只要求你绕完一圈时两星相距不超过 250 km，实际交会还要控制相对速度。</p>
-            <p class="sources"><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA · 开普勒定律 ↗</a></p>
+            <p><strong>1. 加速反变慢，减速反变快。</strong>在开普勒轨道上，踩油门加速会增加机械能，把卫星甩进半长轴更大的外圈高轨。外圈不仅路更长，重力势能转化还让速度变慢、轨道周期变长，结果越追越远。</p>
+            <p><strong>2. 操场跑内道效应。</strong>主动踩刹车（-210 m/s）虽然在点火瞬间让你慢了一点，却把你送进半长轴更小的内圈椭圆轨道。下落过程中重力势能转化为动能，近地点速度反而飙升到 <strong>7.54 km/s</strong>，整圈周期缩短约 1/12，刚好在一圈后与领先 30° 的前星会合！</p>
+            <div class="formula-chip">T = 2π √(a³ / μ)　⇒　a 越小，周期 T 越短</div>
+            <p><strong>真实航天案例：</strong>神舟飞船追赶中国空间站、龙飞船对接国际空间站时，绝不会直接朝着空间站猛喷推进剂，而是先停在更低的<strong>调相轨道</strong>里靠更短周期快速“抄内道追赶”，等相位差缩到规定范围再霍曼转移抬轨对接。</p>
           </div>
         </details>
       </aside>
     </div>
   </main>
 
-  <script src="../shared.js?v=0.3.0"></script>
+  <script src="../shared.js"></script>
   <script>
     LabCore.renderTopbar("02");
 
@@ -130,6 +128,7 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
     const hintPreset = document.getElementById("hint-preset");
     const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
 
@@ -155,16 +154,8 @@
       maxVel: V0,
       trail: [],
       ghosts: [],
+      rafId: null
     };
-
-    const playback = LabCore.createPlayback({
-      state, finish: finishRun,
-      onRestore: () => setDv(state.dv),
-      hz: 60, step: loop, start: startRun,
-      render: () => { updateTelemetry(); draw(); },
-      summary: "1× · 绕行一圈约 12～16 秒",
-      caption: () => `绕行 ${Math.min(100, Math.floor(state.swept * 50 / Math.PI))}% · 相距 ${Math.round(currentDist())} km`
-    });
 
     function dvLabel(v) {
       if (v > 0) return `+${v} m/s（加速升轨）`;
@@ -230,7 +221,7 @@
     }
 
     function startRun() {
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       if (state.trail.length > 10) {
         state.ghosts.push({
           pts: state.trail.slice(),
@@ -251,15 +242,15 @@
       state.minDist = currentDist();
       state.maxVel = state.vy;
       state.trail = [{ x: state.x, y: state.y }];
+      liveDot.classList.add("running");
       launchBtn.textContent = "重新点火";
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>已施加 Δv = ${state.dv >= 0 ? "+" : ""}${state.dv} m/s</strong>观察轨道半径与瞬时速度变化，等飞船绕完一圈回到起点位置……`;
-      playback.begin();
+      loop();
     }
 
     function resetAll() {
-      state.simT = 0;
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       state.phase = "idle";
       state.x = R0;
       state.y = 0;
@@ -269,6 +260,7 @@
       state.swept = 0;
       state.trail = [];
       state.ghosts = [];
+      liveDot.classList.remove("running");
       hintPreset.classList.remove("highlight");
       setDv(210);
       feedbackBox.className = "feedback-box info";
@@ -278,19 +270,20 @@
     }
 
     function finishRun(outcome) {
+      liveDot.classList.remove("running");
       const dist = Math.round(currentDist());
       if (outcome === "burned") {
         state.phase = "burned";
         feedbackBox.className = "feedback-box fail";
-        feedbackBox.innerHTML = `<strong>降得太低，触及 130 km 高度下限。</strong>这次减速了 ${Math.abs(state.lastDv)} m/s。把减速量调小到 210 m/s，比较两次的近地点。`;
-      } else if (currentDist() <= 250) {
+        feedbackBox.innerHTML = `<strong>刹车过猛，坠入大气层烧毁！</strong>减速 ${state.lastDv} m/s 让轨道近地点掉进了 130 km 以下稠密大气层。温和刹车到 <strong>-210 m/s</strong> 左右即可精准追上。`;
+      } else if (dist <= 250) {
         state.phase = "done";
         LabCore.markComplete("02");
         hintPreset.classList.remove("highlight");
         feedbackBox.className = "feedback-box win";
         feedbackBox.innerHTML = `
-          <strong>达到距离目标！绕完一圈相距 ${dist} km</strong>
-          你的轨道周期缩短，近地点速度达到 ${state.maxVel.toFixed(2)} km/s。两星在位置上接近了，但速度仍有差别。
+          <strong>完美会合！绕完一圈仅相距 ${dist} km</strong>
+          踩刹车反而把你送进更短周期的内圈轨道，近地点速度飙升到 <strong>${state.maxVel.toFixed(2)} km/s</strong>，像操场跑内道一样一圈反超锁定前星！
           <div>${LabCore.nextLinkHtml("02")}</div>
         `;
       } else {
@@ -298,15 +291,15 @@
         hintPreset.classList.add("highlight");
         if (state.lastDv > 0) {
           feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>飞完一圈后相距 ${dist.toLocaleString()} km，比出发时更远。</strong>
-            加速抬高了远地点，也延长了绕行周期。试试 <strong>减速 210 m/s</strong>，观察前星在这段时间里飞了多远。`;
+          feedbackBox.innerHTML = `<strong>越踩油门，离前星越远！绕完一圈被甩开 ${dist.toLocaleString()} km</strong>
+            加速把你抬进了更慢、更长的外圈轨道，结果眼睁睁看着前星溜走。现在反直觉操作：点击 <strong>减速 -210 m/s</strong> 试试！`;
         } else if (state.lastDv === 0) {
           feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>相距 ${dist.toLocaleString()} km，基本不变。</strong>两星周期相同，夹角保持在 30°。试试减速 210 m/s。`;
+          feedbackBox.innerHTML = `<strong>原速飞行，两星距离丝毫未变（${dist.toLocaleString()} km）</strong>试着踩一脚刹车 <strong>-210 m/s</strong>，借重力掉进内圈加速追赶！`;
         } else {
           feedbackBox.className = "feedback-box warn";
           feedbackBox.innerHTML = `<strong>方向对了，但火候差一点！一圈后相距 ${dist.toLocaleString()} km</strong>
-            ${state.lastDv < -210 ? "刹车略猛、提前冲过头了，调到 -210 m/s 左右可进一步缩小距离。" : "刹车还不够，调到 -210 m/s 左右就能一圈追上。"}`;
+            ${state.lastDv < -210 ? "刹车略猛、提前冲过头了，调到 -210 m/s 左右即可刚好会合。" : "刹车还不够，调到 -210 m/s 左右就能一圈追上。"}`;
         }
       }
       updateTelemetry();
@@ -314,8 +307,8 @@
     }
 
     function loop() {
-      const subSteps = 3;
-      const dt = 3.2; // 576 simulated seconds per second of 1× playback
+      const subSteps = 10;
+      const dt = 3.2; // ~32s per frame -> ~4 sec per full orbit
       for (let i = 0; i < subSteps; i++) {
         rk4Step(dt);
         state.simT += dt;
@@ -325,7 +318,8 @@
         if (spd > state.maxVel) state.maxVel = spd;
         if (r - RE <= 130) {
           state.trail.push({ x: state.x, y: state.y });
-          return "burned";
+          finishRun("burned");
+          return;
         }
         const ang = Math.atan2(state.y, state.x);
         let da = ang - state.prevAng;
@@ -335,10 +329,14 @@
         state.prevAng = ang;
         if (state.swept >= Math.PI * 2) {
           state.trail.push({ x: state.x, y: state.y });
-          return "orbit";
+          finishRun("orbit");
+          return;
         }
       }
       state.trail.push({ x: state.x, y: state.y });
+      updateTelemetry();
+      draw();
+      state.rafId = requestAnimationFrame(loop);
     }
 
     function draw() {
@@ -461,7 +459,7 @@
     launchBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {

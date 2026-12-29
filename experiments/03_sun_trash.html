@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 03 · 朝太阳发射，为什么会擦肩而过？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
+  <title>实验 03 · 把垃圾扔进太阳，比飞出太阳系还难 | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -15,7 +15,7 @@
         <div class="stage-header">
           <div class="stage-title">
             <span class="live-dot" id="live-dot"></span>
-            <span>日心轨道 · 从地球轨道出发</span>
+            <span>太阳系日心轨道仿真（地球公转 29.8 km/s）</span>
           </div>
           <div class="stage-legend">
             <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>地球公转方向</span>
@@ -39,11 +39,11 @@
             <div class="tele-val" id="t-dist">1.00 AU</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">已飞路段最小日距</div>
+            <div class="tele-label">最近距太阳（近日点）</div>
             <div class="tele-val warn" id="t-peri">1.00 AU</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">出发处逃逸速度</div>
+            <div class="tele-label">太阳系逃逸线</div>
             <div class="tele-val" id="t-esc">42.1 km/s</div>
           </div>
         </div>
@@ -51,10 +51,10 @@
 
       <aside class="card panel-card">
         <div>
-          <div class="panel-kicker">02 · 改变速度</div>
-          <h1 class="panel-heading">朝太阳发射，为什么会擦肩而过？</h1>
+          <div class="panel-kicker">展区二 · 怎么在太空「去」</div>
+          <h1 class="panel-heading">把垃圾扔进太阳，比飞出太阳系还难</h1>
           <p class="panel-lead">
-            垃圾舱沿地球公转方向以 <strong>29.78 km/s</strong> 飞行，你可以一次改变 <strong>15 km/s</strong> 的速度。先瞄准太阳试试，再挑战让它进入太阳逃逸轨道。
+            你拥有一枚固定提供 <strong>15.0 km/s</strong> 超强速度增量的垃圾舱。选一个发射方向，先试试把它扔进太阳烧掉，再看看往哪个方向反而能永久甩出太阳系！
           </p>
         </div>
 
@@ -94,21 +94,19 @@
         </div>
 
         <details class="principle-box">
-          <summary>原理、假设与资料</summary>
+          <summary>背后物理原理与真实航天案例</summary>
           <div class="principle-body">
-            <p><strong>瞄准太阳，为什么仍然会错过？</strong></p>
-            <p>出发点在离太阳 1 个天文单位（AU）的圆轨道上，垃圾舱已有约 29.78 km/s 的切向速度。朝太阳加速只增加径向速度，原有角动量还在，所以轨迹会弯过去。逆着公转减速 15 km/s 后，仍剩下 14.78 km/s 的切向速度。</p>
-            <p>相反，沿公转方向增加约 12.34 km/s 就能达到这里的逃逸速度。试试顺向增加 15 km/s，日心速度达到 44.78 km/s，轨道不再闭合。</p>
-            <div class="formula-chip">1 AU 处的太阳逃逸速度 ≈ √2 × 29.78 ≈ 42.12 km/s</div>
-            <p><strong>模型边界</strong>　从离开地球引力影响之后算起，只模拟太阳引力。成功指进入无束缚轨道，动画在远离至约 2.35 AU 时结束。行星引力辅助和多次变轨会改变所需的速度增量。</p>
-            <p class="sources"><a href="https://science.nasa.gov/svs/its-surprisingly-hard-to-go-to-the-sun/" target="_blank" rel="noopener noreferrer">NASA · 为什么飞向太阳很难 ↗</a>　<a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA · 开普勒定律 ↗</a></p>
+            <p><strong>1. 你天生带着 29.8 km/s 的横移速度。</strong>地球正以每秒近 30 公里的恐怖速度绕太阳狂奔，地球上发射的一切飞船都继承了这份巨大的公转角动量。正对着太阳发射根本消不掉侧向速度，只会拐弯从太阳旁边滑过去。</p>
+            <p><strong>2. 砸进太阳 vs 逃出太阳系，谁更省油？</strong>想垂直掉进太阳，必须逆着地球公转把 <strong>29.8 km/s</strong> 几乎完全刹停；而在 1 AU 处的太阳系逃逸速度只有 √2 × 29.8 = <strong>42.1 km/s</strong>，顺着地球公转再补 <strong>12.3 km/s</strong> 就能永久飞出太阳系！</p>
+            <div class="formula-chip">Δv_太阳 ≈ 29.8 km/s　≫　Δv_逃逸 = (√2 - 1) × 29.8 ≈ 12.3 km/s</div>
+            <p><strong>真实航天案例：</strong>NASA 的<strong>帕克太阳探测器</strong>为了逼近太阳日冕，动用了重型火箭并借助<strong>7 次金星引力弹弓</strong>持续“踩刹车”甩掉角动量，耗时数年才逐渐贴近太阳；相比之下，新视野号飞往冥王星与太阳系外围反而轻松得多。</p>
           </div>
         </details>
       </aside>
     </div>
   </main>
 
-  <script src="../shared.js?v=0.3.0"></script>
+  <script src="../shared.js"></script>
   <script>
     LabCore.renderTopbar("03");
 
@@ -129,6 +127,7 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
     const hintPreset = document.getElementById("hint-preset");
     const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
 
@@ -151,16 +150,8 @@
       v0Kms: Math.hypot(DV_KMS, VE_KMS),
       trail: [],
       ghosts: [],
+      rafId: null
     };
-
-    const playback = LabCore.createPlayback({
-      state, finish: finishRun,
-      onRestore: () => setAng(state.angDeg),
-      hz: 48, step: loop, start: startRun,
-      render: () => { updateTelemetry(); draw(); },
-      summary: "1× · 1 秒约合 25 天",
-      caption: () => `第 ${Math.floor(state.tYr * 365.25)} 天 · 距太阳 ${Math.hypot(state.x, state.y).toFixed(2)} AU`
-    });
 
     function calcInitVel(deg) {
       // Earth at (1, 0), orbiting CCW: v_earth = (0, +VE_KMS)
@@ -237,7 +228,7 @@
     }
 
     function startRun() {
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       if (state.trail.length > 8) {
         state.ghosts.push({
           pts: state.trail.slice(),
@@ -257,14 +248,15 @@
       state.earthAng = 0;
       state.minR = 1.0;
       state.trail = [{ x: 1.0, y: 0.0 }];
+      liveDot.classList.add("running");
       launchBtn.textContent = "重新发射";
       feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>出发时日心速度 ${iv.vTotal.toFixed(1)} km/s</strong>看一看地球公转速度和这次速度增量合成后的方向。`;
-      playback.begin();
+      feedbackBox.innerHTML = `<strong>发射合速度 ${iv.vTotal.toFixed(1)} km/s</strong>观察垃圾舱在地球 29.8 km/s 公转惯性叠加后的真实轨迹……`;
+      loop();
     }
 
     function resetAll() {
-      playback.reset();
+      if (state.rafId) cancelAnimationFrame(state.rafId);
       state.phase = "idle";
       state.tYr = 0;
       state.x = 1.0;
@@ -273,6 +265,7 @@
       state.minR = 1.0;
       state.trail = [];
       state.ghosts = [];
+      liveDot.classList.remove("running");
       hintPreset.classList.remove("highlight");
       setAng(0);
       feedbackBox.className = "feedback-box info";
@@ -282,14 +275,15 @@
     }
 
     function finishRun(escaped) {
+      liveDot.classList.remove("running");
       if (escaped) {
         state.phase = "escaped";
         LabCore.markComplete("03");
         hintPreset.classList.remove("highlight");
         feedbackBox.className = "feedback-box win";
         feedbackBox.innerHTML = `
-          <strong>进入逃逸轨道，出发速度 ${state.v0Kms.toFixed(1)} km/s。</strong>
-          在 1 AU 处，逃逸速度约 42.12 km/s。同样大小的速度增量，顺着公转方向施加时，最有利于提高日心速度。
+          <strong>成功甩出太阳系！合速度 ${state.v0Kms.toFixed(1)} km/s > 42.1 km/s 逃逸线</strong>
+          同样是 15 km/s 燃料，根本砸不进近在咫尺的太阳，但顺着地球公转一推，就直接挣脱太阳引力永久飞入星际空间！
           <div>${LabCore.nextLinkHtml("03")}</div>
         `;
       } else {
@@ -297,16 +291,16 @@
         hintPreset.classList.add("highlight");
         if (Math.abs(state.lastAng) <= 25) {
           feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>错过太阳，最小日距约 ${state.minR.toFixed(2)} AU。</strong>
-            原有的切向速度还很大。试试 <strong>−90° 逆向减速</strong>，再试 <strong>+90° 顺向加速</strong>，对比轨迹。`;
+          feedbackBox.innerHTML = `<strong>擦肩而过！最近只飞到 ${state.minR.toFixed(2)} AU，根本砸不进太阳</strong>
+            因为地球正以 29.8 km/s 侧向狂奔，正对太阳发射消不掉侧向速度，垃圾舱只会绕太阳画椭圆。试试 <strong>-90° 逆公转刹车</strong>，或者直接 <strong>+90° 顺公转甩出太阳系</strong>！`;
         } else if (state.lastAng < -25) {
           feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>最小日距约 ${state.minR.toFixed(2)} AU，仍未撞上太阳。</strong>
-            即使全部用来抵消公转速度，仍会剩下 14.78 km/s 的切向速度。换到 +90°，看看能否逃逸。`;
+          feedbackBox.innerHTML = `<strong>哪怕全力逆公转刹车，最近也只到 ${state.minR.toFixed(2)} AU（仍掉不进太阳）</strong>
+            要彻底停下地球 29.8 km/s 的公转需要近 30 km/s 燃料，15 km/s 远远不够！现在改点 <strong>+90° 顺公转甩出</strong>，看看同样燃料能飞去哪！`;
         } else {
           feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>出发速度 ${state.v0Kms.toFixed(1)} km/s，未达到逃逸速度。</strong>
-            将发射方向调到 <strong>+90°</strong>，使速度增量与公转方向相同。`;
+          feedbackBox.innerHTML = `<strong>合速度 ${state.v0Kms.toFixed(1)} km/s 还差一点点突破 42.1 km/s 逃逸线</strong>
+            把发射方向再贴近 <strong>+90° 顺公转方向</strong>，就能借满地球的公转东风一举冲出太阳系！`;
         }
       }
       updateTelemetry();
@@ -314,7 +308,7 @@
     }
 
     function loop() {
-      const subSteps = 1;
+      const subSteps = 10;
       const dt = 0.0014; // years per substep
       for (let i = 0; i < subSteps; i++) {
         rk4Step(dt);
@@ -325,14 +319,19 @@
         const specificE = 0.5 * (state.vx * state.vx + state.vy * state.vy) - GM / r;
         if (specificE > 0 && r > 2.35) {
           state.trail.push({ x: state.x, y: state.y });
-          return true;
+          finishRun(true);
+          return;
         }
         if (state.tYr > 1.35) {
           state.trail.push({ x: state.x, y: state.y });
-          return false;
+          finishRun(false);
+          return;
         }
       }
       state.trail.push({ x: state.x, y: state.y });
+      updateTelemetry();
+      draw();
+      state.rafId = requestAnimationFrame(loop);
     }
 
     function drawArrow(x1, y1, x2, y2, color, label) {
@@ -475,7 +474,7 @@
     launchBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {
