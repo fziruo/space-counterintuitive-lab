@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 06 · 一圈发电够用，卫星还会断电吗？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
   <style>
     .slot-grid {
       display: grid;
@@ -136,7 +136,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("06");
 
@@ -158,7 +158,6 @@
     const runBtn = document.getElementById("run-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
 
     const tTime = document.getElementById("t-time");
     const tSoc = document.getElementById("t-soc");
@@ -173,8 +172,15 @@
       blackoutMin: null,
       curve: [], // { min, soc }
       ghostCurve: null,
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 48, step: loop, start: startRun,
+      canStart: () => selectedCount() === 4,
+      render: () => { updateTelemetry(); draw(); },
+      summary: "1× · 每段 2 秒，全程 16 秒",
+      caption: () => `第 ${Math.min(8, 1 + Math.floor(state.curMin / SLOT_MIN))} 段 · ${state.curMin < 60 ? "日照" : "地影"} · ${state.curMin.toFixed(1)} 分`
+    });
 
     function selectedCount() {
       return state.selected.filter(Boolean).length;
@@ -202,6 +208,7 @@
       slotCount.textContent = `已选 ${cnt} / 4 段`;
       slotCount.style.color = cnt === 4 ? "var(--accent)" : "var(--danger)";
       runBtn.disabled = cnt !== 4;
+      playback.refresh();
     }
 
     presetTrap.addEventListener("click", () => {
@@ -224,7 +231,7 @@
 
     function startRun() {
       if (selectedCount() !== 4) return;
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       if (state.curve.length > 5 && state.phase === "failed") {
         state.ghostCurve = state.curve.slice();
       }
@@ -234,15 +241,14 @@
       state.waste = 0;
       state.blackoutMin = null;
       state.curve = [{ min: 0, soc: CAP_WH }];
-      liveDot.classList.add("running");
       runBtn.textContent = "重新按排班飞行";
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>模拟运行中</strong>看电池何时充满，何时开始放电。`;
-      loop();
+      playback.begin();
     }
 
     function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       state.phase = "idle";
       state.curMin = 0;
       state.soc = CAP_WH;
@@ -251,7 +257,6 @@
       state.curve = [];
       state.ghostCurve = null;
       state.selected = [false, true, false, true, false, true, true, false];
-      liveDot.classList.remove("running");
       presetSun.classList.remove("highlight");
       renderSlotButtons();
       feedbackBox.className = "feedback-box info";
@@ -268,7 +273,7 @@
     }
 
     function finishRun(won) {
-      liveDot.classList.remove("running");
+      playback.end();
       if (won) {
         state.phase = "won";
         LabCore.markComplete("06");
@@ -291,7 +296,7 @@
     }
 
     function loop() {
-      const stepMin = 0.75;
+      const stepMin = 0.125; // 96 minutes in 16 seconds, 2 s per slot
       const slotIdx = Math.min(7, Math.floor(state.curMin / SLOT_MIN));
       const isSun = slotIdx < 5;
       const isComp = state.selected[slotIdx];
@@ -323,13 +328,8 @@
       state.curMin = nextMin;
       state.curve.push({ min: state.curMin, soc: state.soc });
 
-      updateTelemetry();
-      draw();
-
       if (state.curMin >= 96.0) {
         finishRun(true);
-      } else {
-        state.rafId = requestAnimationFrame(loop);
       }
     }
 
@@ -483,7 +483,7 @@
     runBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {

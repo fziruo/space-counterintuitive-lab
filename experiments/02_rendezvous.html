@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 02 · 追前面的卫星，先加速还是先减速？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -109,7 +109,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("02");
 
@@ -130,7 +130,6 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
     const hintPreset = document.getElementById("hint-preset");
     const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
 
@@ -156,8 +155,14 @@
       maxVel: V0,
       trail: [],
       ghosts: [],
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 60, step: loop, start: startRun,
+      render: () => { updateTelemetry(); draw(); },
+      summary: "1× · 绕行一圈约 12～16 秒",
+      caption: () => `绕行 ${Math.min(100, Math.floor(state.swept * 50 / Math.PI))}% · 相距 ${Math.round(currentDist())} km`
+    });
 
     function dvLabel(v) {
       if (v > 0) return `+${v} m/s（加速升轨）`;
@@ -223,7 +228,7 @@
     }
 
     function startRun() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       if (state.trail.length > 10) {
         state.ghosts.push({
           pts: state.trail.slice(),
@@ -244,15 +249,15 @@
       state.minDist = currentDist();
       state.maxVel = state.vy;
       state.trail = [{ x: state.x, y: state.y }];
-      liveDot.classList.add("running");
       launchBtn.textContent = "重新点火";
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>已施加 Δv = ${state.dv >= 0 ? "+" : ""}${state.dv} m/s</strong>观察轨道半径与瞬时速度变化，等飞船绕完一圈回到起点位置……`;
-      loop();
+      playback.begin();
     }
 
     function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.simT = 0;
+      playback.reset();
       state.phase = "idle";
       state.x = R0;
       state.y = 0;
@@ -262,7 +267,6 @@
       state.swept = 0;
       state.trail = [];
       state.ghosts = [];
-      liveDot.classList.remove("running");
       hintPreset.classList.remove("highlight");
       setDv(210);
       feedbackBox.className = "feedback-box info";
@@ -272,7 +276,7 @@
     }
 
     function finishRun(outcome) {
-      liveDot.classList.remove("running");
+      playback.end();
       const dist = Math.round(currentDist());
       if (outcome === "burned") {
         state.phase = "burned";
@@ -309,8 +313,8 @@
     }
 
     function loop() {
-      const subSteps = 10;
-      const dt = 3.2; // ~32s per frame -> ~4 sec per full orbit
+      const subSteps = 3;
+      const dt = 3.2; // 576 simulated seconds per second of 1× playback
       for (let i = 0; i < subSteps; i++) {
         rk4Step(dt);
         state.simT += dt;
@@ -336,9 +340,6 @@
         }
       }
       state.trail.push({ x: state.x, y: state.y });
-      updateTelemetry();
-      draw();
-      state.rafId = requestAnimationFrame(loop);
     }
 
     function draw() {
@@ -461,7 +462,7 @@
     launchBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {

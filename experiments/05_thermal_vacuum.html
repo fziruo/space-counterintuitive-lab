@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 05 · 真空里，为什么风扇救不了芯片？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -14,7 +14,7 @@
       <section class="card stage-card">
         <div class="stage-header">
           <div class="stage-title">
-            <span class="live-dot running" id="live-dot"></span>
+            <span class="live-dot" id="live-dot"></span>
             <span>芯片热控 · 辐射与对流</span>
           </div>
           <div class="stage-legend">
@@ -43,7 +43,7 @@
             <div class="tele-val accent" id="t-rad">0 / 0 W</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">安全区稳态倒计时</div>
+            <div class="tele-label">安全区连续时长</div>
             <div class="tele-val" id="t-hold">0.0 / 4.0 s</div>
           </div>
         </div>
@@ -91,7 +91,7 @@
         </div>
 
         <div class="feedback-box info" id="feedback-box">
-          <strong>芯片正在急速升温！</strong>
+          <strong>点击「开始」或操作设备后开始升温。</strong>
           先试试风扇，观察「对流散热」读数。再展开散热板，改变它与阳光的夹角。
         </div>
 
@@ -102,7 +102,7 @@
             <p>风扇靠气体流动带走热量。在真空中缺少这种对流介质，外露的风扇即使转动也无济于事。设备内部仍可通过导热把热量送到散热板，再通过红外辐射向外排热。</p>
             <p>展开散热板会增大辐射面积，也可能增加吸收的阳光。本关只考虑板的正面，法线朝太阳为 0°，转到 90° 及以上就不再接收直射光。观察净热量的变化，判断温度会上升还是下降。</p>
             <div class="formula-chip">净加热功率 = 150 W + 吸收的阳光 − 净辐射散热 − 对流散热</div>
-            <p><strong>模型边界</strong>　设备只有一个温度。3 K 表示理想深空辐射背景。空气对照设为 22 ℃、无阳光，仅开风扇时计入强制对流。为便于观察，温度变化加速 2.2 倍。连续 4 秒达标不代表长期热平衡。</p>
+            <p><strong>模型边界</strong>　设备只有一个温度。3 K 表示理想深空辐射背景。空气对照设为 22 ℃、无阳光，仅开风扇时计入强制对流。1× 时，模型时间与播放时间同步。连续 4 秒达标不代表长期热平衡。</p>
             <p class="sources"><a href="https://www.nasa.gov/smallsat-institute/sst-soa/thermal-control/" target="_blank" rel="noopener noreferrer">NASA · 航天器热控 ↗</a></p>
           </div>
         </details>
@@ -110,7 +110,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("05");
 
@@ -125,7 +125,7 @@
     const canvas = document.getElementById("sim-canvas");
     const ctx = canvas.getContext("2d");
     const stars = LabCore.makeStarfield(110, 505);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+    const view = LabCore.bindHiDPICanvas(canvas, renderHeat);
 
     const fanBtn = document.getElementById("fan-btn");
     const deployBtn = document.getElementById("deploy-btn");
@@ -134,7 +134,6 @@
     const oriReadout = document.getElementById("ori-readout");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
 
     const tTemp = document.getElementById("t-temp");
     const tConv = document.getElementById("t-conv");
@@ -153,9 +152,15 @@
       overheated: false,
       won: false,
       history: [],
-      particles: [],
-      lastTs: performance.now()
+      elapsed: 0,
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 60, step: tick, start: startHeat,
+      render: renderHeat,
+      summary: "1× · 实时，开始后升温",
+      caption: (elapsed) => `模拟 ${elapsed.toFixed(1)} 秒 · ${state.overheated ? "过热保护" : state.tempC.toFixed(1) + " ℃"}`
+    });
 
     function oriLabel(deg) {
       if (deg === 0) return "0°（正对太阳）";
@@ -191,6 +196,7 @@
         }
       }
       updateButtons();
+      adjustHeat();
     });
 
     deployBtn.addEventListener("click", () => {
@@ -201,11 +207,13 @@
           把散热板转到 90° 或更大，观察吸收的太阳辐射功率如何变化。`;
       }
       updateButtons();
+      adjustHeat();
     });
 
     airBtn.addEventListener("click", () => {
       state.airMode = !state.airMode;
       if (state.airMode) {
+        if (state.overheated) playback.reset();
         state.overheated = false;
         feedbackBox.className = "feedback-box info";
         feedbackBox.innerHTML = `<strong>空气对照 · 22 ℃，无日照</strong>开关风扇，对比强制对流散热功率。完成对照后请切回真空。`;
@@ -214,6 +222,7 @@
         feedbackBox.innerHTML = `<strong>已回到太空真空环境</strong>在真空里完成 0℃～65℃ 稳定保持 4 秒即可通关！`;
       }
       updateButtons();
+      adjustHeat();
     });
 
     oriSlider.addEventListener("input", () => {
@@ -223,11 +232,24 @@
         feedbackBox.textContent = state.oriDeg >= 90 ? "已避开直射光。观察温度能否在安全区连续保持 4 秒。" : "板面仍在吸收阳光。比较吸收功率和辐射散热功率。";
       }
       updateButtons();
+      adjustHeat();
     });
 
+    function startHeat() {
+      if (state.overheated) resetSim();
+      playback.begin();
+    }
+
+    function adjustHeat() {
+      if (playback.mode === "ready") startHeat();
+      else if (playback.mode === "paused") renderHeat();
+    }
+
     function resetSim() {
-      state.lastTs = performance.now();
+      playback.reset();
+      state.elapsed = 0;
       state.tempC = 54.0;
+      state.fanAngle = 0;
       state.fanOn = false;
       state.deployed = false;
       state.oriDeg = 0;
@@ -237,10 +259,10 @@
       state.won = false;
       state.history = [];
       oriSlider.value = 0;
-      liveDot.classList.add("running");
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>已重置为 54 ℃。</strong>试试风扇，比较对流与辐射散热。`;
       updateButtons();
+      renderHeat();
     }
 
     resetBtn.addEventListener("click", resetSim);
@@ -259,9 +281,8 @@
       return { pSolar, pRad, pConv };
     }
 
-    function tick(now) {
-      const dt = Math.max(0, Math.min(0.05, (now - state.lastTs) / 1000));
-      state.lastTs = now;
+    function tick(dt, tickNo) {
+      state.elapsed = tickNo * dt;
 
       if (state.fanOn) {
         state.fanAngle += dt * 26;
@@ -270,19 +291,18 @@
       const { pSolar, pRad, pConv } = computeFlows();
       if (!state.overheated) {
         const netW = P_CHIP + pSolar - pRad - pConv;
-        state.tempC += (netW / HEAT_CAP) * dt * 2.2;
+        state.tempC += (netW / HEAT_CAP) * dt;
         state.tempC = Math.max(-40, Math.min(115, state.tempC));
 
         if (state.tempC >= 105) {
           state.overheated = true;
           state.holdSec = 0;
-          liveDot.classList.remove("running");
           feedbackBox.className = "feedback-box fail";
           feedbackBox.innerHTML = `<strong>达到 105 ℃，触发过热保护。</strong>
             请重置后再试。展开散热板，再让它避开阳光直射。`;
         } else if (!state.airMode && state.tempC >= 0 && state.tempC <= 65 && state.deployed) {
           state.holdSec = Math.min(4.0, state.holdSec + dt);
-          if (state.holdSec >= 4.0 && !state.won) {
+          if (state.holdSec >= 4.0 - 1e-9 && !state.won) {
             state.won = true;
             LabCore.markComplete("05");
             feedbackBox.className = "feedback-box win";
@@ -301,6 +321,14 @@
       state.history.push(state.tempC);
       if (state.history.length > 220) state.history.shift();
 
+      if (state.overheated) {
+        playback.end();
+        renderHeat();
+      }
+    }
+
+    function renderHeat() {
+      const { pSolar, pRad, pConv } = computeFlows();
       // Update telemetry
       tTemp.textContent = `${state.tempC.toFixed(1)} ℃`;
       tTemp.className = "tele-val " + (state.tempC > 85 ? "danger" : state.tempC <= 65 ? "ok" : "warn");
@@ -311,7 +339,6 @@
       tHold.className = "tele-val " + (state.won ? "ok" : state.holdSec > 0 ? "accent" : "");
 
       draw(pSolar, pRad, pConv);
-      requestAnimationFrame(tick);
     }
 
     function draw(pSolar = 0, pRad = 0, pConv = 0) {
@@ -426,7 +453,7 @@
       if (state.airMode && state.fanOn) {
         ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
         ctx.lineWidth = 2;
-        const shift = (performance.now() * 0.12) % 36;
+        const shift = (state.elapsed * 120) % 36;
         for (let k = -2; k <= 2; k++) {
           ctx.beginPath();
           ctx.moveTo(cx + k * 14, cy - 52 - shift);
@@ -463,7 +490,7 @@
       // Infrared radiation waves emitting along normal
       if (pRad > 25) {
         const waveCount = state.deployed ? 3 : 1;
-        const phase = (performance.now() * 0.04) % 24;
+        const phase = (state.elapsed * 40) % 24;
         ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
         ctx.lineWidth = 1.8;
         for (let k = -1; k <= 1; k++) {
@@ -528,7 +555,7 @@
     }
 
     updateButtons();
-    requestAnimationFrame(tick);
+    renderHeat();
   </script>
 </body>
 </html>

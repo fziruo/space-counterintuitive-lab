@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 01 · 飞到 600 公里高，为什么还会掉下来？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -108,7 +108,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("01");
 
@@ -127,7 +127,6 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
     const hintPreset = document.getElementById("hint-preset");
     const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
 
@@ -151,8 +150,14 @@
       trail: [],
       ghosts: [],
       attempts: 0,
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 50, step: loop, start: startLaunch,
+      render: () => { updateTelemetry(); draw(); },
+      summary: "1× · 上升 2 秒，再演示轨迹",
+      caption: () => state.phase === "ascent" ? "上升中" : `绕行 ${Math.min(360, Math.round(state.sweptRad * 180 / Math.PI))}° · 高度 ${Math.round(Math.hypot(state.x, state.y) - RE)} km`
+    });
 
     function pitchLabel(deg) {
       if (deg === 90) return "90°（垂直向上）";
@@ -213,7 +218,7 @@
     }
 
     function startLaunch() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       if (state.trail.length > 8) {
         state.ghosts.push({
           pts: state.trail.slice(),
@@ -235,15 +240,15 @@
       state.prevAng = 0;
       state.trail = [{ x: 0, y: RE }];
       state.attempts += 1;
-      liveDot.classList.add("running");
       launchBtn.textContent = "重新发射";
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>点火仰角 ${state.lastPitch}°</strong>上升段仅为示意。到达 600 km 后，观察轨迹能否绕过地球。`;
-      loop();
+      playback.begin();
     }
 
     function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.ascentT = 0;
+      playback.reset();
       state.phase = "idle";
       state.x = 0;
       state.y = RE;
@@ -253,7 +258,6 @@
       state.sweptRad = 0;
       state.trail = [];
       state.ghosts = [];
-      liveDot.classList.remove("running");
       hintPreset.classList.remove("highlight");
       setPitch(90);
       feedbackBox.className = "feedback-box info";
@@ -263,7 +267,7 @@
     }
 
     function finishRun(won) {
-      liveDot.classList.remove("running");
+      playback.end();
       if (won) {
         state.phase = "orbit";
         LabCore.markComplete("01");
@@ -291,7 +295,7 @@
 
     function loop() {
       if (state.phase === "ascent") {
-        state.ascentT += 0.045;
+        state.ascentT = Math.min(1, state.ascentT + 0.01);
         const ease = 1 - Math.pow(1 - Math.min(1, state.ascentT), 2);
         state.x = 0;
         state.y = RE + PAD_ALT * ease;
@@ -306,8 +310,8 @@
           state.prevAng = Math.atan2(state.x, state.y);
         }
       } else if (state.phase === "coast") {
-        const subSteps = 12;
-        const dt = 3.6; // ~43s sim per frame -> 95min orbit in ~4 seconds!
+        const subSteps = 3;
+        const dt = 3.6; // 540 simulated seconds per second of 1× playback
         for (let i = 0; i < subSteps; i++) {
           rk4Step(dt);
           const r = Math.hypot(state.x, state.y);
@@ -333,14 +337,9 @@
           }
         }
         state.trail.push({ x: state.x, y: state.y });
-        if (state.trail.length > 900) state.trail.shift();
+        if (state.trail.length > 1600) state.trail.shift();
       }
 
-      updateTelemetry();
-      draw();
-      if (state.phase === "ascent" || state.phase === "coast") {
-        state.rafId = requestAnimationFrame(loop);
-      }
     }
 
     function drawArrow(x1, y1, x2, y2, color, label) {
@@ -490,7 +489,7 @@
     launchBtn.addEventListener("click", startLaunch);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         startLaunch();
       } else if (e.key === "r" || e.key === "R") {

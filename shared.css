@@ -689,3 +689,37 @@ input[type="range"] {
 .formula-chip {overflow-wrap:anywhere;white-space:normal}
 .lab-grid > *, .panel-card > * {min-width:0}
 @media(max-width: 520px){.stage-header {flex-wrap:wrap}.lab-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep transport controls next to the moving picture, including on narrow screens. */
+.canvas-wrap {scroll-margin-top: 66px}
+.playback, .play-actions, .play-rates {display:flex; align-items:center}
+.playback {gap:12px; flex-wrap:wrap; color:var(--text-secondary); font-size:12px}
+.play-actions {gap:6px}
+.play-rates {margin-left:auto; gap:2px; background:var(--surface-subtle);
+  border:1px solid var(--border); padding:3px; border-radius:9px}
+.play-rates span {margin:0 7px}
+.playback button {font:inherit; font-weight:600; font-variant-numeric:tabular-nums;
+  background:transparent; color:inherit; border:1px solid transparent; padding:0 9px;
+  min-height:32px; border-radius:6px; cursor:pointer; touch-action:manipulation}
+.play-actions button {min-height:36px; padding:0 13px; border-color:var(--border)}
+.playback button:disabled {color:var(--muted); opacity:.56; cursor:default}
+.playback button:enabled:hover {background:#e5edff; color:#1746b5}
+.playback button:focus-visible {outline:2px solid #245bea; outline-offset:2px}
+.playback button[aria-pressed="true"], .playback .play-toggle:enabled {color:white; background:#2256da; border-color:#2256da}
+.playback button[aria-pressed="true"]:hover, .playback .play-toggle:enabled:hover {color:white; background:#143da7}
+.play-toggle::before {box-sizing:content-box; content:""; display:inline-block; margin-right:7px; border-left:8px solid currentColor;
+  border-top:5px solid transparent; border-bottom:5px solid transparent; vertical-align:-1px}
+.playback[data-mode="playing"] .play-toggle::before {height:10px; width:3px; border:0;
+  border-left:3px solid currentColor; border-right:3px solid currentColor}
+.play-caption {font-size:12px; font-variant-numeric:tabular-nums}
+.live-dot.paused {background:#d97706}
+@media(max-width: 1150px) and (min-width:981px), (max-width:640px){
+  .playback {gap:5px}
+  .play-caption {order:3; flex:1 0 100%}
+  .play-rates span {display:none}
+  .playback button {padding:0 6px}
+}
+@media(max-width:380px){
+  .playback button {padding:0 4px; font-size:11.5px}
+  .play-toggle::before {margin-right:4px}
+}

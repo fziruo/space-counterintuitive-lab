@@ -256,7 +256,126 @@
     }
   }
 
+  // Simulation ticks are fixed. The browser clock decides how many to run before painting.
+  function createPlayback({ hz, step, render, start, summary, caption, canStart = () => true }) {
+    const canvas = document.querySelector(".canvas-wrap");
+    const controls = document.createElement("div");
+    controls.className = "playback";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "播放控制");
+    controls.innerHTML = `
+      <div class="play-actions">
+        <button type="button" class="play-toggle"></button>
+        <button type="button" class="play-step" title="暂停后前进约 0.25 秒的演示时间">单步</button>
+      </div>
+      <span class="play-caption"></span>
+      <div class="play-rates" role="group" aria-label="播放速度">
+        <span>速度</span>
+        ${[0.25, 0.5, 1, 2].map(n => `<button type="button" data-rate="${n}" aria-pressed="${n === 1}">${n}×</button>`).join("")}
+      </div>`;
+    canvas.after(controls);
+    const toggle = controls.querySelector(".play-toggle");
+    const single = controls.querySelector(".play-step");
+    const label = controls.querySelector(".play-caption");
+    const speeds = controls.querySelectorAll("[data-rate]");
+    const dot = document.getElementById("live-dot");
+    let mode = "ready", speed = 1, frame = null, last = 0, fraction = 0, ticks = 0;
+
+    function describe() {
+      const message = mode === "ready" ? summary : caption(ticks / hz);
+      if (label.textContent !== message) label.textContent = message;
+    }
+
+    function refresh() {
+      toggle.disabled = (mode === "ready" || mode === "ended") && !canStart();
+      describe();
+    }
+
+    function change(next) {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      mode = next;
+      controls.dataset.mode = mode;
+      toggle.textContent = { ready: "开始", playing: "暂停", paused: "继续", ended: "再试" }[mode];
+      single.disabled = mode !== "paused";
+      dot.classList.toggle("running", mode === "playing");
+      dot.classList.toggle("paused", mode === "paused");
+      refresh();
+      if (mode === "playing") {
+        last = performance.now();
+        frame = requestAnimationFrame(advance);
+      }
+    }
+
+    function run(count) {
+      for (let i = 0; i < count; i++) {
+        ticks++;
+        step(1 / hz, ticks);
+        if (mode === "ended") return; // Finish handlers paint the final result.
+      }
+      render();
+      describe();
+    }
+
+    function advance(now) {
+      frame = null;
+      // Skip long stalls. Never jump over a scene when returning to a tab.
+      const elapsed = Math.max(0, Math.min(250, now - last));
+      last = Math.max(last, now);
+      fraction += elapsed * hz * speed / 1000;
+      const count = Math.floor(fraction + 1e-9);
+      fraction -= count;
+      if (count > 0) run(count);
+      if (mode === "playing") frame = requestAnimationFrame(advance);
+    }
+
+    toggle.addEventListener("click", () => {
+      if (mode === "playing") change("paused");
+      else if (mode === "paused") change("playing");
+      else start();
+    });
+    single.addEventListener("click", () => {
+      if (mode === "paused") run(Math.round(hz / 4));
+    });
+    for (const button of speeds) {
+      button.addEventListener("click", () => {
+        speed = Number(button.dataset.rate);
+        for (const other of speeds) other.setAttribute("aria-pressed", String(other === button));
+      });
+    }
+    // A mouse/touch speed choice should leave Space available for the rover brake.
+    controls.addEventListener("click", e => {
+      if (e.detail && e.target.tagName === "BUTTON") e.target.blur();
+    });
+    controls.addEventListener("keydown", e => {
+      if (e.code === "Space") e.stopPropagation();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && mode === "playing") change("paused");
+    });
+    window.addEventListener("pagehide", () => {
+      if (mode === "playing") change("paused");
+    });
+
+    change("ready");
+    return {
+      get mode() { return mode; },
+      begin() {
+        ticks = fraction = 0;
+        change("playing");
+        render();
+        if (window.innerWidth <= 980 && canvas.getBoundingClientRect().top < 52) {
+          canvas.scrollIntoView({block:"start", behavior:"instant"});
+        }
+      },
+      refresh,
+      reset() { ticks = fraction = 0; change("ready"); },
+      end() { change("ended"); }
+    };
+  }
+
   global.LabCore = {
+    createPlayback,
     EXPERIMENTS,
     getProgress,
     isComplete,

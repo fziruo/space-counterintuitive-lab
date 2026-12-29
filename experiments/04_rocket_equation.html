@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 04 · 推进剂翻倍，速度增量也会翻倍吗？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -109,7 +109,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("04");
 
@@ -133,7 +133,6 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
 
     const tFuel = document.getElementById("t-fuel");
     const tMass = document.getElementById("t-mass");
@@ -148,8 +147,14 @@
       curDv: 0,
       revealWall: false,
       testedPts: [], // { fuel, dv, stages }
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 60, step: loop, start: startBurn,
+      render: () => { updateStaticReadouts(); draw(); },
+      summary: "1× · 全程 12 秒",
+      caption: () => `第 ${Math.min(state.stages, 1 + Math.floor(state.burnProg * state.stages))} 级 · 演示进度 ${Math.floor(100 * state.burnProg)}%`
+    });
 
     function calcBreakdown(fuel, stages) {
       const sp = SPLITS[stages];
@@ -213,24 +218,22 @@
     });
 
     function startBurn() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       state.phase = "burning";
       state.burnProg = 0;
       state.curDv = 0;
-      liveDot.classList.add("running");
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>点火试飞中（${state.stages} 级 · ${state.fuel} t 推进剂）</strong>观察左侧油箱消耗与抛壳动作，以及右侧速度曲线的增长……`;
-      loop();
+      playback.begin();
     }
 
     function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       state.phase = "idle";
       state.burnProg = 0;
       state.curDv = 0;
       state.revealWall = false;
       state.testedPts = [];
-      liveDot.classList.remove("running");
       stage2Btn.classList.remove("highlight");
       setStages(1);
       setFuel(40);
@@ -240,7 +243,7 @@
     }
 
     function finishBurn() {
-      liveDot.classList.remove("running");
+      playback.end();
       state.phase = "done";
       const res = calcBreakdown(state.fuel, state.stages);
       state.curDv = res.totalDv;
@@ -276,8 +279,8 @@
       draw();
     }
 
-    function loop() {
-      state.burnProg += 0.022;
+    function loop(dt, tick) {
+      state.burnProg = Math.min(1, tick / (12 * 60));
       const res = calcBreakdown(state.fuel, state.stages);
       // Compute instantaneous dv at burnProg
       const totalSegs = state.stages;
@@ -292,13 +295,8 @@
       accDv += VE * Math.log(seg.m0 / curM);
       state.curDv = accDv;
 
-      updateStaticReadouts();
-      draw();
-
       if (state.burnProg >= 1) {
         finishBurn();
-      } else {
-        state.rafId = requestAnimationFrame(loop);
       }
     }
 
@@ -331,8 +329,8 @@
       for (let i = 0; i < state.stages; i++) {
         const sh = bodyH * sp[i];
         const sw = bodyW * (1 - i * 0.14);
-        const burned = segFloat > i + 1;
-        const active = state.phase === "burning" && segFloat >= i && segFloat <= i + 1;
+        const burned = segFloat >= i + 1;
+        const active = state.phase === "burning" && segFloat >= i && segFloat < i + 1;
         const localFrac = burned ? 1 : active ? segFloat - i : 0;
 
         // If jettisoned (burned and not top stage)
@@ -507,7 +505,7 @@
     launchBtn.addEventListener("click", startBurn);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         startBurn();
       } else if (e.key === "r" || e.key === "R") {

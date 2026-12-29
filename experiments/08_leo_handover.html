@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 08 · 卫星离得近，为什么信号很快就断了？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -120,7 +120,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("08");
 
@@ -147,7 +147,6 @@
     const runBtn = document.getElementById("run-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
 
     const tDl = document.getElementById("t-dl");
     const tRate = document.getElementById("t-rate");
@@ -155,6 +154,7 @@
     const tVis = document.getElementById("t-vis");
 
     let state = {
+      displayMin: 0,
       altKm: 550,
       satCount: 1,
       phase: "idle", // idle, running, won, failed
@@ -167,8 +167,14 @@
       handoverFlash: 0,
       rateHist: [], // { t, mbps }
       ghostHist: null,
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 48, step: loop, start: startRun,
+      render: draw,
+      summary: "1× · 10 分钟压缩至约 15 秒",
+      caption: () => `${state.tMin.toFixed(1)} 分 · ${state.activeSatIdx < 0 ? "未连接" : "卫星 " + (state.activeSatIdx + 1)}`
+    });
 
     // Logarithmic slider 0..100 -> 550..35786 km
     function sliderToAlt(v) {
@@ -208,13 +214,13 @@
 
     function setConfig(altKm, count) {
       if (state.phase !== "idle") {
-        cancelAnimationFrame(state.rafId);
+        playback.reset();
         if (state.rateHist.length > 8) state.ghostHist = state.rateHist.slice();
         state.rateHist = []; state.handovers = 0; state.activeSatIdx = -1;
-        state.tMin = state.downloadedGB = state.curRateMbps = state.handoverFlash = 0;
+        state.tMin = state.displayMin = state.downloadedGB = state.curRateMbps = state.handoverFlash = 0;
         tRate.textContent = "—"; tDl.textContent = "0.00 GB (0%)";
         feedbackBox.className = "feedback-box info";
-        state.phase = "idle"; liveDot.classList.remove("running");
+        state.phase = "idle";
         feedbackBox.textContent = "参数已更改，请重新开始下载。";
       }
       state.altKm = Math.max(550, Math.min(35786, altKm));
@@ -245,36 +251,35 @@
     pLeo18.addEventListener("click", () => { setConfig(550, 18); startRun(); });
 
     function startRun() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       if (state.rateHist.length > 8) {
         state.ghostHist = state.rateHist.slice();
       }
       state.phase = "running";
-      state.tMin = 0;
+      state.tMin = state.displayMin = 0;
       state.downloadedGB = 0;
       state.curRateMbps = 0;
       state.activeSatIdx = -1;
       state.handovers = 0;
       state.handoverFlash = 0;
       state.rateHist = [];
-      liveDot.classList.add("running");
       runBtn.textContent = "重新测试下载";
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>正在下载 6 GB 数据</strong>比较峰值速率、断联时段和累计下载量。`;
-      loop();
+      playback.begin();
     }
 
     function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.handoverFlash = 0;
+      playback.reset();
       state.phase = "idle";
-      state.tMin = 0;
+      state.tMin = state.displayMin = 0;
       state.downloadedGB = 0;
       state.curRateMbps = 0;
       state.activeSatIdx = -1;
       state.handovers = 0;
       state.rateHist = [];
       state.ghostHist = null;
-      liveDot.classList.remove("running");
       pLeo18.classList.remove("highlight");
       setConfig(550, 1);
       tDl.textContent = "0.00 GB (0%)";
@@ -292,8 +297,8 @@
     }
 
     function finishRun(won) {
+      playback.end();
       const gap = state.rateHist.some(sample => sample.mbps === 0);
-      liveDot.classList.remove("running");
       const pct = Math.min(100, (state.downloadedGB / TARGET_GB) * 100);
       if (won) {
         state.phase = "won";
@@ -321,10 +326,13 @@
       draw();
     }
 
-    function loop() {
-      const dtMin = Math.min(0.055, WINDOW_MIN - state.tMin); // 10 min in ~3.0 seconds
+    function loop(dt, tick) {
+      // Interpolate orbital positions between the unchanged link-budget samples.
+      state.displayMin = Math.min(WINDOW_MIN, tick * 0.055 / 4);
+      if (tick % 4 !== 0) return;
+      const dtMin = Math.min(0.055, WINDOW_MIN - state.tMin); // Preserve the 3.3 s link samples at every speed.
       state.tMin = Math.min(WINDOW_MIN, state.tMin + dtMin);
-      if (state.handoverFlash > 0) state.handoverFlash = Math.max(0, state.handoverFlash - 0.04);
+      if (state.handoverFlash > 0) state.handoverFlash = Math.max(0, state.handoverFlash - 0.10);
 
       // Pick best visible satellite
       let bestIdx = -1;
@@ -359,14 +367,10 @@
       tRtt.textContent = bestM.visible ? `${bestM.rttMs.toFixed(1)} ms` : "无信号";
       tVis.textContent = `${!Number.isFinite(op.visMin) ? "常驻" : op.visMin.toFixed(1) + " min"} · ${state.handovers} 次`;
 
-      draw();
-
       if (state.downloadedGB >= TARGET_GB) {
         finishRun(true);
       } else if (state.tMin >= WINDOW_MIN) {
         finishRun(false);
-      } else {
-        state.rafId = requestAnimationFrame(loop);
       }
     }
 
@@ -437,7 +441,7 @@
 
       // Satellites + active RF link beam
       for (let i = 0; i < state.satCount; i++) {
-        const a = satAngleAt(i, state.tMin);
+        const a = satAngleAt(i, state.displayMin);
         const screenAng = -Math.PI / 2 + a;
         const sx = cx + Math.cos(screenAng) * orbitR;
         const sy = cy + Math.sin(screenAng) * orbitR;
@@ -530,7 +534,7 @@
     runBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {

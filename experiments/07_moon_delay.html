@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 07 · 在地球按下刹车，月球车还会走多远？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
   <style>
     .breakdown-bar {
       display: flex;
@@ -128,7 +128,7 @@
             <p>你在地球看到 7 米的画面时，月球车已开到约 8.28 米。此刻按键，指令还要约 1.28 秒才能传到月球。真车在约 9.56 米开始减速，再走 1 米，停在约 10.56 米。</p>
             <p>从拍下画面到执行指令约 2.56 秒，其中一半在按键之前。真车开始减速后用 2 秒停稳，地球又要等约 1.28 秒才看到停车画面。最后这段等待不会让车多走。</p>
             <div class="formula-chip">单程传播时间 ≈ 384,400 km ÷ 299,792.458 km/s ≈ 1.28 s</div>
-            <p><strong>模型边界</strong>　以平均地月距离为例，真车从起点按 1 m/s 匀速行驶，制动减速度为 0.5 m/s²。忽略设备处理和打滑。车载电脑可以在 7 米直接触发制动，地球仍晚些看到结果。下方实况由模拟器提供，月坑只标记风险。</p>
+            <p><strong>模型边界</strong>　倍速只影响观看时长。以平均地月距离为例，真车从起点按 1 m/s 匀速行驶，制动减速度为 0.5 m/s²。忽略设备处理和打滑。车载电脑可以在 7 米直接触发制动，地球仍晚些看到结果。下方实况由模拟器提供，月坑只标记风险。</p>
             <p class="sources"><a href="https://science.nasa.gov/moon/facts/" target="_blank" rel="noopener noreferrer">NASA · 月球数据 ↗</a>　<a href="https://www.nist.gov/si-redefinition/meter" target="_blank" rel="noopener noreferrer">NIST · 真空光速 ↗</a></p>
           </div>
         </details>
@@ -136,7 +136,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("07");
 
@@ -155,7 +155,6 @@
     const actionBtn = document.getElementById("action-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
     const bdWrap = document.getElementById("breakdown-wrap");
     const bdBar = document.getElementById("bd-bar");
     const bdTotal = document.getElementById("bd-total");
@@ -176,9 +175,14 @@
       earthPressX: null,    // what Earth screen showed at press
       moonStartBrakeX: null,
       finalX: null,
-      lastTs: 0,
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 60, step: loop, start: startDriving,
+      render: () => { updateTelemetry(); draw(); },
+      summary: "1× · 实时，信号单程 1.28 秒",
+      caption: () => `模拟 ${state.t.toFixed(2)} 秒 · ${drivePhase()}`
+    });
 
     function roverPosAt(simT) {
       if (simT <= 0) return 0;
@@ -208,7 +212,7 @@
     modeAutoBtn.addEventListener("click", () => setMode("auto"));
 
     function resetRun(resetReveal = false) {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       state.phase = "idle";
       state.t = 0;
       state.brakePressT = null;
@@ -221,7 +225,6 @@
 
         modeAutoBtn.classList.remove("highlight");
       }
-      liveDot.classList.remove("running");
       actionBtn.className = "btn btn-primary";
       actionBtn.innerHTML = `发车 <span class="kbd-hint">Space</span>`;
       actionBtn.disabled = false;
@@ -236,8 +239,6 @@
       resetRun(false);
       state.phase = "driving";
       if (window.innerWidth <= 980) canvas.scrollIntoView({block:"start",behavior:"instant"});
-      state.lastTs = performance.now();
-      liveDot.classList.add("running");
       if (state.mode === "earth") {
         actionBtn.className = "btn btn-danger";
         actionBtn.innerHTML = `立刻踩刹车！ <span class="kbd-hint">Space</span>`;
@@ -255,7 +256,7 @@
         feedbackBox.className = "feedback-box info";
         feedbackBox.innerHTML = `<strong>车载自主行驶中…</strong>车载电脑正在本地实时测距，一到 7.00 m 将立即自主刹车！`;
       }
-      state.rafId = requestAnimationFrame(loop);
+      playback.begin();
     }
 
     function triggerEarthBrake() {
@@ -267,6 +268,8 @@
       state.stopT = state.cmdArriveT + V0 / DECEL;
       state.moonStartBrakeX = roverPosAt(state.cmdArriveT);
       state.finalX = Math.min(MAX_X, state.moonStartBrakeX + 1.0);
+      playback.refresh();
+      updateTelemetry();
       actionBtn.disabled = true;
       actionBtn.className = "btn btn-ghost";
       actionBtn.innerHTML = `刹车指令正以光速飞往月球…`;
@@ -299,8 +302,8 @@
 
     function finishRun() {
       state.phase = "stopped";
+      playback.end();
 
-      liveDot.classList.remove("running");
       actionBtn.disabled = false;
       actionBtn.className = "btn btn-primary";
       actionBtn.innerHTML = `再试一次 <span class="kbd-hint">Space</span>`;
@@ -355,9 +358,15 @@
       tFinal.className = "tele-val " + (state.phase === "stopped" ? (state.finalX >= 7.5 && state.finalX <= 8.5 ? "ok" : "danger") : "");
     }
 
-    function loop(now) {
-      const dt = Math.min(0.04, Math.max(0, (now - state.lastTs) / 1000));
-      state.lastTs = now;
+    function drivePhase() {
+      if (state.phase === "stopped") return state.finalX >= MAX_X ? "超出范围" : "看到停车";
+      if (state.cmdArriveT === null || state.t < state.cmdArriveT) {
+        return state.brakePressT === null ? "匀速行驶" : "指令在路上";
+      }
+      return state.t < state.stopT ? "真车减速" : "停车画面回传";
+    }
+
+    function loop(dt) {
       state.t += dt;
       if (state.phase === "braking" && state.t >= state.cmdArriveT) actionBtn.textContent = state.t < state.stopT ? "真车正在减速" : "真车已停，等待画面传回";
 
@@ -375,9 +384,6 @@
         return;
       }
 
-      updateTelemetry();
-      draw();
-      state.rafId = requestAnimationFrame(loop);
     }
 
     function drawRover(x, y, color, label) {
@@ -549,7 +555,7 @@
 
     window.addEventListener("keydown", (e) => {
       if (e.repeat) return;
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         if (state.phase === "idle" || state.phase === "stopped") startDriving();
         else if (state.phase === "driving") triggerEarthBrake();

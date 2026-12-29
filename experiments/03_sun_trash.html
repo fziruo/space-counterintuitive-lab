@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 03 · 朝太阳发射，为什么会擦肩而过？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -108,7 +108,7 @@
     </div>
   </main>
 
-  <script src="../shared.js"></script>
+  <script src="../shared.js?v=0.2.0"></script>
   <script>
     LabCore.renderTopbar("03");
 
@@ -129,7 +129,6 @@
     const launchBtn = document.getElementById("launch-btn");
     const resetBtn = document.getElementById("reset-btn");
     const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
     const hintPreset = document.getElementById("hint-preset");
     const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
 
@@ -152,8 +151,14 @@
       v0Kms: Math.hypot(DV_KMS, VE_KMS),
       trail: [],
       ghosts: [],
-      rafId: null
     };
+
+    const playback = LabCore.createPlayback({
+      hz: 48, step: loop, start: startRun,
+      render: () => { updateTelemetry(); draw(); },
+      summary: "1× · 1 秒约合 25 天",
+      caption: () => `第 ${Math.floor(state.tYr * 365.25)} 天 · 距太阳 ${Math.hypot(state.x, state.y).toFixed(2)} AU`
+    });
 
     function calcInitVel(deg) {
       // Earth at (1, 0), orbiting CCW: v_earth = (0, +VE_KMS)
@@ -230,7 +235,7 @@
     }
 
     function startRun() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       if (state.trail.length > 8) {
         state.ghosts.push({
           pts: state.trail.slice(),
@@ -250,15 +255,14 @@
       state.earthAng = 0;
       state.minR = 1.0;
       state.trail = [{ x: 1.0, y: 0.0 }];
-      liveDot.classList.add("running");
       launchBtn.textContent = "重新发射";
       feedbackBox.className = "feedback-box info";
       feedbackBox.innerHTML = `<strong>出发时日心速度 ${iv.vTotal.toFixed(1)} km/s</strong>看一看地球公转速度和这次速度增量合成后的方向。`;
-      loop();
+      playback.begin();
     }
 
     function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      playback.reset();
       state.phase = "idle";
       state.tYr = 0;
       state.x = 1.0;
@@ -267,7 +271,6 @@
       state.minR = 1.0;
       state.trail = [];
       state.ghosts = [];
-      liveDot.classList.remove("running");
       hintPreset.classList.remove("highlight");
       setAng(0);
       feedbackBox.className = "feedback-box info";
@@ -277,7 +280,7 @@
     }
 
     function finishRun(escaped) {
-      liveDot.classList.remove("running");
+      playback.end();
       if (escaped) {
         state.phase = "escaped";
         LabCore.markComplete("03");
@@ -310,7 +313,7 @@
     }
 
     function loop() {
-      const subSteps = 10;
+      const subSteps = 1;
       const dt = 0.0014; // years per substep
       for (let i = 0; i < subSteps; i++) {
         rk4Step(dt);
@@ -331,9 +334,6 @@
         }
       }
       state.trail.push({ x: state.x, y: state.y });
-      updateTelemetry();
-      draw();
-      state.rafId = requestAnimationFrame(loop);
     }
 
     function drawArrow(x1, y1, x2, y2, color, label) {
@@ -476,7 +476,7 @@
     launchBtn.addEventListener("click", startRun);
     resetBtn.addEventListener("click", resetAll);
     window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+      if (e.code === "Space" && !e.repeat && !e.target.closest("input,select,summary,a")) {
         e.preventDefault();
         startRun();
       } else if (e.key === "r" || e.key === "R") {
