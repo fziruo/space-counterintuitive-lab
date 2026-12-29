@@ -1,531 +1,1681 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="08">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 08 · 离你越近，信号反而越留不住 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 08：离你越近，信号反而越留不住</title>
+  <style>
+    /* =========================================================
+       航天反直觉实验室 · 统一清爽科研仪表盘风格 (Light Lab)
+       ========================================================= */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --cyan: #0891b2;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --space-bg: #0b1220;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       顶部导航栏
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .exp-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+      white-space: nowrap;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .status-pill.pass {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .status-pill.running {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    /* =========================================================
+       主体双栏响应式布局 (max-width 1240px, 62% / 38%)
+       ========================================================= */
+    .workspace {
+      max-width: 1240px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.63fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       左侧：深空轨道画布 + 速率历史曲线
+       ========================================================= */
+    .orbit-card {
+      overflow: hidden;
+      background: var(--space-bg);
+      position: relative;
+    }
+
+    .orbit-wrap {
+      position: relative;
+      width: 100%;
+      height: 440px;
+    }
+
+    canvas#orbit-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 画布左上角 Mini HUD */
+    .mini-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(11, 18, 32, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #f8fafc;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 178px;
+      z-index: 5;
+    }
+
+    .mh-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+
+    .mh-k { color: #94a3b8; }
+    .mh-v { font-weight: 700; color: #f8fafc; }
+
+    .conn-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .conn-tag.ok {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .conn-tag.lost {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    /* 速率与进度曲线白卡 */
+    .chart-card {
+      padding: 12px 16px 14px;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lg-solid {
+      width: 14px;
+      height: 2.5px;
+      background: var(--blue);
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .lg-dashed {
+      width: 14px;
+      height: 0;
+      border-top: 2px dashed #94a3b8;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 150px;
+      position: relative;
+    }
+
+    canvas#chart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================
+       右侧：任务目标 + 控制卡 + 三拍结论 + 折叠原理
+       ========================================================= */
+    .goal-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .progress-gb {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    .progress-fill.done {
+      background: linear-gradient(90deg, #059669, #10b981);
+    }
+
+    .tele-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .tele-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .tele-k {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tele-v {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .tele-v.ok { color: var(--emerald); }
+    .tele-v.lost { color: var(--red); }
+
+    /* 控制卡 */
+    .ctrl-card {
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .preset-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .preset-btn.pulse-guide {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      animation: softPulse 1.7s infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .slider-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.3);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--blue);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary.running {
+      background: var(--text-primary);
+      box-shadow: none;
+    }
+
+    .btn-primary.success {
+      background: var(--emerald);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+
+    .btn-secondary {
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .shortcut-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 三拍洞察卡片 */
+    .insight-card {
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .insight-card.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+    }
+
+    .insight-card.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber);
+    }
+
+    .insight-card.pass {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      border-left-color: var(--emerald);
+    }
+
+    .insight-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .insight-card.fail .insight-title { color: var(--red); }
+    .insight-card.warn .insight-title { color: var(--amber); }
+    .insight-card.pass .insight-title { color: var(--emerald); }
+
+    .insight-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 折叠抽屉 */
+    details.drawer {
+      overflow: hidden;
+    }
+
+    details.drawer summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.drawer summary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .drawer-arrow {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    details.drawer[open] .drawer-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      line-height: 1.75;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+      }
+      .orbit-wrap {
+        height: 380px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 14px; }
+      .orbit-wrap { height: 330px; }
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-left">
+        <a href="../index.html" class="back-btn">← 返回实验室</a>
+        <span class="exp-pill">实验 08 / 08 · 通信与星座</span>
+        <h1 class="topbar-title">离你越近，信号反而越留不住</h1>
+      </div>
+      <div class="status-pill" id="top-status-pill">
+        <span class="dot"></span>
+        <span id="top-status-text">待挑战</span>
+      </div>
+    </div>
+  </header>
 
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot" id="live-dot"></span>
-            <span>卫星过境可视锥 & 10 分钟大文件下载仿真（目标 6.00 GB）</span>
-          </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>20° 可视通信锥</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>当前下载速率</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>上次断联残影</span>
-          </div>
-        </div>
+  <!-- 主体双栏布局 -->
+  <main class="workspace">
+    <!-- 左列：深空轨道画布 + 速率曲线 -->
+    <div class="col-left">
+      <section class="card orbit-card">
+        <div class="orbit-wrap" id="orbit-wrap">
+          <canvas id="orbit-canvas"></canvas>
 
-        <div class="canvas-wrap">
-          <canvas id="sim-canvas"></canvas>
-        </div>
-
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">已下载进度 (目标 6.00 GB)</div>
-            <div class="tele-val accent" id="t-dl">0.00 GB (0%)</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">当前链路速率</div>
-            <div class="tele-val" id="t-rate">0.0 Mbps</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">信号往返时延 RTT</div>
-            <div class="tele-val" id="t-rtt">3.7 ms</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">单次过境时长 / 切换次数</div>
-            <div class="tele-val warn" id="t-vis">5.7 min · 0 次</div>
+          <!-- 左上角 Mini HUD -->
+          <div class="mini-hud">
+            <div class="mh-row">
+              <span class="mh-k">链路状态</span>
+              <span class="conn-tag ok" id="hud-conn">● 已连接</span>
+            </div>
+            <div class="mh-row">
+              <span class="mh-k">轨道高度</span>
+              <span class="mh-v mono" id="hud-alt">550 km</span>
+            </div>
+            <div class="mh-row">
+              <span class="mh-k">轨道周期</span>
+              <span class="mh-v mono" id="hud-period">95.5 min</span>
+            </div>
+            <div class="mh-row">
+              <span class="mh-k">单星过境窗口</span>
+              <span class="mh-v mono" id="hud-window">5.7 min</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <aside class="card panel-card">
-        <div>
-          <div class="panel-kicker">展区四 · 怎么在太空「连与算」</div>
-          <h1 class="panel-heading">离你越近，信号反而越留不住</h1>
-          <p class="panel-lead">
-            你需要在 <strong>10 分钟</strong>内从卫星下载一部 <strong>6.00 GB</strong> 的 4K 大片。调节卫星轨道高度与同轨卫星数量，看看单颗低轨、单颗高轨和巨型星座各自会怎样！
-          </p>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <div class="control-label-line">
-              <span>卫星轨道高度</span>
-              <span class="control-num" id="alt-readout">550 km（近地低轨）</span>
-            </div>
-            <input type="range" id="alt-slider" min="0" max="100" step="1" value="0" />
-            <div class="range-ticks">
-              <span>550 km 低轨</span>
-              <span>5,000 km 中轨</span>
-              <span>35,786 km 同步高轨</span>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label-line">
-              <span>同轨道接力卫星数量</span>
-              <span class="control-num" id="cnt-readout">1 颗（单星）</span>
-            </div>
-            <input type="range" id="cnt-slider" min="1" max="24" step="1" value="1" />
-            <div class="range-ticks">
-              <span>1 颗单星</span>
-              <span>12 颗</span>
-              <span>24 颗星座</span>
-            </div>
-          </div>
-
-          <div class="preset-row">
-            <button class="preset-btn active" id="p-leo1" type="button">550km · 单星</button>
-            <button class="preset-btn" id="p-geo" type="button">35,786km · 同步轨</button>
-            <button class="preset-btn" id="p-leo18" type="button">550km · 18星接力</button>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary" id="run-btn" type="button">
-              开始下载大片 <span class="kbd-hint">Space</span>
-            </button>
-            <button class="btn btn-ghost" id="reset-btn" type="button">
-              重置 <span class="kbd-hint">R</span>
-            </button>
+      <!-- 速率历史曲线白卡 -->
+      <section class="card chart-card">
+        <div class="chart-head">
+          <span class="chart-title">实时下载速率曲线（0 – 10.0 分钟）</span>
+          <div class="chart-legend">
+            <span><i class="lg-solid"></i>本次速率 (Mbps)</span>
+            <span><i class="lg-dashed"></i>上次残影</span>
           </div>
         </div>
-
-        <div class="feedback-box info" id="feedback-box">
-          <strong>先试试“离地面最近的低轨单星”</strong>
-          默认设为 <strong>550 km 低轨 + 1 颗卫星</strong>，信号超强、网速飙升。直接按 <strong>Space</strong> 开始下载，看看 10 分钟内能不能下完 6.00 GB！
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="chart-canvas"></canvas>
         </div>
-
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 低轨网速快、时延低，但飞得太快、视野太窄。</strong>根据开普勒第三定律，550 km 低轨卫星只需 95 分钟就绕地球一圈（时速 2.7 万公里），对地面 20° 仰角以上的单次过境窗口只有约 <strong>5.7 分钟</strong>，电影刚下到一半卫星就一头扎出地平线断联了。</p>
-            <p><strong>2. 35,786 km 地球同步轨道（GEO）永不断联，但太远了。</strong>同步卫星角速度与地球自转完全一致，永远钉在你头顶上空；但距离拉大 65 倍后，电磁波自由空间损耗暴增（与距离平方成反比），往返光速时延飙升到 <strong>239 ms</strong>，网速也大幅下降。</p>
-            <div class="formula-chip">高轨单星：永不断联但高时延低速率　|　低轨星座：低时延高速率 + 多星无缝接力</div>
-            <p><strong>真实航天案例：</strong>这就是为什么星链（Starlink）与千帆星座（G60）必须发射<strong>数千至上万颗低轨卫星</strong>——只有让天上密密麻麻排满卫星，在前一颗飞出可视锥的瞬间把波束无缝切换（Handover）给下一颗，才能兼得低时延、高速率与全天候不掉线。</p>
-          </div>
-        </details>
-      </aside>
+      </section>
     </div>
+
+    <!-- 右列：任务目标 + 控制卡 + 洞察卡 + 原理抽屉 -->
+    <aside class="col-right">
+      <!-- 任务目标横幅 -->
+      <section class="card goal-card">
+        <div class="goal-text">目标：在 10.0 分钟内，从卫星下载完 6.00 GB 遥感数据包。</div>
+
+        <div>
+          <div class="progress-head">
+            <span>下载进度</span>
+            <span class="progress-gb mono" id="val-gb">0.00 / 6.00 GB</span>
+          </div>
+          <div class="progress-track" style="margin-top:6px;">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="tele-row">
+          <div class="tele-box">
+            <div class="tele-k">当前速率</div>
+            <div class="tele-v mono" id="val-rate">0.0 Mbps</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-k">往返时延</div>
+            <div class="tele-v mono" id="val-rtt">-- ms</div>
+          </div>
+          <div class="tele-box">
+            <div class="tele-k">已用时间</div>
+            <div class="tele-v mono" id="val-time">0.0 / 10.0 m</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 控制卡 -->
+      <section class="card ctrl-card">
+        <div class="preset-grid" role="group" aria-label="快捷场景预设">
+          <button type="button" class="preset-btn active" id="preset-leo" data-h="550" data-n="1">550 km<br />单星低轨</button>
+          <button type="button" class="preset-btn" id="preset-geo" data-h="35786" data-n="1">35,786 km<br />同步高轨</button>
+          <button type="button" class="preset-btn" id="preset-const" data-h="550" data-n="18">550 km<br />18星接力</button>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <span>轨道高度 (h)</span>
+            <span class="slider-val mono" id="lbl-alt">550 km</span>
+          </div>
+          <input type="range" id="slider-alt" min="0" max="1000" step="1" value="0" aria-label="轨道高度" />
+          <div class="slider-ticks mono">
+            <span>550 km</span>
+            <span>5,000 km</span>
+            <span>35,786 km</span>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <span>同轨卫星数量 (N)</span>
+            <span class="slider-val mono" id="lbl-n">1 颗</span>
+          </div>
+          <input type="range" id="slider-n" min="1" max="24" step="1" value="1" aria-label="同轨卫星数量" />
+          <div class="slider-ticks mono">
+            <span>1 颗</span>
+            <span>12 颗</span>
+            <span>24 颗</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btn-action">▶ 开始下载 (Space)</button>
+          <button type="button" class="btn-secondary" id="btn-reset">重置 (R)</button>
+        </div>
+
+        <div class="shortcut-note">提示：随时拖动滑块可重新布置轨道并测试不同方案</div>
+      </section>
+
+      <!-- 极简三拍洞察卡 -->
+      <section class="card insight-card" id="insight-card">
+        <div class="insight-title" id="insight-title">第一拍：离得近，网速一定又快又稳？</div>
+        <div class="insight-body" id="insight-body">
+          当前默认是 <strong>550 km 单星低轨</strong>，离地面接收站最近、信号最强。按空格键开始下载，看看 6.00 GB 能不能一口气下完！
+        </div>
+      </section>
+
+      <!-- 底部折叠原理抽屉 -->
+      <details class="card drawer">
+        <summary>
+          <span>想看物理公式与真实航天案例？</span>
+          <span class="drawer-arrow">▼</span>
+        </summary>
+        <div class="drawer-body">
+          <p><strong>1. 为什么低轨卫星留不住信号？</strong></p>
+          <div class="formula-box">
+            轨道周期：T = 2π · √((R_E + h)³ / μ)<br />
+            相对角速度：ω_rel = max(0, 2π/T − ω_Earth)<br />
+            20° 仰角可视半角：cos(φ_max + 20°) = (R_E / (R_E + h)) · cos(20°)<br />
+            单星过境时间 = 2·φ_max / ω_rel（550 km 时仅约 5.7 分钟）
+          </div>
+          <p><strong>2. 自由空间路径损耗与香农速率：</strong></p>
+          <div class="formula-box">
+            信号强度随斜距 d 衰减，往返时延 RTT = 2d / c<br />
+            550 km 低轨：最高 ~140 Mbps，时延仅 3.7 ms<br />
+            35,786 km 同步轨：仅 ~3.2 Mbps，时延高达 239 ms
+          </div>
+          <p><strong>3. 真实航天案例：</strong></p>
+          <p>正因为单颗低轨卫星飞得太快、视野太窄，<strong>Starlink（星链）</strong>与我国<strong>千帆星座 / GW 星座</strong>才会发射数千颗卫星铺满低轨——当头顶这颗即将飞出 20° 仰角盲区时，地面终端在毫秒间把波束切换给下一颗升起的卫星，从而同时兼得<strong>高速率、低时延与全天候在线</strong>。</p>
+        </div>
+      </details>
+    </aside>
   </main>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("08");
+    (function () {
+      'use strict';
 
-    const RE = 6371.0;
-    const MU = 398600.4418;
-    const C_KMS = 299792.458;
-    const EL_MIN = (20 * Math.PI) / 180;
-    const EARTH_W = (2 * Math.PI) / 1436.07; // rad/min
-    const TARGET_GB = 6.0;
-    const WINDOW_MIN = 10.0;
+      /* =========================================================
+         1. 精确物理常数与轨道几何函数
+         ========================================================= */
+      const R_E = 6371.0;                  // 地球半径 (km)
+      const MU = 398600.4418;              // 地球引力常数 (km^3/s^2)
+      const OMEGA_EARTH = (2 * Math.PI) / 86164.0; // 地球自转角速度 (rad/s)
+      const MIN_ELEV_DEG = 20.0;
+      const MIN_ELEV_RAD = (MIN_ELEV_DEG * Math.PI) / 180.0;
+      const C_LIGHT = 299792.458;          // 光速 (km/s)
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(110, 808);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+      const H_MIN = 550;
+      const H_MAX = 35786;
+      const TARGET_GB = 6.00;
+      const MAX_SIM_SEC = 600.0;           // 10.0 分钟
+      const SIM_SPEED = 45.0;              // ~45x 实时，10 分钟跑完约 13.3 秒
 
-    const altSlider = document.getElementById("alt-slider");
-    const altReadout = document.getElementById("alt-readout");
-    const cntSlider = document.getElementById("cnt-slider");
-    const cntReadout = document.getElementById("cnt-readout");
-    const pLeo1 = document.getElementById("p-leo1");
-    const pGeo = document.getElementById("p-geo");
-    const pLeo18 = document.getElementById("p-leo18");
-    const runBtn = document.getElementById("run-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
-
-    const tDl = document.getElementById("t-dl");
-    const tRate = document.getElementById("t-rate");
-    const tRtt = document.getElementById("t-rtt");
-    const tVis = document.getElementById("t-vis");
-
-    let state = {
-      altKm: 550,
-      satCount: 1,
-      phase: "idle", // idle, running, won, failed
-      tMin: 0,
-      downloadedGB: 0,
-      curRateMbps: 0,
-      curRttMs: 3.7,
-      activeSatIdx: -1,
-      handovers: 0,
-      handoverFlash: 0,
-      rateHist: [], // { t, mbps }
-      ghostHist: null,
-      rafId: null
-    };
-
-    // Logarithmic slider 0..100 -> 550..35786 km
-    function sliderToAlt(v) {
-      const a = Math.log(550);
-      const b = Math.log(35786);
-      return Math.round(Math.exp(a + (v / 100) * (b - a)));
-    }
-    function altToSlider(alt) {
-      const a = Math.log(550);
-      const b = Math.log(35786);
-      return Math.round(((Math.log(Math.max(550, Math.min(35786, alt))) - a) / (b - a)) * 100);
-    }
-
-    function orbitParams(altKm) {
-      const r = RE + altKm;
-      const Tmin = (2 * Math.PI * Math.sqrt((r * r * r) / MU)) / 60.0;
-      const wSat = (2 * Math.PI) / Tmin;
-      const wRel = Math.max(0, wSat - EARTH_W);
-      const psiMax = Math.acos((RE / r) * Math.cos(EL_MIN)) - EL_MIN; // half central visibility angle
-      const visMin = wRel > 1e-4 ? (2 * psiMax) / wRel : 9999;
-      return { r, Tmin, wRel, psiMax, visMin };
-    }
-
-    function linkMetrics(altKm, centralAngle) {
-      const { r, psiMax } = orbitParams(altKm);
-      // Wrap centralAngle to [-pi, pi]
-      let a = ((centralAngle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-      if (Math.abs(a) > psiMax) return { visible: false, mbps: 0, rttMs: 0, slant: 0 };
-      const slant = Math.sqrt(RE * RE + r * r - 2 * RE * r * Math.cos(a));
-      const rttMs = (2 * slant / C_KMS) * 1000.0;
-      // Elevation weighting + distance path loss (550km zenith ~ 142 Mbps, GEO ~ 3.2 Mbps)
-      const elevFactor = 0.65 + 0.35 * Math.cos((Math.abs(a) / psiMax) * (Math.PI / 2));
-      const baseRate = 2.8 + 140.0 / (1.0 + Math.pow(Math.max(0, (slant - 550.0) / 1100.0), 1.6));
-      return { visible: true, mbps: baseRate * elevFactor, rttMs, slant };
-    }
-
-    function setConfig(altKm, count) {
-      state.altKm = Math.max(550, Math.min(35786, altKm));
-      state.satCount = Math.max(1, Math.min(24, count));
-      altSlider.value = altToSlider(state.altKm);
-      cntSlider.value = state.satCount;
-      altReadout.textContent = state.altKm <= 1200
-        ? `${state.altKm.toLocaleString()} km（近地低轨）`
-        : state.altKm >= 33000
-        ? `${state.altKm.toLocaleString()} km（地球同步轨）`
-        : `${state.altKm.toLocaleString()} km（中轨道）`;
-      cntReadout.textContent = `${state.satCount} 颗${state.satCount === 1 ? "（单星）" : "（星座接力）"}`;
-      pLeo1.classList.toggle("active", state.altKm < 700 && state.satCount === 1);
-      pGeo.classList.toggle("active", state.altKm > 34000);
-      pLeo18.classList.toggle("active", state.altKm < 700 && state.satCount >= 16);
-
-      const op = orbitParams(state.altKm);
-      const zenith = linkMetrics(state.altKm, 0);
-      tRtt.textContent = `${zenith.rttMs.toFixed(1)} ms`;
-      tVis.textContent = op.visMin > 900 ? "常驻头顶 · 0 次" : `${op.visMin.toFixed(1)} min · 0 次`;
-      if (state.phase === "idle") draw();
-    }
-
-    altSlider.addEventListener("input", () => setConfig(sliderToAlt(Number(altSlider.value)), state.satCount));
-    cntSlider.addEventListener("input", () => setConfig(state.altKm, Number(cntSlider.value)));
-    pLeo1.addEventListener("click", () => { setConfig(550, 1); startRun(); });
-    pGeo.addEventListener("click", () => { setConfig(35786, 1); startRun(); });
-    pLeo18.addEventListener("click", () => { setConfig(550, 18); startRun(); });
-
-    function startRun() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      if (state.rateHist.length > 8) {
-        state.ghostHist = state.rateHist.slice();
+      function clamp(v, lo, hi) {
+        return Math.max(lo, Math.min(hi, v));
       }
-      state.phase = "running";
-      state.tMin = 0;
-      state.downloadedGB = 0;
-      state.curRateMbps = 0;
-      state.activeSatIdx = -1;
-      state.handovers = 0;
-      state.handoverFlash = 0;
-      state.rateHist = [];
-      liveDot.classList.add("running");
-      runBtn.textContent = "重新测试下载";
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>正在下载 6.00 GB 4K 大片…</strong>观察卫星穿过绿色可视锥时的速率曲线变化！`;
-      loop();
-    }
 
-    function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "idle";
-      state.tMin = 0;
-      state.downloadedGB = 0;
-      state.curRateMbps = 0;
-      state.activeSatIdx = -1;
-      state.handovers = 0;
-      state.rateHist = [];
-      state.ghostHist = null;
-      liveDot.classList.remove("running");
-      pLeo18.classList.remove("highlight");
-      setConfig(550, 1);
-      tDl.textContent = "0.00 GB (0%)";
-      tRate.textContent = "0.0 Mbps";
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>先试试“离地面最近的低轨单星”</strong>默认设为 <strong>550 km 低轨 + 1 颗卫星</strong>，信号超强、网速飙升。直接按 <strong>Space</strong> 开始下载，看看 10 分钟内能不能下完 6.00 GB！`;
-      draw();
-    }
+      // 滑块 [0..1000] 对数映射到高度 [550..35786]
+      function sliderToAlt(val) {
+        const t = clamp(val / 1000, 0, 1);
+        const h = H_MIN * Math.pow(H_MAX / H_MIN, t);
+        if (Math.abs(h - 550) < 12) return 550;
+        if (Math.abs(h - 35786) < 300) return 35786;
+        return Math.round(h / 10) * 10;
+      }
 
-    function satAngleAt(i, tMin) {
-      const op = orbitParams(state.altKm);
-      // Place satellite 0 right at the entering edge of the cone (or zenith if GEO)
-      const startOffset = op.visMin > 900 ? 0 : -op.psiMax * 0.92;
-      return startOffset + op.wRel * tMin + (i * 2 * Math.PI) / state.satCount;
-    }
+      function altToSlider(h) {
+        const ratio = clamp(h, H_MIN, H_MAX) / H_MIN;
+        return Math.round((Math.log(ratio) / Math.log(H_MAX / H_MIN)) * 1000);
+      }
 
-    function finishRun(won) {
-      liveDot.classList.remove("running");
-      const pct = Math.min(100, (state.downloadedGB / TARGET_GB) * 100);
-      if (won) {
-        state.phase = "won";
-        LabCore.markComplete("08");
-        pLeo18.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>下载完成！仅用 ${state.tMin.toFixed(1)} 分钟零断联下完 6.00 GB（无缝接力 ${state.handovers} 次）</strong>
-          这就是低轨巨型星座的秘密：靠成群卫星接力填满天空，既保住了 550 km 的百兆网速和 ~4 ms 超低时延，又彻底消灭了过境断联！
-          <div>${LabCore.nextLinkHtml("08")}</div>
-        `;
-      } else {
-        state.phase = "failed";
-        pLeo18.classList.add("highlight");
-        if (state.altKm > 30000) {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>10 分钟一秒没断联，却只下完 ${state.downloadedGB.toFixed(2)} GB（${pct.toFixed(0)}%）！</strong>
-            同步高轨虽然稳稳钉在头顶，但 35,786 km 距离太远，速率只有 ~3 Mbps、时延高达 239 ms。现在点击亮起的 <strong>550km · 18星接力</strong> 破局！`;
+      function getOrbitParams(h) {
+        const r = R_E + h;
+        const T_sec = 2 * Math.PI * Math.sqrt((r * r * r) / MU);
+        const omega_rel = Math.max(0, (2 * Math.PI) / T_sec - OMEGA_EARTH);
+        const cosArg = clamp((R_E / r) * Math.cos(MIN_ELEV_RAD), -1, 1);
+        const phi_max = Math.max(0.01, Math.acos(cosArg) - MIN_ELEV_RAD);
+        const passSec = omega_rel > 1e-8 ? (2 * phi_max) / omega_rel : Infinity;
+        return { r, T_sec, omega_rel, phi_max, passSec };
+      }
+
+      function normalizeAngle(a) {
+        let x = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+        return x;
+      }
+
+      /* =========================================================
+         2. 应用状态与 DOM 引用
+         ========================================================= */
+      const state = {
+        h: 550,
+        n: 1,
+        phase: 'idle',          // 'idle' | 'running' | 'paused' | 'pass' | 'fail'
+        tSim: 0,                // 0..600 s
+        downloadedGB: 0,
+        activeSatIdx: -1,
+        everConnected: false,
+        lostRealTimer: 0,
+        handoverCount: 0,
+        handoverFlash: 0,       // 0..1 接力切换闪标
+        hasFailedOnce: false,
+        curRateMbps: 0,
+        curRttMs: 0,
+        curve: [{ tMin: 0, mbps: 0 }],
+        ghostCurve: null,
+        clock: 0
+      };
+
+      const orbitWrap = document.getElementById('orbit-wrap');
+      const orbitCanvas = document.getElementById('orbit-canvas');
+      const oCtx = orbitCanvas.getContext('2d');
+
+      const chartWrap = document.getElementById('chart-wrap');
+      const chartCanvas = document.getElementById('chart-canvas');
+      const cCtx = chartCanvas.getContext('2d');
+
+      const topStatusPill = document.getElementById('top-status-pill');
+      const topStatusText = document.getElementById('top-status-text');
+
+      const hudConn = document.getElementById('hud-conn');
+      const hudAlt = document.getElementById('hud-alt');
+      const hudPeriod = document.getElementById('hud-period');
+      const hudWindow = document.getElementById('hud-window');
+
+      const valGb = document.getElementById('val-gb');
+      const progressFill = document.getElementById('progress-fill');
+      const valRate = document.getElementById('val-rate');
+      const valRtt = document.getElementById('val-rtt');
+      const valTime = document.getElementById('val-time');
+
+      const sliderAlt = document.getElementById('slider-alt');
+      const sliderN = document.getElementById('slider-n');
+      const lblAlt = document.getElementById('lbl-alt');
+      const lblN = document.getElementById('lbl-n');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const presetConst = document.getElementById('preset-const');
+
+      const btnAction = document.getElementById('btn-action');
+      const btnReset = document.getElementById('btn-reset');
+
+      const insightCard = document.getElementById('insight-card');
+      const insightTitle = document.getElementById('insight-title');
+      const insightBody = document.getElementById('insight-body');
+
+      // 深空背景星点
+      const stars = Array.from({ length: 80 }, (_, i) => ({
+        rx: ((Math.sin(i * 19.13) * 43758.5453) % 1 + 1) % 1,
+        ry: ((Math.sin(i * 73.91) * 24634.6345) % 1 + 1) % 1,
+        r: 0.5 + (i % 3) * 0.4,
+        phase: i * 0.85
+      }));
+
+      /* =========================================================
+         3. 核心卫星状态求值
+         ========================================================= */
+      function evaluateSatellites(tSim) {
+        const params = getOrbitParams(state.h);
+        const startPhi0 = state.h >= 35000 ? 0 : -params.phi_max * 0.92;
+        const sats = [];
+        let bestIdx = -1;
+        let bestElev = -999;
+        let bestDist = 0;
+
+        for (let i = 0; i < state.n; i++) {
+          const rawPhi = startPhi0 + (i * 2 * Math.PI) / state.n + params.omega_rel * tSim;
+          const deltaPhi = normalizeAngle(rawPhi);
+          const d = Math.sqrt(R_E * R_E + params.r * params.r - 2 * R_E * params.r * Math.cos(deltaPhi));
+          const sinElev = clamp((params.r * Math.cos(deltaPhi) - R_E) / Math.max(1e-6, d), -1, 1);
+          const elevDeg = (Math.asin(sinElev) * 180) / Math.PI;
+          const visible = elevDeg >= MIN_ELEV_DEG;
+
+          sats.push({ idx: i, deltaPhi, d, elevDeg, visible });
+          if (visible && elevDeg > bestElev) {
+            bestElev = elevDeg;
+            bestIdx = i;
+            bestDist = d;
+          }
+        }
+
+        let rateMbps = 0;
+        let rttMs = 0;
+        if (bestIdx !== -1) {
+          rateMbps = Math.max(3.2, 35 * Math.log2(1 + 15 * Math.pow(550 / bestDist, 1.6)));
+          rttMs = (2 * bestDist / C_LIGHT) * 1000;
+        }
+
+        return { params, sats, bestIdx, bestDist, rateMbps, rttMs };
+      }
+
+      /* =========================================================
+         4. UI 同步与三拍提示
+         ========================================================= */
+      function setInsight(type, title, html) {
+        insightCard.className = 'card insight-card' + (type ? ` ${type}` : '');
+        insightTitle.textContent = title;
+        insightBody.innerHTML = html;
+      }
+
+      function updatePresetsUI() {
+        presetBtns.forEach(btn => {
+          const bh = Number(btn.dataset.h);
+          const bn = Number(btn.dataset.n);
+          const match = Math.abs(state.h - bh) < 40 && state.n === bn;
+          btn.classList.toggle('active', match);
+        });
+      }
+
+      function updateStaticParamsUI() {
+        const params = getOrbitParams(state.h);
+        lblAlt.textContent = `${state.h.toLocaleString()} km`;
+        lblN.textContent = `${state.n} 颗`;
+        hudAlt.textContent = `${state.h.toLocaleString()} km`;
+        hudPeriod.textContent = params.T_sec >= 36000
+          ? `${(params.T_sec / 3600).toFixed(1)} h`
+          : `${(params.T_sec / 60).toFixed(1)} min`;
+        hudWindow.textContent = isFinite(params.passSec)
+          ? `${(params.passSec / 60).toFixed(1)} min`
+          : '全天候常驻';
+        updatePresetsUI();
+      }
+
+      function updateTelemetryUI(evalRes) {
+        const connected = evalRes.bestIdx !== -1;
+        hudConn.className = 'conn-tag ' + (connected ? 'ok' : 'lost');
+        hudConn.textContent = connected ? '● 已连接' : '● 信号丢失';
+
+        valGb.textContent = `${state.downloadedGB.toFixed(2)} / ${TARGET_GB.toFixed(2)} GB`;
+        const pct = clamp((state.downloadedGB / TARGET_GB) * 100, 0, 100);
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        progressFill.classList.toggle('done', state.phase === 'pass');
+
+        valRate.textContent = connected ? `${evalRes.rateMbps.toFixed(1)} Mbps` : '0.0 Mbps';
+        valRate.className = 'tele-v mono ' + (connected ? 'ok' : 'lost');
+
+        valRtt.textContent = connected ? `${evalRes.rttMs.toFixed(1)} ms` : '-- ms';
+        valTime.textContent = `${(state.tSim / 60).toFixed(1)} / 10.0 m`;
+
+        // 顶部状态胶囊
+        topStatusPill.className = 'status-pill';
+        if (state.phase === 'pass') {
+          topStatusPill.classList.add('pass');
+          topStatusText.textContent = '已通关';
+        } else if (state.phase === 'fail') {
+          topStatusPill.classList.add('fail');
+          topStatusText.textContent = '直觉翻车';
+        } else if (state.phase === 'running') {
+          topStatusPill.classList.add('running');
+          topStatusText.textContent = '下载进行中';
         } else {
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>网速飙破百兆，却突然断联！10 分钟仅下完 ${state.downloadedGB.toFixed(2)} GB（${pct.toFixed(0)}%）</strong>
-            离地面越近飞得越快、视野越窄，550 km 单星仅过境 5.7 分钟就飞出视野归零。试试 <strong>35,786km 同步轨</strong> 对照，再点 <strong>550km · 18星接力</strong> 通关！`;
-        }
-      }
-      draw();
-    }
-
-    function loop() {
-      const dtMin = 0.055; // 10 min in ~3.0 seconds
-      state.tMin = Math.min(WINDOW_MIN, state.tMin + dtMin);
-      if (state.handoverFlash > 0) state.handoverFlash = Math.max(0, state.handoverFlash - 0.04);
-
-      // Pick best visible satellite
-      let bestIdx = -1;
-      let bestM = { visible: false, mbps: 0, rttMs: 0 };
-      for (let i = 0; i < state.satCount; i++) {
-        const m = linkMetrics(state.altKm, satAngleAt(i, state.tMin));
-        if (m.visible && m.mbps > bestM.mbps) {
-          bestM = m;
-          bestIdx = i;
+          topStatusText.textContent = '待挑战';
         }
       }
 
-      if (bestIdx !== -1 && state.activeSatIdx !== -1 && bestIdx !== state.activeSatIdx) {
-        state.handovers += 1;
-        state.handoverFlash = 1.0;
+      function updateActionBtn() {
+        btnAction.className = 'btn-primary';
+        if (state.phase === 'idle') {
+          btnAction.textContent = '▶ 开始下载 (Space)';
+        } else if (state.phase === 'running') {
+          btnAction.classList.add('running');
+          btnAction.textContent = '⏸ 暂停 (Space)';
+        } else if (state.phase === 'paused') {
+          btnAction.textContent = '▶ 继续下载 (Space)';
+        } else if (state.phase === 'pass') {
+          btnAction.classList.add('success');
+          btnAction.textContent = '✓ 重新测试 (Space)';
+        } else {
+          btnAction.textContent = '↻ 重新测试 (Space)';
+        }
       }
-      state.activeSatIdx = bestIdx;
-      state.curRateMbps = bestM.mbps;
-      state.curRttMs = bestM.visible ? bestM.rttMs : 0;
 
-      // Mbps -> GB in dtMin minutes: (mbps / 8) MB/s * 60 s/min / 1024 MB/GB
-      const dGB = (bestM.mbps * 60.0 * dtMin) / (8.0 * 1024.0);
-      state.downloadedGB = Math.min(TARGET_GB, state.downloadedGB + dGB);
-      state.rateHist.push({ t: state.tMin, mbps: bestM.mbps });
+      function resetRun(keepGhost = true) {
+        if (keepGhost && state.curve.length > 6 && (state.phase === 'fail' || state.phase === 'pass')) {
+          state.ghostCurve = state.curve.slice();
+        }
+        state.phase = 'idle';
+        state.tSim = 0;
+        state.downloadedGB = 0;
+        state.activeSatIdx = -1;
+        state.everConnected = false;
+        state.lostRealTimer = 0;
+        state.handoverCount = 0;
+        state.handoverFlash = 0;
 
-      const pct = (state.downloadedGB / TARGET_GB) * 100;
-      const op = orbitParams(state.altKm);
-      tDl.textContent = `${state.downloadedGB.toFixed(2)} GB (${Math.round(pct)}%)`;
-      tDl.className = "tele-val " + (state.downloadedGB >= TARGET_GB ? "ok" : "accent");
-      tRate.textContent = bestM.visible ? `${bestM.mbps.toFixed(1)} Mbps` : "0.0 Mbps (断联)";
-      tRate.className = "tele-val " + (bestM.mbps > 50 ? "ok" : bestM.visible ? "warn" : "danger");
-      tRtt.textContent = bestM.visible ? `${bestM.rttMs.toFixed(1)} ms` : "无信号";
-      tVis.textContent = `${op.visMin > 900 ? "常驻" : op.visMin.toFixed(1) + " min"} · ${state.handovers} 次`;
+        const res = evaluateSatellites(0);
+        state.activeSatIdx = res.bestIdx;
+        state.curRateMbps = res.rateMbps;
+        state.curRttMs = res.rttMs;
+        state.curve = [{ tMin: 0, mbps: res.rateMbps }];
 
-      draw();
-
-      if (state.downloadedGB >= TARGET_GB) {
-        finishRun(true);
-      } else if (state.tMin >= WINDOW_MIN) {
-        finishRun(false);
-      } else {
-        state.rafId = requestAnimationFrame(loop);
+        updateStaticParamsUI();
+        updateTelemetryUI(res);
+        updateActionBtn();
       }
-    }
 
-    function draw() {
-      const { width: w, height: h } = view.getSize();
-      LabCore.drawStarfield(ctx, w, h, stars);
+      function finishRun(outcome) {
+        state.phase = outcome;
+        updateActionBtn();
+        const res = evaluateSatellites(state.tSim);
+        updateTelemetryUI(res);
 
-      const topH = Math.floor(h * 0.62);
-      const cx = w * 0.5;
-      const cy = topH * 0.58;
+        if (outcome === 'pass') {
+          presetConst.classList.remove('pulse-guide');
+          window.LabCore?.markComplete('08');
+          setInsight(
+            'pass',
+            `通关成功！用时 ${(state.tSim / 60).toFixed(1)} 分钟下完 6.00 GB（接力 ${state.handoverCount} 次）`,
+            '你亲手重现了低轨巨型星座的核心逻辑：用高密度的多星无缝接力，同时拿下低轨的高速率、低时延与全天候连续覆盖。'
+          );
+          return;
+        }
 
-      // Visual non-linear radius mapping so both LEO (550 km) and GEO (35786 km) look crystal clear
-      const earthR = Math.min(w, topH) * 0.25;
-      const altNorm = altToSlider(state.altKm) / 100; // 0..1
-      const orbitR = earthR * (1.28 + altNorm * 1.45);
-      const op = orbitParams(state.altKm);
+        // 失败分支
+        if (!state.hasFailedOnce) {
+          state.hasFailedOnce = true;
+          presetConst.classList.add('pulse-guide');
+        }
 
-      // Visibility cone from top of Earth (ground station at -pi/2)
-      const gsX = cx, gsY = cy - earthR;
-      const coneHalfVisual = op.psiMax;
-      // Draw green shaded cone sector from ground station up to orbitR
-      ctx.save();
-      ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
-      ctx.beginPath();
-      ctx.moveTo(gsX, gsY);
-      const leftConeAng = -Math.PI / 2 - coneHalfVisual;
-      const rightConeAng = -Math.PI / 2 + coneHalfVisual;
-      ctx.lineTo(cx + Math.cos(leftConeAng) * orbitR, cy + Math.sin(leftConeAng) * orbitR);
-      ctx.arc(cx, cy, orbitR, leftConeAng, rightConeAng);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
+        if (state.h >= 30000) {
+          setInsight(
+            'warn',
+            `同步高轨永不断联，但 10 分钟只下完 ${state.downloadedGB.toFixed(2)} GB！`,
+            '信号稳稳钉在头顶一秒没断，但 35,786 km 太远了：网速掉到 <strong>3.2 Mbps</strong>、时延高达 <strong>239 ms</strong>，10 分钟只下完不到 5%。试试切回 550 km 并开启多星接力！'
+          );
+        } else if (state.n === 1) {
+          setInsight(
+            'fail',
+            `直觉翻车：网速飙到 ~140 Mbps，却在 ${(state.tSim / 60).toFixed(1)} 分钟突然断联！`,
+            `离地球越近，卫星绕得越快、视野越窄，单颗低轨星留不住信号（最终停在 <strong>${state.downloadedGB.toFixed(2)} GB</strong>）。试试切到「<strong>同步高轨</strong>」对比，或点击「<strong>550 km · 18星接力</strong>」！`
+          );
+        } else {
+          setInsight(
+            'warn',
+            `10 分钟时间到，已下载 ${state.downloadedGB.toFixed(2)} / 6.00 GB`,
+            '卫星间隙仍有盲区或高度偏高导致速率不足。试着降低轨道高度到 550 km 并增加同轨卫星数量，消除断联空窗！'
+          );
+        }
+      }
 
-      // Orbit circle
-      ctx.save();
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      /* =========================================================
+         5. 事件绑定
+         ========================================================= */
+      function handlePrimaryAction() {
+        if (state.phase === 'idle') {
+          state.phase = 'running';
+          setInsight('', '高速下载中…', '注意观察头顶绿色的 20° 可视锥以及下方实时速率曲线。');
+          updateActionBtn();
+        } else if (state.phase === 'running') {
+          state.phase = 'paused';
+          updateActionBtn();
+        } else if (state.phase === 'paused') {
+          state.phase = 'running';
+          updateActionBtn();
+        } else {
+          resetRun(true);
+          state.phase = 'running';
+          setInsight('', '重新测试中…', '对比下方灰色虚线残影，观察新参数下的速率与连续覆盖表现。');
+          updateActionBtn();
+        }
+      }
 
-      // Earth body
-      const eGrad = ctx.createRadialGradient(cx - earthR * 0.25, cy - earthR * 0.25, earthR * 0.1, cx, cy, earthR);
-      eGrad.addColorStop(0, "#3b82f6");
-      eGrad.addColorStop(0.7, "#1e3a8a");
-      eGrad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = eGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
-      ctx.fill();
+      btnAction.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        handlePrimaryAction();
+      });
 
-      // Ground station pin
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath();
-      ctx.arc(gsX, gsY, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "600 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("地面接收站", cx, cy + 5);
-      ctx.textAlign = "left";
+      btnReset.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        state.ghostCurve = null;
+        state.h = 550;
+        state.n = 1;
+        sliderAlt.value = altToSlider(550);
+        sliderN.value = 1;
+        resetRun(false);
+        setInsight(
+          '',
+          '第一拍：离得近，网速一定又快又稳？',
+          '当前默认是 <strong>550 km 单星低轨</strong>，离地面接收站最近、信号最强。按空格键开始下载，看看 6.00 GB 能不能一口气下完！'
+        );
+      });
 
-      // Satellites + active RF link beam
-      for (let i = 0; i < state.satCount; i++) {
-        const a = satAngleAt(i, state.tMin);
-        const screenAng = -Math.PI / 2 + a;
-        const sx = cx + Math.cos(screenAng) * orbitR;
-        const sy = cy + Math.sin(screenAng) * orbitR;
-        const isActive = i === state.activeSatIdx;
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.h = Number(btn.dataset.h);
+          state.n = Number(btn.dataset.n);
+          sliderAlt.value = altToSlider(state.h);
+          sliderN.value = state.n;
+          resetRun(true);
+          if (state.n >= 18) presetConst.classList.remove('pulse-guide');
+        });
+      });
 
-        if (isActive) {
-          ctx.save();
-          ctx.strokeStyle = state.handoverFlash > 0.2 ? "#fbbf24" : "#34d399";
-          ctx.lineWidth = 2.6;
+      sliderAlt.addEventListener('input', () => {
+        state.h = sliderToAlt(Number(sliderAlt.value));
+        resetRun(true);
+      });
+
+      sliderN.addEventListener('input', () => {
+        state.n = Number(sliderN.value);
+        resetRun(true);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SUMMARY') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          handlePrimaryAction();
+        } else if (e.key === 'r' || e.key === 'R') {
+          btnReset.click();
+        }
+      });
+
+      /* =========================================================
+         6. 仿真步进
+         ========================================================= */
+      function stepSim(realDt) {
+        state.clock += realDt;
+        if (state.handoverFlash > 0) {
+          state.handoverFlash = Math.max(0, state.handoverFlash - realDt * 0.9);
+        }
+
+        if (state.phase !== 'running') return;
+
+        const dtSim = realDt * SIM_SPEED;
+        state.tSim = Math.min(MAX_SIM_SEC, state.tSim + dtSim);
+
+        const res = evaluateSatellites(state.tSim);
+        const prevIdx = state.activeSatIdx;
+        state.activeSatIdx = res.bestIdx;
+        state.curRateMbps = res.rateMbps;
+        state.curRttMs = res.rttMs;
+
+        if (res.bestIdx !== -1) {
+          if (prevIdx !== -1 && prevIdx !== res.bestIdx) {
+            state.handoverCount += 1;
+            state.handoverFlash = 1.0;
+          }
+          state.everConnected = true;
+          state.lostRealTimer = 0;
+          state.downloadedGB += (res.rateMbps * dtSim) / 8000.0;
+        } else if (state.n === 1 && state.everConnected) {
+          // 单星飞出可视锥后，短暂暂停 1.2s 真实时间让玩家感受信号断联，随后自动触发翻车提示
+          state.lostRealTimer += realDt;
+        }
+
+        state.curve.push({ tMin: state.tSim / 60, mbps: res.rateMbps });
+        updateTelemetryUI(res);
+
+        if (state.downloadedGB >= TARGET_GB) {
+          state.downloadedGB = TARGET_GB;
+          finishRun('pass');
+        } else if (state.tSim >= MAX_SIM_SEC) {
+          finishRun('fail');
+        } else if (state.n === 1 && state.everConnected && res.bestIdx === -1 && state.lostRealTimer >= 1.2) {
+          finishRun('fail');
+        }
+      }
+
+      /* =========================================================
+         7. HiDPI Canvas 绘制：深空轨道 + 速率曲线
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const oRect = orbitWrap.getBoundingClientRect();
+        const ow = Math.max(300, oRect.width || 640);
+        const oh = Math.max(260, oRect.height || 440);
+        orbitCanvas.width = Math.floor(ow * dpr);
+        orbitCanvas.height = Math.floor(oh * dpr);
+        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cRect = chartWrap.getBoundingClientRect();
+        const cw = Math.max(260, cRect.width || 600);
+        const ch = Math.max(120, cRect.height || 150);
+        chartCanvas.width = Math.floor(cw * dpr);
+        chartCanvas.height = Math.floor(ch * dpr);
+        cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(resizeCanvases);
+        ro.observe(orbitWrap);
+        ro.observe(chartWrap);
+      }
+      window.addEventListener('resize', resizeCanvases);
+
+      function getVisualRadius(h, rEarthPx, rMaxPx) {
+        const t = clamp(Math.log(h / 300) / Math.log(H_MAX / 300), 0, 1);
+        return rEarthPx + 24 + t * (rMaxPx - rEarthPx - 24);
+      }
+
+      function drawOrbitCanvas() {
+        const rect = orbitWrap.getBoundingClientRect();
+        const w = Math.max(300, rect.width || 640);
+        const h = Math.max(260, rect.height || 440);
+        const ctx = oCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 深空星场
+        stars.forEach(s => {
+          const a = 0.2 + 0.35 * Math.sin(state.clock * 1.4 + s.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
           ctx.beginPath();
-          ctx.moveTo(gsX, gsY);
-          ctx.lineTo(sx, sy);
+          ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const cx = w * 0.52;
+        const cy = h * 0.55;
+        const rEarthPx = Math.min(w, h) * 0.175;
+        const rMaxPx = Math.min(w, h) * 0.43;
+
+        const evalRes = evaluateSatellites(state.tSim);
+        const rOrbitPx = getVisualRadius(state.h, rEarthPx, rMaxPx);
+
+        // 2. 参考高度环（550 km / 5,000 km / 35,786 km）
+        [
+          { alt: 550, lbl: '550 km LEO' },
+          { alt: 5000, lbl: '5,000 km MEO' },
+          { alt: 35786, lbl: '35,786 km GEO' }
+        ].forEach(ring => {
+          const rr = getVisualRadius(ring.alt, rEarthPx, rMaxPx);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, rr, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '600 10px ui-monospace, monospace';
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.textAlign = 'left';
+          ctx.fillText(ring.lbl, cx + rr * 0.72 + 4, cy + rr * 0.72);
+          ctx.restore();
+        });
+
+        // 3. 20° 最小仰角可视锥（与当前轨道上的 ±phi_max 严格对齐）
+        const stationX = cx;
+        const stationY = cy - rEarthPx;
+        const phiMax = evalRes.params.phi_max;
+        const edgeLx = cx + Math.sin(-phiMax) * rOrbitPx;
+        const edgeLy = cy - Math.cos(-phiMax) * rOrbitPx;
+        const edgeRx = cx + Math.sin(phiMax) * rOrbitPx;
+        const edgeRy = cy - Math.cos(phiMax) * rOrbitPx;
+
+        // 沿边线再向外略微延伸
+        const ext = 1.18;
+        const farLx = stationX + (edgeLx - stationX) * ext;
+        const farLy = stationY + (edgeLy - stationY) * ext;
+        const farRx = stationX + (edgeRx - stationX) * ext;
+        const farRy = stationY + (edgeRy - stationY) * ext;
+
+        ctx.save();
+        const coneGrad = ctx.createRadialGradient(stationX, stationY, 4, stationX, stationY, rOrbitPx * 1.15);
+        coneGrad.addColorStop(0, 'rgba(16, 185, 129, 0.30)');
+        coneGrad.addColorStop(1, 'rgba(56, 189, 248, 0.04)');
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.moveTo(stationX, stationY);
+        ctx.lineTo(farLx, farLy);
+        ctx.lineTo(farRx, farRy);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(stationX, stationY);
+        ctx.lineTo(farLx, farLy);
+        ctx.moveTo(stationX, stationY);
+        ctx.lineTo(farRx, farRy);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. 当前活跃轨道圆环
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rOrbitPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 5. 地球（大气光晕 + 旋转经纬线）
+        ctx.save();
+        const atmGrad = ctx.createRadialGradient(cx, cy, rEarthPx * 0.9, cx, cy, rEarthPx * 1.25);
+        atmGrad.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+        atmGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = atmGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarthPx * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        const earthGrad = ctx.createRadialGradient(cx - rEarthPx * 0.3, cy - rEarthPx * 0.3, rEarthPx * 0.1, cx, cy, rEarthPx);
+        earthGrad.addColorStop(0, '#2563eb');
+        earthGrad.addColorStop(0.7, '#1d4ed8');
+        earthGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = earthGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarthPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 简约旋转经线
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarthPx, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.2)';
+        ctx.lineWidth = 1;
+        const rot = (state.clock * 0.15) % Math.PI;
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, Math.abs(Math.cos(rot + k * 0.9)) * rEarthPx, rEarthPx, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(cx - rEarthPx, cy);
+        ctx.lineTo(cx + rEarthPx, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.5)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarthPx, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 6. 12 点钟地面接收站塔标
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.moveTo(stationX, stationY - 10);
+        ctx.lineTo(stationX - 5, stationY + 1);
+        ctx.lineTo(stationX + 5, stationY + 1);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = '700 10.5px "Inter", sans-serif';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.fillText('地面接收站', stationX, stationY + 16);
+        ctx.restore();
+
+        // 7. 绘制所有卫星与活跃下行波束
+        evalRes.sats.forEach(sat => {
+          const sx = cx + Math.sin(sat.deltaPhi) * rOrbitPx;
+          const sy = cy - Math.cos(sat.deltaPhi) * rOrbitPx;
+          const isActive = sat.idx === evalRes.bestIdx;
+
+          // 活跃卫星向地面站发射动态脉冲数据波束
+          if (isActive) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+            ctx.lineWidth = 2.6;
+            ctx.shadowColor = '#10b981';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(stationX, stationY - 8);
+            ctx.stroke();
+
+            // 沿波束向下流动的数据光点
+            for (let p = 0; p < 3; p++) {
+              const prog = ((state.clock * 2.2) + p / 3) % 1;
+              const bx = sx + (stationX - sx) * prog;
+              const by = sy + (stationY - 8 - sy) * prog;
+              ctx.fillStyle = '#a7f3d0';
+              ctx.beginPath();
+              ctx.arc(bx, by, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // 卫星本体（简洁太阳能翼 + 核心）
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(sat.deltaPhi);
+          ctx.fillStyle = isActive ? '#34d399' : (sat.visible ? '#38bdf8' : '#64748b');
+          ctx.fillRect(-10, -2, 6, 4);
+          ctx.fillRect(4, -2, 6, 4);
+          ctx.fillStyle = isActive ? '#ffffff' : '#cbd5e1';
+          ctx.beginPath();
+          ctx.arc(0, 0, isActive ? 4.2 : 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 8. 接力切换 HANDOVER 闪标
+        if (state.handoverFlash > 0.05) {
+          ctx.save();
+          ctx.globalAlpha = clamp(state.handoverFlash, 0, 1);
+          const bw = 158;
+          const bx = w - bw - 14;
+          const by = 14;
+          ctx.fillStyle = 'rgba(5, 150, 105, 0.92)';
+          ctx.strokeStyle = '#6ee7b7';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, 28, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '700 11.5px ui-monospace, monospace';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡ 接力切换 HANDOVER', bx + bw / 2, by + 18);
+          ctx.restore();
+        }
+      }
+
+      function drawChartCanvas() {
+        const rect = chartWrap.getBoundingClientRect();
+        const w = Math.max(260, rect.width || 600);
+        const h = Math.max(120, rect.height || 150);
+        const ctx = cCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 42;
+        const padR = 14;
+        const padT = 12;
+        const padB = 22;
+        const pw = Math.max(10, w - padL - padR);
+        const ph = Math.max(10, h - padT - padB);
+        const maxMbps = 150;
+
+        const xOf = (tMin) => padL + (clamp(tMin, 0, 10) / 10) * pw;
+        const yOf = (mbps) => padT + (1 - clamp(mbps, 0, maxMbps) / maxMbps) * ph;
+
+        // 网格线
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillStyle = '#94a3b8';
+
+        ctx.textAlign = 'right';
+        [0, 50, 100, 150].forEach(v => {
+          const y = yOf(v);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillText(`${v}`, padL - 6, y + 3.5);
+        });
+
+        ctx.textAlign = 'center';
+        [0, 2, 4, 6, 8, 10].forEach(m => {
+          const x = xOf(m);
+          ctx.beginPath();
+          ctx.moveTo(x, padT);
+          ctx.lineTo(x, padT + ph);
+          ctx.stroke();
+          ctx.fillText(`${m}m`, x, padT + ph + 15);
+        });
+
+        // 坐标轴底线
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + ph);
+        ctx.lineTo(w - padR, padT + ph);
+        ctx.stroke();
+
+        // 上次残影虚线
+        if (state.ghostCurve && state.ghostCurve.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          state.ghostCurve.forEach((pt, idx) => {
+            const x = xOf(pt.tMin);
+            const y = yOf(pt.mbps);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
           ctx.stroke();
           ctx.restore();
         }
 
-        ctx.fillStyle = isActive ? "#34d399" : "#94a3b8";
-        ctx.beginPath();
-        ctx.arc(sx, sy, isActive ? 5.5 : 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        if (isActive) {
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 1.5;
+        // 本次速率曲线 + 淡蓝面积填充
+        if (state.curve.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          state.curve.forEach((pt, idx) => {
+            const x = xOf(pt.tMin);
+            const y = yOf(pt.mbps);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = state.phase === 'pass' ? '#059669' : '#2563eb';
+          ctx.lineWidth = 2.2;
           ctx.stroke();
+
+          // 面积填充
+          const last = state.curve[state.curve.length - 1];
+          ctx.lineTo(xOf(last.tMin), padT + ph);
+          ctx.lineTo(xOf(state.curve[0].tMin), padT + ph);
+          ctx.closePath();
+          ctx.fillStyle = state.phase === 'pass' ? 'rgba(5, 150, 105, 0.10)' : 'rgba(37, 99, 235, 0.10)';
+          ctx.fill();
+          ctx.restore();
         }
       }
 
-      // Handover badge flash
-      if (state.handoverFlash > 0.05) {
-        ctx.save();
-        ctx.globalAlpha = state.handoverFlash;
-        ctx.fillStyle = "rgba(245, 158, 11, 0.92)";
-        ctx.fillRect(w - 178, 14, 164, 26);
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "800 12px monospace";
-        ctx.fillText("⚡ 接力切换 HANDOVER", w - 168, 31);
-        ctx.restore();
+      /* =========================================================
+         8. 主动画循环
+         ========================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepSim(dt);
+        drawOrbitCanvas();
+        drawChartCanvas();
+        requestAnimationFrame(loop);
       }
 
-      // --- BOTTOM: Throughput Curve (0..10 min) + Progress Bar ---
-      const gx = 48, gy = topH + 14, gw = w - 68, gh = h - topH - 40;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
-      ctx.lineWidth = 1;
-      ctx.fillRect(gx, gy, gw, gh);
-      ctx.strokeRect(gx, gy, gw, gh);
-
-      const xOfT = (t) => gx + (t / WINDOW_MIN) * gw;
-      const yOfR = (r) => gy + gh - (Math.min(155, r) / 155) * gh;
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10px monospace";
-      ctx.fillText("150M", 10, yOfR(150) + 4);
-      ctx.fillText("75M", 16, yOfR(75) + 4);
-      ctx.fillText("0", 28, yOfR(0) + 3);
-      ctx.fillText("0 min", gx, gy + gh + 15);
-      ctx.fillText("5 min", gx + gw / 2 - 14, gy + gh + 15);
-      ctx.fillText("10 min", gx + gw - 34, gy + gh + 15);
-
-      // Ghost trace
-      if (state.ghostHist && state.ghostHist.length > 1) {
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        state.ghostHist.forEach((pt, idx) => {
-          const xx = xOfT(pt.t), yy = yOfR(pt.mbps);
-          if (idx === 0) ctx.moveTo(xx, yy);
-          else ctx.lineTo(xx, yy);
-        });
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Active throughput trace
-      if (state.rateHist.length > 1) {
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        state.rateHist.forEach((pt, idx) => {
-          const xx = xOfT(pt.t), yy = yOfR(pt.mbps);
-          if (idx === 0) ctx.moveTo(xx, yy);
-          else ctx.lineTo(xx, yy);
-        });
-        ctx.stroke();
-      }
-    }
-
-    runBtn.addEventListener("click", startRun);
-    resetBtn.addEventListener("click", resetAll);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
-        e.preventDefault();
-        startRun();
-      } else if (e.key === "r" || e.key === "R") {
-        resetAll();
-      }
-    });
-
-    setConfig(550, 1);
-    draw();
+      window.onload = function () {
+        resizeCanvases();
+        sliderAlt.value = altToSlider(550);
+        sliderN.value = 1;
+        resetRun(false);
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>

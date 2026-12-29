@@ -1,553 +1,1834 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="07">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 07 · 按了刹车，月球车却冲进了坑里 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 07：按了刹车，月球车却冲进了坑里</title>
   <style>
-    .breakdown-bar {
-      display: flex;
-      height: 22px;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #e2e8f0;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #fff;
+    /* =========================================================
+       航天反直觉实验室 · 统一清爽科研仪表盘风格
+       ========================================================= */
+    :root {
+      --bg-page: #f6f8fa;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --sky: #0284c7;
+      --orange: #ea580c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fed7aa;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
     }
-    .bd-seg {
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       顶部简洁导航栏
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exp-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
       white-space: nowrap;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .topbar-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lab-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .lab-badge:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .speed-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .speed-btn.active {
+      background: #ffffff;
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =========================================================
+       主体双栏自适应布局 (66% Canvas / 34% 控制面板)
+       ========================================================= */
+    .workspace {
+      max-width: 1280px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.94fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       左侧深空/月面 Canvas 舞台
+       ========================================================= */
+    .stage-card {
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: #091122;
+    }
+
+    canvas#sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 画布下方 4 段路程分解条（第二拍后显现） */
+    .breakdown-bar {
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      padding: 12px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-bar.show {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bd-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bd-eq {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: var(--text-primary);
+    }
+
+    .bd-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bd-seg {
+      height: 100%;
       transition: width 0.25s ease;
     }
+
+    .bd-seg-screen { background: #64748b; }
+    .bd-seg-down   { background: #38bdf8; }
+    .bd-seg-up     { background: #ea580c; }
+    .bd-seg-brake  { background: #059669; }
+    .bd-seg-brake.crash { background: #dc2626; }
+
+    .bd-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .bd-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .bd-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* =========================================================
+       右侧极简控制与遥测面板
+       ========================================================= */
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel-pad {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mission-brief {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .mission-brief strong {
+      color: var(--text-primary);
+    }
+
+    /* 模式切换（地球遥控 vs 星上自主） */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mode-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .mode-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mode-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px var(--blue);
+    }
+
+    .mode-btn.auto.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      box-shadow: inset 0 0 0 1px var(--emerald);
+    }
+
+    .mode-btn.pulse-guide {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      animation: softPulse 1.7s infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+
+    .mode-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active .mode-name { color: var(--blue); }
+    .mode-btn.auto.active .mode-name { color: var(--emerald); }
+
+    .mode-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 醒目主操作按钮 */
+    .btn-hero {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--blue);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.24);
+      transition: all 0.14s ease;
+    }
+
+    .btn-hero:hover:not(:disabled) {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-hero:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-hero.brake {
+      background: var(--red);
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.32);
+    }
+
+    .btn-hero.brake:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-hero.auto-run {
+      background: var(--emerald);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-hero.auto-run:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-hero.waiting {
+      background: var(--text-primary);
+      box-shadow: none;
+    }
+
+    .kbd-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    /* 上帝透视开关与重置行 */
+    .sub-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .btn-subtle {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-subtle:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-subtle.active {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      color: var(--orange);
+    }
+
+    /* 实时遥测 2x2 */
+    .tele-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tele-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+    }
+
+    .tele-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .tele-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .tele-val.blue { color: var(--blue); }
+    .tele-val.orange { color: var(--orange); }
+    .tele-val.emerald { color: var(--emerald); }
+    .tele-val.red { color: var(--red); }
+
+    /* 诊断反馈卡片 */
+    .feedback-card {
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-card.crash {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+    }
+
+    .feedback-card.warn {
+      background: var(--orange-soft);
+      border-color: var(--orange-border);
+      border-left-color: var(--orange);
+    }
+
+    .feedback-card.success {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      border-left-color: var(--emerald);
+    }
+
+    .fb-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .feedback-card.crash .fb-title { color: var(--red); }
+    .feedback-card.warn .fb-title { color: var(--orange); }
+    .feedback-card.success .fb-title { color: var(--emerald); }
+
+    .fb-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 底部默认折叠物理原理抽屉 */
+    details.drawer {
+      overflow: hidden;
+    }
+
+    details.drawer summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.drawer summary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .drawer-arrow {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    details.drawer[open] .drawer-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      line-height: 1.75;
+    }
+
+    .case-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* =========================================================
+       响应式适配
+       ========================================================= */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+      }
+      .canvas-wrap {
+        height: 460px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 14px; }
+      .canvas-wrap {
+        height: 420px;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-left">
+        <span class="exp-badge">实验 07 / 08</span>
+        <div class="title-group">
+          <h1 class="topbar-title">按了刹车，月球车却冲进了坑里</h1>
+          <span class="topbar-sub">通信时延与星上自主</span>
+        </div>
+      </div>
 
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot" id="live-dot"></span>
-            <span>地月 38.4 万公里双程时延控制视口（单程 1.28 s）</span>
-          </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>画面回传 1.28s</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>刹车指令 1.28s</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>8m 停车绿区</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>月坑危险区</span>
-          </div>
+      <div class="nav-right">
+        <a href="../index.html" class="lab-badge">航天反直觉实验室</a>
+        <div class="speed-toggle" role="group" aria-label="仿真速度倍率">
+          <button type="button" class="speed-btn active" data-speed="1">1× 实时</button>
+          <button type="button" class="speed-btn" data-speed="0.5">0.5× 慢放</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体双栏工作区 -->
+  <main class="workspace">
+    <!-- 左侧：深空/月面双轨交互舞台 -->
+    <section class="card stage-card">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="sim-canvas"></canvas>
+      </div>
+
+      <!-- 4 段彩色路程分解条（第二拍自动显示） -->
+      <div class="breakdown-bar" id="breakdown-bar">
+        <div class="bd-head">
+          <span id="bd-title">本局停车路程拆解（为什么多冲出去了？）</span>
+          <span class="bd-eq" id="bd-eq">7.00 + 1.28 + 1.28 + 1.00 = 10.56 m</span>
+        </div>
+        <div class="bd-track">
+          <div class="bd-seg bd-seg-screen" id="bd-seg-screen" style="width: 53.8%"></div>
+          <div class="bd-seg bd-seg-down" id="bd-seg-down" style="width: 9.8%"></div>
+          <div class="bd-seg bd-seg-up" id="bd-seg-up" style="width: 9.8%"></div>
+          <div class="bd-seg bd-seg-brake" id="bd-seg-brake" style="width: 7.7%"></div>
+        </div>
+        <div class="bd-legend">
+          <span class="bd-legend-item"><i class="bd-swatch" style="background:#64748b"></i><span id="bd-lbl-screen">按键时屏幕位置</span></span>
+          <span class="bd-legend-item"><i class="bd-swatch" style="background:#38bdf8"></i><span id="bd-lbl-down">画面在途 +1.28 m</span></span>
+          <span class="bd-legend-item"><i class="bd-swatch" style="background:#ea580c"></i><span id="bd-lbl-up">指令在途 +1.28 m</span></span>
+          <span class="bd-legend-item"><i class="bd-swatch" id="bd-sw-brake" style="background:#059669"></i><span>刹车滑行 +1.00 m</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：极简控制与遥测面板 -->
+    <aside class="side-col">
+      <section class="card panel-pad">
+        <p class="mission-brief" id="mission-brief">
+          前方 <strong>8 m</strong> 有绿旗，刹车还要滑行 <strong>1 m</strong>。看到差不多就踩刹车，把它停在绿旗下！
+        </p>
+
+        <!-- 控制模式切换 -->
+        <div class="mode-grid" role="group" aria-label="控制模式选择">
+          <button type="button" class="mode-btn active" id="mode-teleop">
+            <span class="mode-name">地球遥控</span>
+            <span class="mode-desc">人工看屏按键 · 晚 2.56s</span>
+          </button>
+          <button type="button" class="mode-btn auto" id="mode-auto">
+            <span class="mode-name">星上自主</span>
+            <span class="mode-desc">车载电脑 7.0m 自动刹车</span>
+          </button>
         </div>
 
-        <div class="canvas-wrap">
-          <canvas id="sim-canvas"></canvas>
+        <!-- 主操作大按钮 -->
+        <button type="button" class="btn-hero" id="btn-hero">
+          <span id="hero-label">启动月球车</span>
+          <span class="kbd-pill">Space</span>
+        </button>
+
+        <!-- 上帝透视开关与清空残影 -->
+        <div class="sub-controls">
+          <button type="button" class="btn-subtle" id="btn-godview">上帝透视：关（盲开）</button>
+          <button type="button" class="btn-subtle" id="btn-clear-ghost">清空残影</button>
         </div>
 
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">地球屏幕显示位置</div>
-            <div class="tele-val accent" id="t-earth">0.00 m</div>
+        <!-- 实时 2x2 遥测卡片 -->
+        <div class="tele-grid">
+          <div class="tele-box">
+            <div class="tele-label">地球监控屏位置</div>
+            <div class="tele-val mono blue" id="tele-earth">0.00 m</div>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">月球真车实时位置</div>
-            <div class="tele-val" id="t-moon">信号盲区</div>
+          <div class="tele-box">
+            <div class="tele-label">月球真车位置</div>
+            <div class="tele-val mono orange" id="tele-moon">不可见</div>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">按键瞬间屏幕读数</div>
-            <div class="tele-val warn" id="t-press">—</div>
+          <div class="tele-box">
+            <div class="tele-label">模拟时钟</div>
+            <div class="tele-val mono" id="tele-clock">0.00 s</div>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">最终停稳位置</div>
-            <div class="tele-val" id="t-final">—</div>
+          <div class="tele-box">
+            <div class="tele-label">两车位置差</div>
+            <div class="tele-val mono" id="tele-lag">---</div>
           </div>
         </div>
       </section>
 
-      <aside class="card panel-card">
-        <div>
-          <div class="panel-kicker">展区四 · 怎么在太空「连与算」</div>
-          <h1 class="panel-heading">按了刹车，月球车却冲进了坑里</h1>
-          <p class="panel-lead">
-            你在地球遥控月球车（车速 <strong>1.0 m/s</strong>，刹车后滑行 <strong>1.00 m</strong>）。前方 <strong>8.0 m</strong> 是绿旗停车区（7.5～8.5 m），再往前就是月坑。请把它稳稳停在绿旗下！
-          </p>
+      <!-- 动态三拍反馈卡 -->
+      <section class="card feedback-card" id="feedback-card">
+        <div class="fb-title" id="fb-title">第一拍：按你的直觉试一次</div>
+        <div class="fb-body" id="fb-body">
+          月球现场此刻对地球不可见。按 <strong>空格键</strong> 启动月球车，看到合适刻度立刻按空格踩刹车！
         </div>
+      </section>
 
-        <div class="control-group">
-          <div class="preset-row">
-            <button class="preset-btn active" id="mode-earth" type="button">地球地面遥控（1.28s 单程）</button>
-            <button class="preset-btn" id="mode-auto" type="button">切换为星上自主计算</button>
+      <!-- 默认折叠的物理公式与真实航天案例抽屉 -->
+      <details class="card drawer">
+        <summary>
+          <span>想看物理公式与真实航天案例？</span>
+          <span class="drawer-arrow">▼</span>
+        </summary>
+        <div class="drawer-body">
+          <p><strong>1. 地月单程 1.28 秒从哪来？</strong></p>
+          <div class="formula-box">
+            地月平均距离 d = 384,400 km<br />
+            真空光速 c = 299,792.458 km/s<br />
+            单程时延 τ = d / c ≈ 1.282 s（双程 2.56 s）<br />
+            ────────────────────────<br />
+            地球遥控停稳 = x_按键 + 2·v₀·τ + v₀²/(2a)<br />
+            = x_按键 + 1.28 + 1.28 + 1.00 = x_按键 + 3.56 m
           </div>
 
-          <div class="btn-row">
-            <button class="btn btn-primary" id="action-btn" type="button">
-              发车出发 <span class="kbd-hint">Space</span>
-            </button>
-            <button class="btn btn-ghost" id="reset-btn" type="button">
-              重置 <span class="kbd-hint">R</span>
-            </button>
-          </div>
-
-          <div id="breakdown-wrap" style="display:none;">
-            <div class="control-label-line" style="margin-bottom:5px;">
-              <span>刹车路程拆解（为什么多冲出去了？）</span>
-              <span class="control-num" id="bd-total">10.56 m</span>
-            </div>
-            <div class="breakdown-bar" id="bd-bar"></div>
-          </div>
+          <p><strong>2. 真实航天案例：</strong></p>
+          <ul class="case-list">
+            <li><strong>玉兔二号（月球背面）</strong>：地月信号不仅有 1.28 s 物理光速时延，还需经鹊桥中继星转发与编解码，因此它在月面巡视遇到石块和撞击坑时，必须靠星上立体视觉与自主避障算法现场决策。</li>
+            <li><strong>火星毅力号「恐怖七分钟」</strong>：地火单程通信时延高达 3～22 分钟，降落伞展开、防热罩抛离、反推悬停与“天空起重机”着陆全程只能由星上计算机 100% 自主完成，地球收到着陆信号时它早已落地。</li>
+            <li><strong>天基计算的核心逻辑</strong>：把“感知 → 判断 → 执行”闭环留在在轨节点，彻底消除 2τ 往返通信等待；地球只负责下发高层目标和滞后监视结果。</li>
+          </ul>
         </div>
-
-        <div class="feedback-box info" id="feedback-box">
-          <strong>第一拍 · 盲开体验地面遥控</strong>
-          先点 <strong>发车出发</strong>（或按 Space），盯紧地球监控屏：既然刹车滑行 1 米，就在屏幕快到 <strong>7.0 m</strong> 时按下刹车试试！
-        </div>
-
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 你看到的是 1.28 秒前的“过去”，指令还要再飞 1.28 秒。</strong>地月平均距离 384,400 km，即使无线电以光速传播，单程也要 1.28 秒。当你在地球屏幕看到 7.00 m 按下刹车时，月球真车早就在你按键前开到了 <strong>8.28 m</strong>；等指令飞到月球，车已经开到 <strong>9.56 m</strong>，再滑行 1 m 最终停在 <strong>10.56 m</strong>！</p>
-            <p><strong>2. 地球晚知道 ≠ 车晚行动。</strong>一旦切换到<strong>星上自主计算</strong>，车载传感器在 7.00 m 本地瞬时触发刹车、稳稳停在 8.00 m；地球屏幕虽然依然要晚 1.28 秒才看到停稳画面，但控制闭环不再受光速时延拖累。</p>
-            <div class="formula-chip">地面遥控停稳 = x_屏 + 1.28v + 1.28v + 1.00　|　星上自主停稳 = 7.00 + 1.00 = 8.00 m</div>
-            <p><strong>真实航天案例：</strong>玉兔二号月球车在月背盲开巡视、毅力号火星车经历长达十余分钟的“恐怖七分钟”着陆，都无法依赖地球人工摇杆遥控，必须把视觉避障、路径规划与闭环控制部署在<strong>星上计算平台</strong>自主完成。</p>
-          </div>
-        </details>
-      </aside>
-    </div>
+      </details>
+    </aside>
   </main>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("07");
+    (function () {
+      'use strict';
 
-    const DELAY = 1.2822; // NASA 384400 / NIST 299792.458
-    const V0 = 1.0;       // m/s
-    const DECEL = 0.5;    // m/s^2 -> 2.0s braking, 1.00m distance
-    const MAX_X = 13.0;
+      /* =========================================================
+         1. 精确物理常量 (SI 单位: m, s)
+         ========================================================= */
+      const TAU = 1.28;            // 单程地月通信时延 (s)
+      const V0 = 1.00;             // 巡航速度 (m/s)
+      const A_BRAKE = 0.50;        // 恒定减速度 (m/s²)
+      const T_BRAKE = V0 / A_BRAKE;// 制动时间 = 2.00 s
+      const D_BRAKE = (V0 * V0) / (2 * A_BRAKE); // 制动滑行距离 = 1.00 m
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(80, 707);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+      const TRACK_MAX = 13.0;      // 标尺终点 (m)
+      const TARGET_X = 8.00;       // 绿旗位置 (m)
+      const SAFE_MIN = 7.50;       // 安全停车区起点 (m)
+      const SAFE_MAX = 8.50;       // 安全停车区终点 (m)
+      const CRATER_START = 8.65;   // 月坑危险区起点 (m)
+      const AUTO_TRIGGER_X = 7.00; // 星上自主本地触发刹车刻度 (m)
 
-    const modeEarthBtn = document.getElementById("mode-earth");
-    const modeAutoBtn = document.getElementById("mode-auto");
-    const actionBtn = document.getElementById("action-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
-    const bdWrap = document.getElementById("breakdown-wrap");
-    const bdBar = document.getElementById("bd-bar");
-    const bdTotal = document.getElementById("bd-total");
-
-    const tEarth = document.getElementById("t-earth");
-    const tMoon = document.getElementById("t-moon");
-    const tPress = document.getElementById("t-press");
-    const tFinal = document.getElementById("t-final");
-
-    let state = {
-      mode: "earth", // earth | auto
-      phase: "idle", // idle | driving | braking | stopped
-      revealMoon: false,
-      t: 0,
-      brakePressT: null,    // time user pressed brake on Earth
-      cmdArriveT: null,     // time moon rover actually starts braking
-      stopT: null,          // time moon rover reaches v=0
-      earthPressX: null,    // what Earth screen showed at press
-      moonStartBrakeX: null,
-      finalX: null,
-      lastTs: 0,
-      rafId: null
-    };
-
-    function roverPosAt(simT) {
-      if (simT <= 0) return 0;
-      if (state.cmdArriveT === null || simT <= state.cmdArriveT) {
-        return Math.min(MAX_X, V0 * simT);
-      }
-      const xBrakeStart = V0 * state.cmdArriveT;
-      const dtB = Math.min(V0 / DECEL, simT - state.cmdArriveT);
-      return Math.min(MAX_X, xBrakeStart + V0 * dtB - 0.5 * DECEL * dtB * dtB);
-    }
-
-    function setMode(m) {
-      state.mode = m;
-      modeEarthBtn.classList.toggle("active", m === "earth");
-      modeAutoBtn.classList.toggle("active", m === "auto");
-      resetRun(false);
-      if (m === "auto") {
-        state.revealMoon = true;
-        feedbackBox.className = "feedback-box info";
-        feedbackBox.innerHTML = `<strong>星上自主计算模式已就绪</strong>点 <strong>发车出发</strong>，车载传感器将在本地检测到 <strong>7.00 m</strong> 时立刻自动刹车——注意观察地球屏幕和月球真车的同步对比！`;
-        draw();
-      }
-    }
-
-    modeEarthBtn.addEventListener("click", () => setMode("earth"));
-    modeAutoBtn.addEventListener("click", () => setMode("auto"));
-
-    function resetRun(resetReveal = false) {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "idle";
-      state.t = 0;
-      state.brakePressT = null;
-      state.cmdArriveT = null;
-      state.stopT = null;
-      state.earthPressX = null;
-      state.moonStartBrakeX = null;
-      state.finalX = null;
-      if (resetReveal) {
-        state.revealMoon = false;
-        modeAutoBtn.classList.remove("highlight");
-      }
-      liveDot.classList.remove("running");
-      actionBtn.className = "btn btn-primary";
-      actionBtn.innerHTML = `发车出发 <span class="kbd-hint">Space</span>`;
-      actionBtn.disabled = false;
-      bdWrap.style.display = "none";
-      updateTelemetry();
-      draw();
-    }
-
-    function startDriving() {
-      resetRun(false);
-      state.phase = "driving";
-      state.lastTs = performance.now();
-      liveDot.classList.add("running");
-      if (state.mode === "earth") {
-        actionBtn.className = "btn btn-danger";
-        actionBtn.innerHTML = `立刻踩刹车！ <span class="kbd-hint">Space</span>`;
-        feedbackBox.className = "feedback-box info";
-        feedbackBox.innerHTML = `<strong>月球车正在以 1.0 m/s 前进…</strong>盯紧地球屏幕，找准时机按 <strong>Space</strong> 踩刹车！`;
-      } else {
-        actionBtn.className = "btn btn-ok";
-        actionBtn.innerHTML = `车载电脑接管监控中…`;
-        actionBtn.disabled = true;
-        // Pre-schedule onboard brake at moon x = 7.00 m -> t = 7.00 s
-        state.cmdArriveT = 7.0;
-        state.stopT = 7.0 + V0 / DECEL;
-        state.moonStartBrakeX = 7.0;
-        state.finalX = 8.0;
-        feedbackBox.className = "feedback-box info";
-        feedbackBox.innerHTML = `<strong>星上自主行驶中…</strong>车载电脑正在本地实时测距，一到 7.00 m 将立即自主刹车！`;
-      }
-      state.rafId = requestAnimationFrame(loop);
-    }
-
-    function triggerEarthBrake() {
-      if (state.phase !== "driving" || state.mode !== "earth") return;
-      state.phase = "braking";
-      state.brakePressT = state.t;
-      state.earthPressX = roverPosAt(state.t - DELAY);
-      state.cmdArriveT = state.t + DELAY;
-      state.stopT = state.cmdArriveT + V0 / DECEL;
-      state.moonStartBrakeX = roverPosAt(state.cmdArriveT);
-      state.finalX = Math.min(MAX_X, state.moonStartBrakeX + 1.0);
-      actionBtn.disabled = true;
-      actionBtn.className = "btn btn-ghost";
-      actionBtn.innerHTML = `刹车指令正以光速飞往月球…`;
-      feedbackBox.className = "feedback-box warn";
-      feedbackBox.innerHTML = `<strong>你已在屏幕 ${state.earthPressX.toFixed(2)} m 按下刹车！</strong>但指令要过 1.28 s 才能到达月球，画面还要再晚 1.28 s 传回地球……`;
-    }
-
-    function renderBreakdown() {
-      bdWrap.style.display = "block";
-      const total = state.finalX;
-      bdTotal.textContent = `${total.toFixed(2)} m`;
-      if (state.mode === "auto") {
-        bdBar.innerHTML = `
-          <div class="bd-seg" style="width:${(7/total)*100}%;background:#334155;">本地测距 7.00m</div>
-          <div class="bd-seg" style="width:${(1/total)*100}%;background:#10b981;">制动 1.00m</div>
-        `;
-      } else {
-        const x0 = state.earthPressX;
-        const dVid = Math.min(1.28, Math.max(0, total - x0));
-        const dCmd = Math.min(1.28, Math.max(0, total - x0 - dVid));
-        const dBrk = Math.max(0, total - x0 - dVid - dCmd);
-        bdBar.innerHTML = `
-          <div class="bd-seg" style="width:${(x0/total)*100}%;background:#475569;">屏幕 ${x0.toFixed(1)}m</div>
-          <div class="bd-seg" style="width:${(dVid/total)*100}%;background:#0284c7;">画面+1.28</div>
-          <div class="bd-seg" style="width:${(dCmd/total)*100}%;background:#d97706;">指令+1.28</div>
-          <div class="bd-seg" style="width:${(dBrk/total)*100}%;background:#10b981;">滑行+1</div>
-        `;
-      }
-    }
-
-    function finishRun() {
-      state.phase = "stopped";
-      state.revealMoon = true;
-      liveDot.classList.remove("running");
-      actionBtn.disabled = false;
-      actionBtn.className = "btn btn-primary";
-      actionBtn.innerHTML = `再试一次 <span class="kbd-hint">Space</span>`;
-      renderBreakdown();
-
-      const ok = state.finalX >= 7.5 && state.finalX <= 8.5;
-      if (state.mode === "auto") {
-        LabCore.markComplete("07");
-        modeAutoBtn.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>星上自主精准停稳在 8.00 m！</strong>
-          你看：地球屏幕虽然依然晚了 1.28 秒才看到停稳画面，但因为决策在月球车本地完成，双程 2.56 秒的通信延迟彻底从刹车控制环里消失了！
-          <div>${LabCore.nextLinkHtml("07")}</div>
-        `;
-      } else if (ok) {
-        LabCore.markComplete("07");
-        modeAutoBtn.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>神级预判！你在屏幕 ${state.earthPressX.toFixed(2)} m 提前盲按，真车稳稳停在 ${state.finalX.toFixed(2)} m！</strong>
-          你亲手抵消了 2.56 m 的双程光速时延！也可以点击上方 <strong>切换为星上自主计算</strong>，看看把大脑搬到车上有多省心。
-          <div>${LabCore.nextLinkHtml("07")}</div>
-        `;
-      } else {
-        modeAutoBtn.classList.add("highlight");
-        const over = state.finalX > 8.5;
-        feedbackBox.className = "feedback-box fail";
-        feedbackBox.innerHTML = over
-          ? `<strong>冲进月坑了！你按在屏幕 ${state.earthPressX.toFixed(2)} m，真车却冲到了 ${state.finalX.toFixed(2)} m！</strong>
-             下方已揭开上帝透视：画面在途多跑了 1.28 m，指令在途又多跑了 1.28 m！你可以试着提前到 <strong>4.4 m</strong> 盲按，或者直接点击亮起的 <strong>切换为星上自主计算</strong>！`
-          : `<strong>按得太早了，真车提前停在了 ${state.finalX.toFixed(2)} m（绿旗在 8.0 m）</strong>
-             地球遥控的理想提前按键刻度是 <strong>4.44 m</strong>，或者点击 <strong>切换为星上自主计算</strong> 一键对比！`;
-      }
-      updateTelemetry();
-      draw();
-    }
-
-    function updateTelemetry() {
-      const ex = roverPosAt(state.t - DELAY);
-      const mx = roverPosAt(state.t);
-      tEarth.textContent = `${ex.toFixed(2)} m`;
-      tMoon.textContent = state.revealMoon ? `${mx.toFixed(2)} m` : "信号盲区（未知）";
-      tMoon.className = "tele-val " + (state.revealMoon ? "warn" : "");
-      tPress.textContent = state.mode === "auto" ? "本地 7.00 m" : state.earthPressX !== null ? `${state.earthPressX.toFixed(2)} m` : "—";
-      tFinal.textContent = state.phase === "stopped" ? `${state.finalX.toFixed(2)} m` : "—";
-      tFinal.className = "tele-val " + (state.phase === "stopped" ? (state.finalX >= 7.5 && state.finalX <= 8.5 ? "ok" : "danger") : "");
-    }
-
-    function loop(now) {
-      const dt = Math.min(0.04, (now - state.lastTs) / 1000);
-      state.lastTs = now;
-      state.t += dt;
-
-      // If user never brakes and hits end of track
-      const mx = roverPosAt(state.t);
-      if (state.mode === "earth" && state.phase === "driving" && mx >= MAX_X) {
-        state.earthPressX = roverPosAt(state.t - DELAY);
-        state.finalX = MAX_X;
-        finishRun();
-        return;
+      /* =========================================================
+         2. 精确运动学求值器
+         t = 0 时：x_earth(0) = 0.00 m, x_moon(0) = 1.28 m
+         任意时刻严格满足：x_earth(t) = x_moon(t - TAU)
+         ========================================================= */
+      function evalMoonAt(t, tDecel) {
+        // t 可以为负（用于求地球在 t < 1.28 时的历史画面）
+        const xCruise = V0 * (t + TAU);
+        if (tDecel === null || t <= tDecel) {
+          return { x: Math.max(0, xCruise), v: V0, braking: false, stopped: false };
+        }
+        const dt = t - tDecel;
+        const xAtDecel = V0 * (tDecel + TAU);
+        if (dt < T_BRAKE) {
+          return {
+            x: xAtDecel + V0 * dt - 0.5 * A_BRAKE * dt * dt,
+            v: Math.max(0, V0 - A_BRAKE * dt),
+            braking: true,
+            stopped: false
+          };
+        }
+        return {
+          x: xAtDecel + D_BRAKE,
+          v: 0,
+          braking: false,
+          stopped: true
+        };
       }
 
-      // Wait until Earth sees the stopped frame (stopT + DELAY)
-      if (state.stopT !== null && state.t >= state.stopT + DELAY) {
-        finishRun();
-        return;
+      function evalEarthAt(t, tDecel) {
+        return evalMoonAt(t - TAU, tDecel);
       }
 
-      updateTelemetry();
-      draw();
-      state.rafId = requestAnimationFrame(loop);
-    }
+      /* =========================================================
+         3. 应用状态与 DOM 引用
+         ========================================================= */
+      const state = {
+        mode: 'teleop',          // 'teleop' | 'auto'
+        phase: 'idle',           // 'idle' | 'running' | 'braking' | 'done'
+        speedMult: 1,            // 1 | 0.5
+        t: 0,
+        tPress: null,            // 地球按键时刻 (仅 teleop)
+        tDecel: null,            // 月球真车开始减速时刻
+        xScreenPress: null,      // 按键瞬间地球屏幕刻度
+        godView: false,          // 第一拍默认关闭，首局结束后自动揭开
+        veilAlpha: 1.0,          // 遮罩透明度平滑过渡 (1=遮住, 0=完全揭开)
+        hasCrashedOnce: false,
+        lastRunGhost: null,      // { pressX, stopX, mode }
+        antennaFlash: 0,         // 指令抵达月球天线时的闪光
+        dustEarth: [],
+        dustMoon: [],
+        clock: 0
+      };
 
-    function drawRover(x, y, color, label) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = color;
-      ctx.fillRect(-14, -12, 28, 12);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(6, -19, 6, 7); // camera mast
-      ctx.fillStyle = "#0f172a";
-      [-9, 0, 9].forEach((wx) => {
-        ctx.beginPath();
-        ctx.arc(wx, 2, 4, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#94a3b8";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
+      const canvasWrap = document.getElementById('canvas-wrap');
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const speedBtns = document.querySelectorAll('.speed-btn');
+      const modeTeleopBtn = document.getElementById('mode-teleop');
+      const modeAutoBtn = document.getElementById('mode-auto');
+      const btnHero = document.getElementById('btn-hero');
+      const heroLabel = document.getElementById('hero-label');
+      const btnGodview = document.getElementById('btn-godview');
+      const btnClearGhost = document.getElementById('btn-clear-ghost');
+      const missionBrief = document.getElementById('mission-brief');
+
+      const teleEarth = document.getElementById('tele-earth');
+      const teleMoon = document.getElementById('tele-moon');
+      const teleClock = document.getElementById('tele-clock');
+      const teleLag = document.getElementById('tele-lag');
+
+      const feedbackCard = document.getElementById('feedback-card');
+      const fbTitle = document.getElementById('fb-title');
+      const fbBody = document.getElementById('fb-body');
+
+      const breakdownBar = document.getElementById('breakdown-bar');
+      const bdTitle = document.getElementById('bd-title');
+      const bdEq = document.getElementById('bd-eq');
+      const bdSegScreen = document.getElementById('bd-seg-screen');
+      const bdSegDown = document.getElementById('bd-seg-down');
+      const bdSegUp = document.getElementById('bd-seg-up');
+      const bdSegBrake = document.getElementById('bd-seg-brake');
+      const bdLblScreen = document.getElementById('bd-lbl-screen');
+      const bdLblDown = document.getElementById('bd-lbl-down');
+      const bdLblUp = document.getElementById('bd-lbl-up');
+      const bdSwBrake = document.getElementById('bd-sw-brake');
+
+      // 预生成深空星点
+      const stars = Array.from({ length: 72 }, (_, i) => ({
+        rx: ((Math.sin(i * 19.31) * 43758.5453) % 1 + 1) % 1,
+        ry: ((Math.sin(i * 73.17) * 24634.6345) % 1 + 1) % 1,
+        r: 0.5 + (i % 3) * 0.4,
+        phase: i * 0.8
+      }));
+
+      /* =========================================================
+         4. UI 与控制逻辑
+         ========================================================= */
+      function setFeedback(type, title, html) {
+        feedbackCard.className = 'card feedback-card' + (type ? ` ${type}` : '');
+        fbTitle.textContent = title;
+        fbBody.innerHTML = html;
+      }
+
+      function updateGodviewBtn() {
+        btnGodview.textContent = state.godView ? '上帝透视：开（双轨对比）' : '上帝透视：关（盲开）';
+        btnGodview.classList.toggle('active', state.godView);
+      }
+
+      function updateModeUI() {
+        modeTeleopBtn.classList.toggle('active', state.mode === 'teleop');
+        modeAutoBtn.classList.toggle('active', state.mode === 'auto');
+        const locked = state.phase === 'running' || state.phase === 'braking';
+        modeTeleopBtn.disabled = locked;
+        modeAutoBtn.disabled = locked;
+
+        if (state.mode === 'auto') {
+          missionBrief.innerHTML = '已切换 <strong>星上自主</strong>：车载本地传感器检测到 <strong>7.00 m</strong> 将瞬时本地刹车（0 s 通信等待），直接发车观察！';
+        } else {
+          missionBrief.innerHTML = '前方 <strong>8 m</strong> 有绿旗，刹车还要滑行 <strong>1 m</strong>。看到差不多就踩刹车，把它停在绿旗下！';
+        }
+      }
+
+      function updateBreakdown(xScreen, xStop, mode, crashed) {
+        breakdownBar.classList.add('show');
+        const pct = (m) => `${Math.max(0, Math.min(100, (m / TRACK_MAX) * 100)).toFixed(2)}%`;
+
+        if (mode === 'auto') {
+          bdTitle.textContent = '星上自主停车拆解（2.56 s 通信延迟被彻底消除）';
+          bdEq.textContent = `7.00 (本地触发) + 0.00 (通信) + 1.00 (滑行) = ${xStop.toFixed(2)} m`;
+          bdSegScreen.style.width = pct(AUTO_TRIGGER_X);
+          bdSegDown.style.width = '0%';
+          bdSegUp.style.width = '0%';
+          bdSegBrake.style.width = pct(D_BRAKE);
+          bdSegBrake.className = 'bd-seg bd-seg-brake';
+          bdSwBrake.style.background = '#059669';
+          bdLblScreen.textContent = '本地检测 7.00 m';
+          bdLblDown.textContent = '画面在途 0.00 m';
+          bdLblUp.textContent = '指令在途 0.00 m';
+        } else {
+          bdTitle.textContent = '本局地球遥控路程拆解（为什么多走了 2.56 m？）';
+          bdEq.textContent = `${xScreen.toFixed(2)} + 1.28 + 1.28 + 1.00 = ${xStop.toFixed(2)} m`;
+          bdSegScreen.style.width = pct(xScreen);
+          bdSegDown.style.width = pct(V0 * TAU);
+          bdSegUp.style.width = pct(V0 * TAU);
+          bdSegBrake.style.width = pct(D_BRAKE);
+          bdSegBrake.className = 'bd-seg bd-seg-brake' + (crashed ? ' crash' : '');
+          bdSwBrake.style.background = crashed ? '#dc2626' : '#059669';
+          bdLblScreen.textContent = `按键时屏幕 ${xScreen.toFixed(2)} m`;
+          bdLblDown.textContent = '画面在途 +1.28 m';
+          bdLblUp.textContent = '指令在途 +1.28 m';
+        }
+      }
+
+      function resetToIdle() {
+        state.phase = 'idle';
+        state.t = 0;
+        state.tPress = null;
+        state.tDecel = null;
+        state.xScreenPress = null;
+        state.antennaFlash = 0;
+        state.dustEarth = [];
+        state.dustMoon = [];
+
+        btnHero.disabled = false;
+        btnHero.className = state.mode === 'auto' ? 'btn-hero auto-run' : 'btn-hero';
+        heroLabel.textContent = state.mode === 'auto' ? '启动星上自主测试' : '启动月球车';
+        updateModeUI();
+        updateTelemetry();
+      }
+
+      function startRun() {
+        resetToIdle();
+        state.phase = 'running';
+
+        if (state.mode === 'auto') {
+          // 星上自主：x_moon(t) = 1.28 + 1.0 * t = 7.00 => tDecel = 5.72 s
+          state.tDecel = (AUTO_TRIGGER_X - V0 * TAU) / V0;
+          btnHero.disabled = true;
+          btnHero.className = 'btn-hero waiting';
+          heroLabel.textContent = '车载电脑自主巡航中…';
+          setFeedback('', '星上自主运行中', '无需人工按键！盯紧下方真车到达 7.00 m 时的瞬时制动，再看看上方地球屏幕的变化。');
+        } else {
+          btnHero.disabled = false;
+          btnHero.className = 'btn-hero brake';
+          heroLabel.textContent = '立即刹车！';
+          setFeedback('', '月球车巡航中 (1.00 m/s)', '盯紧地球监控屏刻度，在合适时机按下 <strong>空格键</strong> 或点击红色按钮刹车！');
+        }
+        updateModeUI();
+      }
+
+      function triggerManualBrake() {
+        if (state.mode !== 'teleop' || state.phase !== 'running') return;
+        state.phase = 'braking';
+        state.tPress = state.t;
+        state.tDecel = state.t + TAU;
+        state.xScreenPress = evalEarthAt(state.t, null).x;
+
+        btnHero.disabled = true;
+        btnHero.className = 'btn-hero waiting';
+        heroLabel.textContent = '刹车指令正飞往月球…';
+        setFeedback('warn', `已在屏幕 ${state.xScreenPress.toFixed(2)} m 按下刹车`, '指令正在以光速飞往 38 万公里外的月球（单程 1.28 s）…');
+      }
+
+      function finishRun() {
+        state.phase = 'done';
+        const finalMoon = evalMoonAt(999, state.tDecel);
+        const xStop = finalMoon.x;
+        const crashed = xStop > CRATER_START;
+        const inSafeZone = xStop >= SAFE_MIN && xStop <= SAFE_MAX;
+        if (state.mode === 'auto' || inSafeZone) window.LabCore?.markComplete('07');
+
+        // 记录历史残影
+        state.lastRunGhost = {
+          pressX: state.mode === 'auto' ? AUTO_TRIGGER_X : state.xScreenPress,
+          stopX: xStop,
+          mode: state.mode
+        };
+
+        // 第一拍结束后自动揭开上帝透视
+        if (!state.godView) {
+          state.godView = true;
+          updateGodviewBtn();
+        }
+
+        updateBreakdown(state.mode === 'auto' ? AUTO_TRIGGER_X : state.xScreenPress, xStop, state.mode, crashed);
+
+        btnHero.disabled = false;
+        btnHero.className = state.mode === 'auto' ? 'btn-hero auto-run' : 'btn-hero';
+        heroLabel.textContent = '再试一次';
+        updateModeUI();
+
+        if (state.mode === 'auto') {
+          modeAutoBtn.classList.remove('pulse-guide');
+          setFeedback(
+            'success',
+            '星上自主精准停稳在 8.00 m！',
+            '真车在本地 7.00 m 瞬间就踩下了刹车，稳稳停在绿旗下；而上方地球屏幕依然滞后 1.28 s 才慢慢停住——<strong>“地球晚一点知道”和“车晚一点行动”彻底分开了</strong>。'
+          );
+        } else if (inSafeZone) {
+          setFeedback(
+            'success',
+            `预判通关！停稳在 ${xStop.toFixed(2)} m 绿区内`,
+            `你在屏幕 <strong>${state.xScreenPress.toFixed(2)} m</strong> 处提前盲按，把 2.56 s 往返时延（2.56 m 盲跑）和 1.00 m 滑行都提前算进去了！也可以切换右侧「星上自主」对比体验。`
+          );
+        } else if (crashed) {
+          state.hasCrashedOnce = true;
+          modeAutoBtn.classList.add('pulse-guide');
+          setFeedback(
+            'crash',
+            `冲进月坑了！最终停在 ${xStop.toFixed(2)} m`,
+            `你按刹车时看到的只是 1.28 秒前的过去，真车早多开了 <strong>1.28 m</strong>；指令飞去月球又多开了 <strong>1.28 m</strong>。试着在屏幕 <strong>4.4 m</strong> 左右提前盲按，或切换「<strong>星上自主</strong>」！`
+          );
+        } else if (xStop > SAFE_MAX) {
+          setFeedback(
+            'warn',
+            `停偏了！超出了绿区（${xStop.toFixed(2)} m）`,
+            `差一点就进月坑了！因为双程 2.56 s 时延 + 1.00 m 滑行共需 3.56 m，下次试着在 <strong>4.4 m</strong> 左右提前按下刹车。`
+          );
+        } else {
+          setFeedback(
+            'warn',
+            `停早了！停在 ${xStop.toFixed(2)} m`,
+            `还没开到 7.50–8.50 m 绿区。再稍微晚一点，在屏幕接近 <strong>4.4 m</strong> 时按刹车就能正好停在 8.00 m 绿旗下。`
+          );
+        }
+      }
+
+      function updateTelemetry() {
+        const eState = evalEarthAt(state.t, state.tDecel);
+        const mState = evalMoonAt(state.t, state.tDecel);
+
+        teleEarth.textContent = `${eState.x.toFixed(2)} m`;
+        teleClock.textContent = `${state.t.toFixed(2)} s`;
+
+        if (state.godView) {
+          teleMoon.textContent = `${mState.x.toFixed(2)} m`;
+          const lag = Math.max(0, mState.x - eState.x);
+          teleLag.textContent = `${lag.toFixed(2)} m`;
+        } else {
+          teleMoon.textContent = '不可见';
+          teleLag.textContent = '---';
+        }
+      }
+
+      /* =========================================================
+         5. 事件监听
+         ========================================================= */
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.speedMult = Number(btn.dataset.speed);
+          speedBtns.forEach(b => b.classList.toggle('active', b === btn));
+        });
       });
-      if (label) {
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 11px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(label, 0, -24);
-      }
-      ctx.restore();
-    }
 
-    function draw() {
-      const { width: w, height: h } = view.getSize();
-      LabCore.drawStarfield(ctx, w, h, stars);
+      modeTeleopBtn.addEventListener('click', () => {
+        if (state.phase === 'running' || state.phase === 'braking') return;
+        state.mode = 'teleop';
+        resetToIdle();
+        setFeedback('', '已切换为地球遥控模式', '记住：从你看到画面到车停稳共需 3.56 m，试着在 <strong>4.4 m</strong> 左右提前盲按！');
+      });
 
-      // 1) Top Signal Channel (Earth <-> Moon)
-      const chY = 48;
-      const leftX = 72, rightX = w - 72;
-      // Earth & Moon icons
-      ctx.fillStyle = "#2563eb";
-      ctx.beginPath(); ctx.arc(38, chY, 17, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#e2e8f0"; ctx.font = "700 11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("地球", 38, chY + 30);
+      modeAutoBtn.addEventListener('click', () => {
+        if (state.phase === 'running' || state.phase === 'braking') return;
+        state.mode = 'auto';
+        state.godView = true;
+        updateGodviewBtn();
+        modeAutoBtn.classList.remove('pulse-guide');
+        resetToIdle();
+        setFeedback('', '已切换为星上自主模式', '点击下方绿色按钮发车，观察车载电脑如何在 7.00 m 本地瞬时刹车、完美停在 8.00 m。');
+      });
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.beginPath(); ctx.arc(w - 38, chY, 15, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillText("月球", w - 38, chY + 30);
-      ctx.textAlign = "left";
+      btnHero.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (state.phase === 'idle' || state.phase === 'done') {
+          startRun();
+        } else if (state.phase === 'running' && state.mode === 'teleop') {
+          triggerManualBrake();
+        }
+      });
 
-      // Downlink (Moon -> Earth, cyan)
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(rightX, chY - 10); ctx.lineTo(leftX, chY - 10); ctx.stroke();
-      ctx.fillStyle = "#7dd3fc"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("← 画面光速传回地球 · 1.28 秒", w / 2, chY - 18);
+      btnGodview.addEventListener('click', () => {
+        state.godView = !state.godView;
+        updateGodviewBtn();
+        updateTelemetry();
+      });
 
-      // Continuous video pulses moving right -> left
-      if (state.phase !== "idle") {
-        for (let k = 0; k < 3; k++) {
-          const p = ((state.t / DELAY + k / 3) % 1);
-          const px = rightX - p * (rightX - leftX);
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath(); ctx.arc(px, chY - 10, 4, 0, Math.PI * 2); ctx.fill();
+      btnClearGhost.addEventListener('click', () => {
+        state.lastRunGhost = null;
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'SUMMARY') {
+          e.preventDefault();
+          if (state.phase === 'idle' || state.phase === 'done') {
+            startRun();
+          } else if (state.phase === 'running' && state.mode === 'teleop') {
+            triggerManualBrake();
+          }
+        }
+      });
+
+      /* =========================================================
+         6. 物理步进与粒子
+         ========================================================= */
+      function spawnDust(arr, xM, v) {
+        if (v > 0.15 && Math.random() < 0.35) {
+          arr.push({
+            xM: xM - 0.25,
+            dy: 0,
+            vx: -0.35 - Math.random() * 0.35,
+            vy: -12 - Math.random() * 14,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.25,
+            r: 1.5 + Math.random() * 1.5
+          });
         }
       }
 
-      // Uplink (Earth -> Moon, amber)
-      ctx.strokeStyle = state.mode === "auto" ? "rgba(148,163,184,0.22)" : "rgba(245, 158, 11, 0.55)";
-      ctx.beginPath(); ctx.moveTo(leftX, chY + 10); ctx.lineTo(rightX, chY + 10); ctx.stroke();
-      ctx.fillStyle = state.mode === "auto" ? "#64748b" : "#fbbf24";
-      ctx.fillText(state.mode === "auto" ? "星上自主模式：无需等待地面刹车指令" : "刹车指令发往月球 · 1.28 秒 →", w / 2, chY + 26);
-
-      // Active brake command pulse flying Earth -> Moon
-      if (state.mode === "earth" && state.brakePressT !== null) {
-        const p = (state.t - state.brakePressT) / DELAY;
-        if (p >= 0 && p <= 1) {
-          const px = leftX + p * (rightX - leftX);
-          ctx.fillStyle = "#f59e0b";
-          ctx.beginPath(); ctx.arc(px, chY + 10, 6, 0, Math.PI * 2); ctx.fill();
+      function updateDust(arr, dt) {
+        for (let i = arr.length - 1; i >= 0; i--) {
+          const p = arr[i];
+          p.life += dt;
+          p.xM += p.vx * dt;
+          p.dy += p.vy * dt;
+          p.vy += 38 * dt;
+          if (p.life >= p.maxLife) arr.splice(i, 1);
         }
       }
-      ctx.textAlign = "left";
 
-      // 2) Shared Ruler Coordinate Mapper
-      const padL = 42, padR = 32;
-      const trackW = w - padL - padR;
-      const xOf = (m) => padL + (Math.min(MAX_X, Math.max(0, m)) / MAX_X) * trackW;
+      function stepSim(realDt) {
+        state.clock += realDt;
+        const targetVeil = state.godView ? 0 : 1;
+        state.veilAlpha += (targetVeil - state.veilAlpha) * Math.min(1, realDt * 6.5);
 
-      const earthY = Math.floor(h * 0.44);
-      const moonY = Math.floor(h * 0.78);
+        if (state.antennaFlash > 0) {
+          state.antennaFlash = Math.max(0, state.antennaFlash - realDt * 2.2);
+        }
 
-      // Helper to draw a lunar road + 8m green zone + crater
-      function drawRoad(y, title, sub, isBlind) {
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "700 12.5px sans-serif";
-        ctx.fillText(title, padL, y - 48);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "11px sans-serif";
-        ctx.fillText(sub, padL + 135, y - 48);
+        const simDt = realDt * state.speedMult;
+        updateDust(state.dustEarth, simDt);
+        updateDust(state.dustMoon, simDt);
 
-        // Road surface
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(padL, y, trackW, 18);
+        if (state.phase !== 'running' && state.phase !== 'braking') return;
 
-        // Target green zone 7.5 - 8.5 m
-        ctx.fillStyle = "rgba(16, 185, 129, 0.35)";
-        ctx.fillRect(xOf(7.5), y, xOf(8.5) - xOf(7.5), 18);
-        // Flag at 8.0m
-        const fx = xOf(8.0);
-        ctx.strokeStyle = "#34d399";
+        const prevT = state.t;
+        state.t += simDt;
+
+        // 检测指令抵达月球瞬间（触发天线闪光）
+        if (state.tDecel !== null && prevT < state.tDecel && state.t >= state.tDecel) {
+          state.antennaFlash = 1.0;
+          if (state.mode === 'teleop') {
+            heroLabel.textContent = '指令已到达，等待停稳画面…';
+          }
+        }
+
+        const eState = evalEarthAt(state.t, state.tDecel);
+        const mState = evalMoonAt(state.t, state.tDecel);
+
+        spawnDust(state.dustEarth, eState.x, eState.v);
+        spawnDust(state.dustMoon, mState.x, mState.v);
+
+        // 防止玩家在遥控模式下一直不按导致跑出赛道
+        if (state.mode === 'teleop' && state.phase === 'running' && mState.x >= 11.8) {
+          triggerManualBrake();
+        }
+
+        // 当地球屏幕也完全停稳时结束本局
+        if (state.tDecel !== null && state.t >= state.tDecel + T_BRAKE + TAU + 0.05) {
+          state.t = state.tDecel + T_BRAKE + TAU;
+          finishRun();
+        }
+
+        updateTelemetry();
+      }
+
+      /* =========================================================
+         7. HiDPI Canvas 精细矢量绘制
+         ========================================================= */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvasWrap.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(canvasWrap);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawLunarTrackBg(yTop, hBand, w, xStart, xEnd, groundY, isReal) {
+        const mToX = (m) => xStart + (Math.max(0, Math.min(TRACK_MAX, m)) / TRACK_MAX) * (xEnd - xStart);
+
+        // 深空背景
+        const bgGrad = ctx.createLinearGradient(0, yTop, 0, yTop + hBand);
+        bgGrad.addColorStop(0, isReal ? '#0b1324' : '#0d172b');
+        bgGrad.addColorStop(1, isReal ? '#162137' : '#18243c');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, yTop, w, hBand);
+
+        // 远景月面环形山剪影
+        ctx.save();
+        ctx.fillStyle = isReal ? 'rgba(51, 65, 85, 0.35)' : 'rgba(51, 65, 85, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(w * 0.08, groundY - 26);
+        ctx.lineTo(w * 0.17, groundY - 12);
+        ctx.lineTo(w * 0.30, groundY - 38);
+        ctx.lineTo(w * 0.44, groundY - 14);
+        ctx.lineTo(w * 0.58, groundY - 30);
+        ctx.lineTo(w * 0.72, groundY - 10);
+        ctx.lineTo(w * 0.86, groundY - 28);
+        ctx.lineTo(w, groundY - 16);
+        ctx.lineTo(w, groundY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 月面地基
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, groundY, w, yTop + hBand - groundY);
+
+        // 7.5–8.5m 绿色安全停机坪
+        const sx1 = mToX(SAFE_MIN);
+        const sx2 = mToX(SAFE_MAX);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.fillRect(sx1, groundY - 36, sx2 - sx1, 36);
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(sx1, groundY - 3, sx2 - sx1, 4);
+
+        // 8.65m 月面陨石坑危险区
+        const cx1 = mToX(CRATER_START);
+        const cx2 = mToX(12.2);
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.moveTo(cx1, groundY);
+        ctx.quadraticCurveTo((cx1 + cx2) / 2, groundY + 34, cx2, groundY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#ef4444';
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(fx, y); ctx.lineTo(fx, y - 34); ctx.stroke();
-        ctx.fillStyle = "#10b981";
-        ctx.beginPath(); ctx.moveTo(fx, y - 34); ctx.lineTo(fx + 14, y - 28); ctx.lineTo(fx, y - 22); ctx.closePath(); ctx.fill();
+        ctx.stroke();
 
-        // Crater > 9.2m
-        ctx.fillStyle = "rgba(239, 68, 68, 0.32)";
-        ctx.fillRect(xOf(9.2), y, xOf(MAX_X) - xOf(9.2), 18);
-        ctx.fillStyle = "#fca5a5";
-        ctx.font = "700 10.5px sans-serif";
-        ctx.fillText("⚠ 月坑危险区", xOf(9.6), y + 13);
+        ctx.font = '700 10.5px "Inter", sans-serif';
+        ctx.fillStyle = '#fca5a5';
+        ctx.textAlign = 'center';
+        ctx.fillText('▲ 陨石坑危险区 (>8.65m)', (cx1 + cx2) / 2, groundY - 10);
+        ctx.restore();
 
-        // Ruler ticks
-        ctx.fillStyle = "#64748b";
-        ctx.font = "10.5px monospace";
-        ctx.textAlign = "center";
-        for (let m = 0; m <= 12; m += 2) {
-          const tx = xOf(m);
-          ctx.fillRect(tx, y + 18, 1, 5);
-          ctx.fillText(`${m}m`, tx, y + 34);
-        }
-        ctx.textAlign = "left";
-      }
+        // 地面线（坑沿前）
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(xStart, groundY);
+        ctx.lineTo(cx1, groundY);
+        ctx.moveTo(cx2, groundY);
+        ctx.lineTo(xEnd, groundY);
+        ctx.stroke();
 
-      // Draw Earth Monitor Track
-      drawRoad(earthY, "① 地球监控屏幕", "画面天然滞后 1.28 秒", false);
-      const ex = roverPosAt(state.t - DELAY);
-      drawRover(xOf(ex), earthY - 2, "#38bdf8", `${ex.toFixed(2)}m`);
+        // 8.00 m 发光绿旗
+        const fx = mToX(TARGET_X);
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(fx, groundY);
+        ctx.lineTo(fx, groundY - 56);
+        ctx.stroke();
 
-      // Draw Moon Real Rover Track
-      drawRoad(moonY, "② 月球现场真车", state.mode === "auto" ? "车载电脑本地实时感知" : "真实地球操作者此刻看不见", !state.revealMoon);
-      const mx = roverPosAt(state.t);
+        ctx.fillStyle = '#10b981';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.moveTo(fx, groundY - 56);
+        ctx.lineTo(fx + 22, groundY - 48);
+        ctx.lineTo(fx, groundY - 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
 
-      // Vertical lag dashed line between Earth & Moon when revealed
-      if (state.revealMoon) {
-        drawRover(xOf(mx), moonY - 2, "#f59e0b", `${mx.toFixed(2)}m`);
-        if (Math.abs(mx - ex) > 0.05) {
+        // 历史残影标记
+        if (state.lastRunGhost) {
+          const gp = mToX(state.lastRunGhost.pressX);
+          const gs = mToX(state.lastRunGhost.stopX);
           ctx.save();
-          ctx.setLineDash([4, 4]);
-          ctx.strokeStyle = "rgba(248, 113, 113, 0.7)";
-          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
           ctx.beginPath();
-          ctx.moveTo(xOf(ex), earthY + 18);
-          ctx.lineTo(xOf(ex), moonY - 20);
-          ctx.moveTo(xOf(mx), earthY + 18);
-          ctx.lineTo(xOf(mx), moonY - 20);
+          ctx.moveTo(gp, groundY - 48);
+          ctx.lineTo(gp, groundY);
+          ctx.moveTo(gs, groundY - 48);
+          ctx.lineTo(gs, groundY);
           ctx.stroke();
-          ctx.fillStyle = "#fca5a5";
-          ctx.font = "700 11px monospace";
-          ctx.textAlign = "center";
-          ctx.fillText(`实时位置差 ${(mx - ex).toFixed(2)} m`, (xOf(ex) + xOf(mx)) / 2, (earthY + moonY) / 2);
+          ctx.setLineDash([]);
+          ctx.font = '600 9.5px ui-monospace, monospace';
+          ctx.fillStyle = '#94a3b8';
+          ctx.textAlign = 'center';
+          ctx.fillText(`上次按 ${state.lastRunGhost.pressX.toFixed(1)}`, gp, groundY - 52);
+          ctx.fillText(`上次停 ${state.lastRunGhost.stopX.toFixed(1)}`, gs, groundY - 64);
           ctx.restore();
         }
-      } else {
-        // Frosted blind curtain for Beat 1
-        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-        ctx.fillRect(padL - 6, moonY - 64, trackW + 12, 104);
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-        ctx.setLineDash([5, 5]);
-        ctx.strokeRect(padL - 6, moonY - 64, trackW + 12, 104);
-        ctx.setLineDash([]);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "700 13px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("🔒 信号盲区：你在地球上此刻看不到月球现场（完成一次刹车后自动揭开上帝透视）", w / 2, moonY - 8);
-        ctx.textAlign = "left";
       }
-    }
 
-    actionBtn.addEventListener("click", () => {
-      if (state.phase === "idle" || state.phase === "stopped") startDriving();
-      else if (state.phase === "driving") triggerEarthBrake();
-    });
-    resetBtn.addEventListener("click", () => resetRun(true));
+      function drawRover(px, groundY, xM, wheelRot, isBraking, isAuto, isGhost, flash) {
+        const inCrater = xM > CRATER_START;
+        const dropY = inCrater ? Math.min(13, (xM - CRATER_START) * 7.5) : 0;
+        const tiltRad = inCrater ? Math.min(0.24, (xM - CRATER_START) * 0.14) : 0;
 
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
-        e.preventDefault();
-        if (state.phase === "idle" || state.phase === "stopped") startDriving();
-        else if (state.phase === "driving") triggerEarthBrake();
-      } else if (e.key === "r" || e.key === "R") {
-        resetRun(true);
+        ctx.save();
+        ctx.translate(px, groundY + dropY);
+        ctx.rotate(tiltRad);
+
+        const bodyStroke = isGhost ? '#38bdf8' : '#f8fafc';
+        const bodyFill = isGhost ? 'rgba(56, 189, 248, 0.18)' : '#e2e8f0';
+        const accent = isAuto ? '#10b981' : '#f59e0b';
+
+        // 车底阴影
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, -1, 24, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 高增益抛物面天线
+        ctx.strokeStyle = bodyStroke;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-12, -20);
+        ctx.lineTo(-12, -31);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-12, -33, 7, 0.25 * Math.PI, 0.95 * Math.PI, false);
+        ctx.stroke();
+
+        // 指令抵达月球天线时的橙色闪光
+        if (flash > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(234, 88, 12, ${flash.toFixed(2)})`;
+          ctx.fillStyle = `rgba(251, 146, 60, ${(flash * 0.35).toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-12, -33, 8 + (1 - flash) * 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 相机桅杆 + 蓝光镜头
+        ctx.strokeStyle = bodyStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(10, -20);
+        ctx.lineTo(10, -32);
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = bodyStroke;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(6, -37, 12, 7, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(15, -33.5, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 车身主体
+        ctx.fillStyle = bodyFill;
+        ctx.strokeStyle = bodyStroke;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-21, -21, 42, 13, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // 机身色条
+        ctx.fillStyle = accent;
+        ctx.fillRect(-16, -18, 22, 6);
+
+        // 减速时亮起红色刹车尾灯
+        if (isBraking) {
+          ctx.save();
+          ctx.fillStyle = '#ef4444';
+          ctx.shadowColor = '#ef4444';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(-21, -15, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6 个真实旋转车轮（每侧 3 轮）
+        const wheelXs = [-16, 0, 16];
+        wheelXs.forEach(wx => {
+          ctx.save();
+          ctx.translate(wx, -6);
+          ctx.rotate(wheelRot);
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = bodyStroke;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-4, 0);
+          ctx.lineTo(4, 0);
+          ctx.moveTo(0, -4);
+          ctx.lineTo(0, 4);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 车底精准对准刻度的小三角
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-4, 5);
+        ctx.lineTo(4, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // 掉入月坑时的红灯警示图标
+        if (inCrater) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(0, -46, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '800 12px "Inter", sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText('!', 0, -42);
+        }
+
+        ctx.restore();
       }
-    });
 
-    updateTelemetry();
-    draw();
+      function drawScene() {
+        const w = canvasWrap.clientWidth;
+        const h = canvasWrap.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const xStart = 44;
+        const xEnd = w - 32;
+        const mToX = (m) => xStart + (Math.max(0, Math.min(TRACK_MAX, m)) / TRACK_MAX) * (xEnd - xStart);
+
+        const topBandH = h * 0.39;
+        const midBandY = topBandH;
+        const midBandH = h * 0.19;
+        const botBandY = midBandY + midBandH;
+        const botBandH = h - botBandY;
+
+        const earthGroundY = topBandH - 26;
+        const moonGroundY = botBandY + botBandH - 42;
+
+        const eState = evalEarthAt(state.t, state.tDecel);
+        const mState = evalMoonAt(state.t, state.tDecel);
+
+        // 1. 上层：地球监控屏
+        drawLunarTrackBg(0, topBandH, w, xStart, xEnd, earthGroundY, false);
+
+        // 星空点缀（上层）
+        stars.forEach(s => {
+          const py = s.ry * (earthGroundY - 12);
+          const a = 0.25 + 0.3 * Math.sin(state.clock * 1.4 + s.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.rx * w, py, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 上层标题与读数
+        ctx.save();
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+        ctx.strokeStyle = 'rgba(96, 165, 250, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(14, 12, 196, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '700 11.5px "Inter", sans-serif';
+        ctx.fillStyle = '#93c5fd';
+        ctx.textAlign = 'left';
+        ctx.fillText('地球监控屏 · 画面晚 1.28 s', 24, 28);
+
+        ctx.font = '800 18px ui-monospace, monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${eState.x.toFixed(2)} m`, w - 18, 30);
+        ctx.restore();
+
+        // 上层月尘与月球车
+        state.dustEarth.forEach(p => {
+          ctx.fillStyle = `rgba(203, 213, 225, ${(1 - p.life / p.maxLife) * 0.55})`;
+          ctx.beginPath();
+          ctx.arc(mToX(p.xM), earthGroundY + p.dy, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        drawRover(mToX(eState.x), earthGroundY, eState.x, eState.x * 4.5, eState.braking, state.mode === 'auto', true, 0);
+
+        // 2. 中间信号通道（地球 ↔ 月球）
+        ctx.fillStyle = '#070d19';
+        ctx.fillRect(0, midBandY, w, midBandH);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, midBandY);
+        ctx.lineTo(w, midBandY);
+        ctx.moveTo(0, botBandY);
+        ctx.lineTo(w, botBandY);
+        ctx.stroke();
+
+        const earthCx = 46;
+        const moonCx = w - 46;
+        const midCy = midBandY + midBandH / 2;
+
+        // 地球图标
+        ctx.save();
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(earthCx, midCy - 4, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(earthCx - 4, midCy - 7, 5, 0, Math.PI * 2);
+        ctx.arc(earthCx + 5, midCy, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '700 10.5px "Inter", sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText('地球', earthCx, midCy + 24);
+        ctx.restore();
+
+        // 月球图标
+        ctx.save();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(moonCx, midCy - 4, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(moonCx - 5, midCy - 7, 3.5, 0, Math.PI * 2);
+        ctx.arc(moonCx + 4, midCy, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = '700 10.5px "Inter", sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.fillText('月球', moonCx, midCy + 24);
+        ctx.restore();
+
+        // 蓝色下行通道（月球 → 地球）
+        const lineL = earthCx + 28;
+        const lineR = moonCx - 28;
+        const downY = midCy - 14;
+        const upY = midCy + 12;
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lineL, downY);
+        ctx.lineTo(lineR, downY);
+        ctx.stroke();
+
+        // 持续回传的蓝色画面光点
+        for (let i = 0; i < 3; i++) {
+          const prog = ((state.clock / TAU) + i / 3) % 1;
+          const bx = lineR - prog * (lineR - lineL);
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(bx, downY, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = '600 10.5px "Inter", sans-serif';
+        ctx.fillStyle = '#7dd3fc';
+        ctx.textAlign = 'center';
+        ctx.fillText('◄ 月面画面传回地球 · 1.28 s', (lineL + lineR) / 2, downY - 8);
+
+        // 橙色上行通道（地球 → 月球）
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.22)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(lineL, upY);
+        ctx.lineTo(lineR, upY);
+        ctx.stroke();
+
+        if (state.mode === 'auto') {
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('星上自主模式：无需地球发送刹车指令 (0.00 s 通信等待)', (lineL + lineR) / 2, upY + 15);
+        } else if (state.tPress !== null) {
+          const cmdProg = Math.max(0, Math.min(1, (state.t - state.tPress) / TAU));
+          const ox = lineL + cmdProg * (lineR - lineL);
+          ctx.strokeStyle = '#ea580c';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(lineL, upY);
+          ctx.lineTo(ox, upY);
+          ctx.stroke();
+
+          if (cmdProg < 1) {
+            ctx.save();
+            ctx.fillStyle = '#fb923c';
+            ctx.shadowColor = '#ea580c';
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(ox, upY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          ctx.fillStyle = cmdProg < 1 ? '#fb923c' : '#34d399';
+          ctx.fillText(
+            cmdProg < 1 ? `刹车指令飞往月球中 (${(state.t - state.tPress).toFixed(2)} / 1.28 s) ►` : '✓ 刹车指令已送达月球',
+            (lineL + lineR) / 2,
+            upY + 15
+          );
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('刹车指令发往月球 · 1.28 s ►', (lineL + lineR) / 2, upY + 15);
+        }
+
+        // 3. 下层：月球现场真车（上帝透视）
+        drawLunarTrackBg(botBandY, botBandH, w, xStart, xEnd, moonGroundY, true);
+
+        // 下层标题与读数
+        ctx.save();
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.2)';
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(14, botBandY + 12, 196, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '700 11.5px "Inter", sans-serif';
+        ctx.fillStyle = '#fdba74';
+        ctx.textAlign = 'left';
+        ctx.fillText('月球上的真车 · 此刻真实位置', 24, botBandY + 28);
+
+        ctx.font = '800 18px ui-monospace, monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${mState.x.toFixed(2)} m`, w - 18, botBandY + 30);
+        ctx.restore();
+
+        // 下层月尘与真车
+        state.dustMoon.forEach(p => {
+          ctx.fillStyle = `rgba(203, 213, 225, ${(1 - p.life / p.maxLife) * 0.55})`;
+          ctx.beginPath();
+          ctx.arc(mToX(p.xM), moonGroundY + p.dy, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        drawRover(mToX(mState.x), moonGroundY, mState.x, mState.x * 4.5, mState.braking, state.mode === 'auto', false, state.antennaFlash);
+
+        // 共享底部 0 - 13 m 标尺
+        ctx.save();
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        for (let m = 0; m <= TRACK_MAX; m++) {
+          const rx = mToX(m);
+          const isTarget = m === 8;
+          ctx.strokeStyle = isTarget ? '#34d399' : '#94a3b8';
+          ctx.lineWidth = isTarget ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(rx, moonGroundY);
+          ctx.lineTo(rx, moonGroundY + (isTarget ? 10 : 6));
+          ctx.stroke();
+          ctx.fillStyle = isTarget ? '#34d399' : '#cbd5e1';
+          ctx.fillText(`${m}m`, rx, moonGroundY + 24);
+        }
+        ctx.restore();
+
+        // 上下两车动态滞后距离标尺（仅上帝透视揭开时显示）
+        if (state.veilAlpha < 0.85) {
+          const ex = mToX(eState.x);
+          const mx = mToX(mState.x);
+          const lag = Math.max(0, mState.x - eState.x);
+          const alpha = 1 - state.veilAlpha;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.7)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ex, earthGroundY);
+          ctx.lineTo(ex, botBandY + 52);
+          ctx.moveTo(mx, botBandY + 52);
+          ctx.lineTo(mx, moonGroundY - 24);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (lag > 0.03) {
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(ex, botBandY + 52);
+            ctx.lineTo(mx, botBandY + 52);
+            ctx.stroke();
+
+            const midX = (ex + mx) / 2;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(midX - 42, botBandY + 41, 84, 20, 999);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '700 10.5px ui-monospace, monospace';
+            ctx.fillStyle = '#fdba74';
+            ctx.textAlign = 'center';
+            ctx.fillText(`滞后 ${lag.toFixed(2)} m`, midX, botBandY + 55);
+          }
+          ctx.restore();
+        }
+
+        // 4. 第一拍迷雾遮罩（盖住下层月球现场真车）
+        if (state.veilAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = state.veilAlpha;
+          ctx.fillStyle = 'rgba(11, 18, 34, 0.94)';
+          ctx.fillRect(0, botBandY, w, botBandH);
+
+          // 斜纹装饰
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+          ctx.lineWidth = 1;
+          for (let sx = -botBandH; sx < w + botBandH; sx += 24) {
+            ctx.beginPath();
+            ctx.moveTo(sx, botBandY);
+            ctx.lineTo(sx + botBandH, botBandY + botBandH);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '700 14px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('月球现场此刻对地球不可见', w / 2, botBandY + botBandH / 2 - 6);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 12px "Inter", sans-serif';
+          ctx.fillText('先凭上方地球监控屏试一次刹车，完成后自动揭开「上帝透视」', w / 2, botBandY + botBandH / 2 + 16);
+          ctx.restore();
+        }
+      }
+
+      /* =========================================================
+         8. 主动画循环
+         ========================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepSim(dt);
+        drawScene();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        updateGodviewBtn();
+        resetToIdle();
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>

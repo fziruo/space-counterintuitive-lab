@@ -1,521 +1,2122 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="04">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 04 · 油箱越加满，越飞不出去 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 04：油箱越加满，越飞不出去</title>
+  <style>
+    /* =========================================================
+       航天反直觉实验室 · 统一清爽科研仪表盘风格
+       ========================================================= */
+    :root {
+      --bg-page: #F4F6F9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border: #DDE3EC;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #10243A;
+      --text-secondary: #51647A;
+      --text-muted: #64748B;
+
+      --blue: #2563EB;
+      --blue-hover: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --blue-border: #BFDBFE;
+
+      --green: #059669;
+      --green-soft: #ECFDF5;
+      --green-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --red: #DC2626;
+      --red-soft: #FEF2F2;
+      --red-border: #FECACA;
+
+      --space-dark: #0A111F;
+      --space-mid: #0F1C34;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(16, 36, 58, 0.04), 0 4px 12px rgba(16, 36, 58, 0.03);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       统一顶部导航栏 (sticky, 56px)
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-diamond {
+      width: 11px;
+      height: 11px;
+      background: var(--amber);
+      transform: rotate(45deg);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .breadcrumb-sep {
+      color: var(--border-strong);
+      font-weight: 400;
+    }
+
+    .breadcrumb-cur {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-link.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    /* =========================================================
+       主体双栏布局
+       ========================================================= */
+    .workspace {
+      max-width: 1320px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       左侧主视图区（遥测条 + HiDPI Canvas + 图例）
+       ========================================================= */
+    .viewport-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      background: #FAFCFF;
+    }
+
+    .tele-cell {
+      padding: 12px 16px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tele-cell:last-child {
+      border-right: none;
+    }
+
+    .tele-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .tele-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .tele-val.ok { color: var(--green); }
+    .tele-val.fail { color: var(--red); }
+    .tele-val.amber { color: var(--amber); }
+
+    .tele-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      background: linear-gradient(180deg, var(--space-dark) 0%, var(--space-mid) 100%);
+    }
+
+    canvas#sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-legend {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed;
+      display: inline-block;
+    }
+
+    /* =========================================================
+       右侧控制面板 (360px)
+       ========================================================= */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-section {
+      padding: 16px 18px;
+    }
+
+    .goal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .goal-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .fuel-readout {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.02em;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .slider-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      margin-bottom: 12px;
+    }
+
+    .quick-fuel-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-double {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .btn-double:hover:not(:disabled) {
+      background: #FEF3C7;
+    }
+
+    /* 三段式级数开关 */
+    .stage-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .seg-btn .s-main {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .seg-btn .s-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .seg-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .seg-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px var(--blue);
+    }
+
+    .seg-btn.active .s-main {
+      color: var(--blue);
+    }
+
+    .seg-btn.active .s-sub {
+      color: var(--blue);
+      opacity: 0.85;
+    }
+
+    /* 1级失败后引导点击2级的柔和呼吸脉冲 */
+    @keyframes pulseGuide {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45);
+        border-color: var(--green);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(5, 150, 105, 0);
+        border-color: var(--green);
+      }
+    }
+
+    .seg-btn.pulse-guide {
+      animation: pulseGuide 1.8s infinite;
+      background: var(--green-soft);
+    }
+
+    /* 主点火按钮 */
+    .btn-launch {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+      transition: all 0.15s ease;
+    }
+
+    .btn-launch:hover:not(:disabled) {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-launch.running {
+      background: var(--text-primary);
+      box-shadow: none;
+    }
+
+    .btn-launch.success {
+      background: var(--green);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    /* 实时质量构成堆叠条 */
+    .mass-bar-wrap {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mass-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .mass-stack {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .mass-seg {
+      height: 100%;
+      transition: width 0.18s ease;
+    }
+
+    .mass-seg-pay { background: #64748B; }
+    .mass-seg-fuel { background: #0EA5E9; }
+    .mass-seg-tank { background: var(--amber); }
+
+    .mass-legend {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* 动态反馈卡片 */
+    .feedback-card {
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-card.show {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .feedback-card.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+    }
+
+    .feedback-card.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber);
+    }
+
+    .feedback-card.success {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      border-left-color: var(--green);
+    }
+
+    .fb-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .feedback-card.fail .fb-title { color: var(--red); }
+    .feedback-card.warn .fb-title { color: var(--amber); }
+    .feedback-card.success .fb-title { color: var(--green); }
+
+    .fb-body {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 历史试飞记录 Chips */
+    .history-wrap {
+      padding: 12px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-wrap.show {
+      display: flex;
+    }
+
+    .history-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hist-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hist-chip:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .hist-chip.ok {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .hist-chip.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    /* 折叠抽屉 <details> */
+    details.drawer {
+      overflow: hidden;
+    }
+
+    details.drawer summary {
+      list-style: none;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.drawer summary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .drawer-arrow {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    details.drawer[open] .drawer-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .math-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .math-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      padding: 0 3px;
+    }
+
+    .frac-num {
+      border-bottom: 1.2px solid var(--text-primary);
+      padding: 0 4px 2px;
+    }
+
+    .frac-den {
+      padding: 2px 4px 0;
+    }
+
+    /* =========================================================
+       响应式适配 (<980px 自动上下堆叠)
+       ========================================================= */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .canvas-container {
+        height: 480px;
+      }
+      .telemetry-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tele-cell:nth-child(2) {
+        border-right: none;
+      }
+      .tele-cell:nth-child(1),
+      .tele-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 0 12px;
+      }
+      .breadcrumb-sep,
+      .breadcrumb-cur {
+        display: none;
+      }
+      .workspace {
+        padding: 0 12px;
+        margin-top: 12px;
+      }
+      .canvas-container {
+        height: 520px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
-
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot" id="live-dot"></span>
-            <span>火箭结构剖面 & 齐奥尔科夫斯基速度极限曲线</span>
-          </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>当前燃料与速度</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>7.80 km/s 入轨线</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>单级物理死墙</span>
-          </div>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="sim-canvas"></canvas>
-        </div>
-
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">燃料总重 / 级数</div>
-            <div class="tele-val" id="t-fuel">40 t · 1 级</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">起飞总重（含空壳）</div>
-            <div class="tele-val" id="t-mass">50.4 t</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">最终速度 Δv</div>
-            <div class="tele-val accent" id="t-dv">0.00 km/s</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">距离入轨 (7.80)</div>
-            <div class="tele-val warn" id="t-gap">-2.75 km/s</div>
-          </div>
-        </div>
-      </section>
-
-      <aside class="card panel-card">
-        <div>
-          <div class="panel-kicker">展区二 · 怎么在太空「去」</div>
-          <h1 class="panel-heading">油箱越加满，越飞不出去</h1>
-          <p class="panel-lead">
-            把 5 吨卫星送入近地轨道需要 <strong>7.80 km/s</strong> 的速度。试着不断加大油箱加满燃料，看看单级火箭到底能不能飞进太空！
-          </p>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <div class="control-label-line">
-              <span>燃料质量（每加 1 吨油需配 0.135 吨油箱空壳）</span>
-              <span class="control-num" id="fuel-readout">40 t</span>
-            </div>
-            <input type="range" id="fuel-slider" min="20" max="640" step="10" value="40" />
-            <div class="range-ticks">
-              <span>20 t</span>
-              <span>160 t</span>
-              <span>320 t</span>
-              <span>640 t</span>
-            </div>
-          </div>
-
-          <div class="preset-row">
-            <button class="preset-btn" id="double-btn" type="button">燃料翻倍 ×2</button>
-            <button class="preset-btn active" data-stage="1">1 级（不扔油箱）</button>
-            <button class="preset-btn" id="stage2-btn" data-stage="2">2 级（分级抛壳）</button>
-            <button class="preset-btn" data-stage="3">3 级（多级抛壳）</button>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary" id="launch-btn" type="button">
-              点火试飞 <span class="kbd-hint">Space</span>
-            </button>
-            <button class="btn btn-ghost" id="reset-btn" type="button">
-              重置 <span class="kbd-hint">R</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="feedback-box info" id="feedback-box">
-          <strong>先按“推力不够就加大油箱”的直觉试试</strong>
-          当前是 1 级火箭、40 吨燃料。点 <strong>点火试飞</strong>，速度不够就狂点 <strong>燃料翻倍 ×2</strong> 看看会发生什么！
-        </div>
-
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 燃料的指数级“自重税”。</strong>你每多加一吨燃料，火箭前面就得先多烧几吨燃料去把这新加的燃料和它的金属储箱抬上天。随着燃料增加，边际收益按对数断崖式暴跌。</p>
-            <p><strong>2. 单级火箭存在不可逾越的物理死墙。</strong>只要储箱结构系数 ε = 13.5% 且喷气速度 v_e = 3.20 km/s，哪怕把整个地球的燃料都塞进一级火箭里，质量比极限也只有 (1+ε)/ε ≈ 8.41，速度死死锁死在 <strong>6.81 km/s</strong>，永远摸不到 7.80 km/s 入轨线！</p>
-            <div class="formula-chip">Δv = v_e · ln(m₀ / m_f)　|　单级上限 = v_e · ln((1+ε)/ε) = 6.81 km/s</div>
-            <p><strong>真实航天案例：</strong>这就是为什么从土星五号到长征五号、猎鹰 9 号，所有入轨火箭都必须做成<strong>多级火箭</strong>——烧完一段立刻把沉重的空油箱和发动机扔进大海，让上面的轻盈级轻松冲破第一宇宙速度。</p>
-          </div>
-        </details>
-      </aside>
+  <!-- 统一顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-diamond"></span>
+        <span>航天反直觉实验室</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-cur">实验 04 · 火箭方程与多级抛罐</span>
+      </div>
+      <nav class="nav-links" aria-label="实验室导航">
+        <a class="nav-link" href="../index.html">全部实验</a>
+        <a class="nav-link" href="01_orbit_launch.html">01 发射</a>
+        <a class="nav-link" href="02_rendezvous.html">02 追逐</a>
+        <a class="nav-link" href="03_sun_trash.html">03 甩太阳</a>
+        <a class="nav-link active" href="04_rocket_equation.html">04 火箭方程</a>
+      </nav>
     </div>
+  </header>
+
+  <!-- 主体双栏布局 -->
+  <main class="workspace">
+    <!-- 左侧主视图区 -->
+    <section class="card viewport-card">
+      <!-- 顶部实时遥测条 -->
+      <div class="telemetry-bar">
+        <div class="tele-cell">
+          <span class="tele-label">当前速度 Δv</span>
+          <span class="tele-val mono" id="tele-dv">4.62 km/s</span>
+          <span class="tele-sub mono" id="tele-dv-sub">理论最终速度</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">入轨目标</span>
+          <span class="tele-val mono ok">7.80 km/s</span>
+          <span class="tele-sub">第一宇宙速度基准</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">总起飞质量</span>
+          <span class="tele-val mono" id="tele-m0">49.8 t</span>
+          <span class="tele-sub mono" id="tele-m0-sub">含 5t 卫星 + 4.8t 空罐</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-label">燃料 / 干重占比</span>
+          <span class="tele-val mono" id="tele-ratio">80% / 20%</span>
+          <span class="tele-sub mono" id="tele-ratio-sub">干重 = 卫星 + 空罐</span>
+        </div>
+      </div>
+
+      <!-- HiDPI Canvas 主舞台 -->
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="sim-canvas"></canvas>
+      </div>
+
+      <!-- 极简图例条 -->
+      <div class="canvas-legend">
+        <span class="legend-item"><span class="swatch" style="background:#F8FAFC; border:1px solid #94A3B8;"></span>卫星载荷 (5 t)</span>
+        <span class="legend-item"><span class="swatch" style="background:#0EA5E9;"></span>液体燃料</span>
+        <span class="legend-item"><span class="swatch" style="background:#D97706;"></span>空罐死重 (α = 0.12)</span>
+        <span class="legend-item"><span class="swatch-line" style="border-color:#10B981;"></span>7.80 km/s 入轨线</span>
+        <span class="legend-item" id="legend-wall" style="opacity:0; transition:opacity 0.5s ease;"><span class="swatch-line" style="border-color:#EF4444;"></span>6.70 km/s 单级极限死墙</span>
+      </div>
+    </section>
+
+    <!-- 右侧控制面板 (360px) -->
+    <aside class="control-panel">
+      <!-- 1. 目标与核心控制 -->
+      <div class="card panel-section">
+        <h1 class="goal-title">油箱越加满，越飞不出去</h1>
+        <p class="goal-text" style="margin-bottom:14px;">
+          目标：让 <strong class="mono">5 吨</strong>卫星加速到 <strong class="mono" style="color:var(--green);">7.80 km/s</strong>。速度不够？试试疯狂加燃料。
+        </p>
+
+        <div class="control-header">
+          <span class="control-label">总燃料质量</span>
+          <span class="fuel-readout mono" id="fuel-readout">40 t</span>
+        </div>
+
+        <input id="fuel-slider" type="range" min="10" max="1000" step="10" value="40" aria-label="总燃料质量" />
+        <div class="slider-ends mono">
+          <span>10 t</span>
+          <span>500 t</span>
+          <span>1,000 t</span>
+        </div>
+
+        <div class="quick-fuel-row">
+          <button id="btn-double" class="btn btn-double" type="button">燃料翻倍 ×2</button>
+          <button id="btn-reset-fuel" class="btn" type="button">重置 40t</button>
+        </div>
+
+        <div class="stage-label">火箭结构（是否半路扔罐）</div>
+        <div class="segmented" role="group" aria-label="火箭级数选择">
+          <button class="seg-btn active" data-stages="1" id="seg-1" type="button">
+            <span class="s-main">1 级</span>
+            <span class="s-sub">不扔罐</span>
+          </button>
+          <button class="seg-btn" data-stages="2" id="seg-2" type="button">
+            <span class="s-main">2 级</span>
+            <span class="s-sub">扔一次</span>
+          </button>
+          <button class="seg-btn" data-stages="3" id="seg-3" type="button">
+            <span class="s-main">3 级</span>
+            <span class="s-sub">边飞边扔</span>
+          </button>
+        </div>
+
+        <button id="btn-launch" class="btn-launch" type="button">
+          <span id="launch-text">点火试飞</span>
+          <span class="kbd-hint">Space</span>
+        </button>
+
+        <!-- 实时质量构成条 -->
+        <div class="mass-bar-wrap">
+          <div class="mass-bar-head">
+            <span>起飞质量构成</span>
+            <span class="mono" id="dead-weight-mult">死重倍率: 0.96×</span>
+          </div>
+          <div class="mass-stack">
+            <div class="mass-seg mass-seg-pay" id="bar-pay" style="width:10%"></div>
+            <div class="mass-seg mass-seg-fuel" id="bar-fuel" style="width:80%"></div>
+            <div class="mass-seg mass-seg-tank" id="bar-tank" style="width:10%"></div>
+          </div>
+          <div class="mass-legend mono">
+            <span id="leg-pay">卫星 5.0t</span>
+            <span id="leg-fuel">燃料 40t</span>
+            <span id="leg-tank" style="color:var(--amber);">空罐 4.8t</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 动态反馈卡片（三拍核心） -->
+      <div class="card feedback-card" id="feedback-card">
+        <div class="fb-title" id="fb-title"></div>
+        <div class="fb-body" id="fb-body"></div>
+      </div>
+
+      <!-- 3. 历史试飞记录 Chips -->
+      <div class="card history-wrap" id="history-wrap">
+        <div class="history-title">
+          <span>历史试飞记录（点击恢复）</span>
+          <button id="btn-clear-hist" class="btn" style="padding:3px 8px; font-size:11px;" type="button">清空</button>
+        </div>
+        <div class="history-chips" id="history-chips"></div>
+      </div>
+
+      <!-- 4. 折叠抽屉 <details> -->
+      <details class="card drawer">
+        <summary>
+          <span>想看齐奥尔科夫斯基公式与真实航天案例？</span>
+          <span class="drawer-arrow">▼</span>
+        </summary>
+        <div class="drawer-body">
+          <p>火箭加速遵循<strong>齐奥尔科夫斯基火箭方程</strong>：</p>
+          <div class="math-box">
+            <div class="math-row">
+              <span>Δv = v<sub>e</sub> · ln</span>
+              <span class="frac">
+                <span class="frac-num">m<sub>0</sub></span>
+                <span class="frac-den">m<sub>f</sub></span>
+              </span>
+            </div>
+            <div class="math-row" style="font-size:11.5px; color:#51647A;">
+              <span>m<sub>0</sub> 起飞总重 · m<sub>f</sub> 烧完空重 · v<sub>e</sub> = 3.0 km/s (I<sub>sp</sub> ≈ 306 s)</span>
+            </div>
+          </div>
+
+          <p>由于每装 1 吨燃料必须额外背 <strong class="mono">α = 0.12</strong> 吨油箱与管路死重，当燃料无限趋近于无穷大时，<strong>单级火箭存在一道无法突破的物理死墙</strong>：</p>
+          <div class="math-box">
+            <div class="math-row">
+              <span>Δv<sub>max</sub> = v<sub>e</sub> · ln</span>
+              <span class="frac">
+                <span class="frac-num">1 + α</span>
+                <span class="frac-den">α</span>
+              </span>
+              <span>= 3.0 · ln(9.333) ≈ <strong style="color:#DC2626;">6.70 km/s</strong></span>
+            </div>
+          </div>
+
+          <p><strong>真实航天案例：</strong></p>
+          <ul style="padding-left:16px; display:flex; flex-direction:column; gap:4px;">
+            <li><strong>猎鹰 9 号（2 级）</strong>：一级烧完立刻抛离（并回收），二级的轻盈箭体再点火把卫星送入轨道。</li>
+            <li><strong>土星五号（3 级）</strong>：去月球需要更高速度，干脆边飞边扔三次，总重近 3,000 吨，最终送进月球轨道的飞船只有约 45 吨。</li>
+            <li><strong>教学简化说明</strong>：本实验固定结构系数 <span class="mono">α = 0.12</span>、载荷 <span class="mono">5 t</span>；真实入轨还需额外克服重力与大气阻力损失，实际速度需求约 <span class="mono">9.3–9.5 km/s</span>。</li>
+          </ul>
+        </div>
+      </details>
+    </aside>
   </main>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("04");
+    (function () {
+      'use strict';
 
-    const VE = 3.20;
-    const EPS = 0.135;
-    const PAYLOAD = 5.0;
-    const TARGET_DV = 7.80;
-    const WALL_1STAGE = VE * Math.log((1 + EPS) / EPS); // 6.81 km/s
-    const SPLITS = { 1: [1.0], 2: [0.70, 0.30], 3: [0.58, 0.28, 0.14] };
+      /* =========================================================
+         1. 严格精确的物理数学模型常量与计算函数
+         ========================================================= */
+      const V_TARGET = 7.80;      // 目标入轨速度 (km/s)
+      const M_PAY = 5.0;          // 卫星载荷质量 (t)
+      const VE = 3.0;             // 平均有效排气速度 (km/s), Isp ≈ 306 s
+      const ALPHA = 0.12;         // 结构死重系数：每 1t 燃料需额外 0.12t 空罐死重
+      const DV_MAX_1 = VE * Math.log((1 + ALPHA) / ALPHA); // ≈ 6.70104 km/s
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(90, 404);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+      const STAGE_SPLITS = {
+        1: [1.0],
+        2: [0.80, 0.20],          // 从下至上：1级 80%，2级 20%
+        3: [0.65, 0.25, 0.10]     // 从下至上：1级 65%，2级 25%，3级 10%
+      };
 
-    const fuelSlider = document.getElementById("fuel-slider");
-    const fuelReadout = document.getElementById("fuel-readout");
-    const doubleBtn = document.getElementById("double-btn");
-    const stageBtns = Array.from(document.querySelectorAll("[data-stage]"));
-    const stage2Btn = document.getElementById("stage2-btn");
-    const launchBtn = document.getElementById("launch-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
+      const FUEL_MIN = 10;
+      const FUEL_MAX = 1000;
+      const PLOT_Y_MAX = 10.0;
 
-    const tFuel = document.getElementById("t-fuel");
-    const tMass = document.getElementById("t-mass");
-    const tDv = document.getElementById("t-dv");
-    const tGap = document.getElementById("t-gap");
+      /**
+       * 精确分级火箭计算（由顶向下累加质量与 Δv）
+       * @param {1|2|3} stages 级数
+       * @param {number} totalFuel 总燃料质量 (t)
+       */
+      function calcRocket(stages, totalFuel) {
+        const split = STAGE_SPLITS[stages];
+        const stageList = new Array(stages);
+        let massAbove = M_PAY;
+        let totalTank = 0;
 
-    let state = {
-      fuel: 40,
-      stages: 1,
-      phase: "idle", // idle, burning, done
-      burnProg: 0, // 0..1 across all stages
-      curDv: 0,
-      revealWall: false,
-      testedPts: [], // { fuel, dv, stages }
-      rafId: null
-    };
+        // 从最上面一级（索引 stages-1）向下算到第 1 级（索引 0）
+        for (let i = stages - 1; i >= 0; i--) {
+          const mp = totalFuel * split[i];
+          const mt = ALPHA * mp;
+          const m0 = massAbove + mt + mp;
+          const mf = massAbove + mt;
+          const dv = VE * Math.log(m0 / mf);
 
-    function calcBreakdown(fuel, stages) {
-      const sp = SPLITS[stages];
-      const segs = [];
-      let totalDv = 0;
-      for (let i = 0; i < stages; i++) {
-        let mAbove = PAYLOAD;
-        for (let j = i + 1; j < stages; j++) {
-          mAbove += fuel * sp[j] * (1 + EPS);
+          stageList[i] = {
+            index: i + 1,
+            frac: split[i],
+            mp,
+            mt,
+            m0,
+            mf,
+            dv
+          };
+          totalTank += mt;
+          massAbove = m0;
         }
-        const fi = fuel * sp[i];
-        const di = fi * EPS;
-        const m0 = mAbove + di + fi;
-        const mf = mAbove + di;
-        const dvi = VE * Math.log(m0 / mf);
-        totalDv += dvi;
-        segs.push({ fi, di, m0, mf, dv: dvi });
+
+        const totalDv = stageList.reduce((acc, s) => acc + s.dv, 0);
+        const m0Total = massAbove;
+        const dryMass = M_PAY + totalTank;
+
+        return {
+          stages,
+          totalFuel,
+          totalTank,
+          dryMass,
+          m0Total,
+          totalDv,
+          fuelRatio: totalFuel / m0Total,
+          dryRatio: dryMass / m0Total,
+          deadWeightMult: totalTank / M_PAY,
+          stageList,
+          success: totalDv >= V_TARGET
+        };
       }
-      return { totalDv, totalMass: PAYLOAD + fuel * (1 + EPS), segs };
-    }
 
-    function updateStaticReadouts() {
-      const res = calcBreakdown(state.fuel, state.stages);
-      fuelReadout.textContent = `${state.fuel} t`;
-      tFuel.textContent = `${state.fuel} t · ${state.stages} 级`;
-      tMass.textContent = `${res.totalMass.toFixed(1)} t`;
-      const dispDv = state.phase === "idle" ? 0 : state.curDv;
-      tDv.textContent = `${dispDv.toFixed(2)} km/s`;
-      tDv.className = "tele-val " + (dispDv >= TARGET_DV ? "ok" : dispDv > 0 ? "warn" : "accent");
-      const gap = res.totalDv - TARGET_DV;
-      tGap.textContent = `${gap >= 0 ? "+" : ""}${gap.toFixed(2)} km/s`;
-      tGap.className = "tele-val " + (gap >= 0 ? "ok" : "danger");
-    }
+      /* =========================================================
+         2. 应用状态与 DOM 引用
+         ========================================================= */
+      const state = {
+        stages: 1,
+        totalFuel: 40,
+        phase: 'idle',          // 'idle' | 'flying' | 'done'
+        revealWall: false,      // 三拍设计：默认隐藏 6.70 km/s 单级极限死墙
+        wallAlpha: 0,           // 渐显动画透明度 (0..1)
+        hasFailedStage1: false,
+        lastFailStage1: null,   // { totalFuel, totalDv }
+        history: [],            // 最多保留 6 条 { stages, totalFuel, totalDv, success }
 
-    function setFuel(f) {
-      state.fuel = Math.max(20, Math.min(640, Math.round(f / 10) * 10));
-      fuelSlider.value = state.fuel;
-      if (state.phase === "done") state.phase = "idle";
-      updateStaticReadouts();
-      draw();
-    }
+        // 飞行动画时间轴
+        flightCalc: null,
+        stageDurations: [],     // 每级动画时长 (s)
+        totalFlightTime: 0,
+        flightTime: 0,
+        currentStageIdx: 0,     // 0-based
+        currentStageBurnFrac: 0,
+        liveDv: 0,
+        droppedShells: [],      // [{ stageNum, mt, x, y, vx, vy, rot, vrot, w, h, alpha }]
+        sparks: [],             // [{ x, y, vx, vy, life, maxLife, color }]
+        toastText: '',
+        toastTimer: 0,
+        scrollOffset: 0,
+        shake: 0,
+        clock: 0
+      };
 
-    function setStages(s) {
-      state.stages = Number(s);
-      stageBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.stage) === state.stages));
-      if (state.phase === "done") state.phase = "idle";
-      updateStaticReadouts();
-      draw();
-    }
+      // DOM
+      const canvasContainer = document.getElementById('canvas-container');
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
 
-    fuelSlider.addEventListener("input", () => setFuel(Number(fuelSlider.value)));
-    doubleBtn.addEventListener("click", () => {
-      setFuel(Math.min(640, state.fuel * 2));
-      startBurn();
-    });
-    stageBtns.forEach((b) => {
-      b.addEventListener("click", () => {
-        setStages(Number(b.dataset.stage));
-        startBurn();
-      });
-    });
+      const teleDv = document.getElementById('tele-dv');
+      const teleDvSub = document.getElementById('tele-dv-sub');
+      const teleM0 = document.getElementById('tele-m0');
+      const teleM0Sub = document.getElementById('tele-m0-sub');
+      const teleRatio = document.getElementById('tele-ratio');
+      const legendWall = document.getElementById('legend-wall');
 
-    function startBurn() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "burning";
-      state.burnProg = 0;
-      state.curDv = 0;
-      liveDot.classList.add("running");
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>点火试飞中（${state.stages} 级 · ${state.fuel} t 燃料）</strong>观察左侧油箱消耗与抛壳动作，以及右侧速度曲线的增长……`;
-      loop();
-    }
+      const fuelSlider = document.getElementById('fuel-slider');
+      const fuelReadout = document.getElementById('fuel-readout');
+      const btnDouble = document.getElementById('btn-double');
+      const btnResetFuel = document.getElementById('btn-reset-fuel');
+      const segBtns = document.querySelectorAll('.seg-btn');
+      const seg2 = document.getElementById('seg-2');
+      const btnLaunch = document.getElementById('btn-launch');
+      const launchText = document.getElementById('launch-text');
 
-    function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "idle";
-      state.burnProg = 0;
-      state.curDv = 0;
-      state.revealWall = false;
-      state.testedPts = [];
-      liveDot.classList.remove("running");
-      stage2Btn.classList.remove("highlight");
-      setStages(1);
-      setFuel(40);
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>先按“推力不够就加大油箱”的直觉试试</strong>当前是 1 级火箭、40 吨燃料。点 <strong>点火试飞</strong>，速度不够就狂点 <strong>燃料翻倍 ×2</strong> 看看会发生什么！`;
-      draw();
-    }
+      const barPay = document.getElementById('bar-pay');
+      const barFuel = document.getElementById('bar-fuel');
+      const barTank = document.getElementById('bar-tank');
+      const deadWeightMult = document.getElementById('dead-weight-mult');
+      const legFuel = document.getElementById('leg-fuel');
+      const legTank = document.getElementById('leg-tank');
 
-    function finishBurn() {
-      liveDot.classList.remove("running");
-      state.phase = "done";
-      const res = calcBreakdown(state.fuel, state.stages);
-      state.curDv = res.totalDv;
-      state.testedPts.push({ fuel: state.fuel, dv: res.totalDv, stages: state.stages });
-      if (state.testedPts.length > 10) state.testedPts.shift();
+      const feedbackCard = document.getElementById('feedback-card');
+      const fbTitle = document.getElementById('fb-title');
+      const fbBody = document.getElementById('fb-body');
 
-      if (res.totalDv >= TARGET_DV) {
-        LabCore.markComplete("04");
-        stage2Btn.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>突破第一宇宙速度！最终 Δv = ${res.totalDv.toFixed(2)} km/s（成功入轨）</strong>
-          ${state.stages} 级火箭仅用 ${state.fuel} 吨燃料就甩掉空油箱轻装上阵，轻松跨过 7.80 km/s 入轨线——比单级塞满 640 吨油还要快得多！
-          <div>${LabCore.nextLinkHtml("04")}</div>
-        `;
-      } else {
-        if (state.stages === 1 && state.fuel >= 160) {
-          state.revealWall = true;
-          stage2Btn.classList.add("highlight");
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>撞上物理死墙！燃料塞到 ${state.fuel} 吨，速度却卡死在 ${res.totalDv.toFixed(2)} km/s</strong>
-            单级火箭的理论天花板只有 <strong>${WALL_1STAGE.toFixed(2)} km/s</strong>，因为新加的燃料几乎全用来背“更多的油箱空壳”了。点击亮起的 <strong>2 级（分级抛壳）</strong> 破局！`;
-        } else if (state.stages === 1) {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>速度只有 ${res.totalDv.toFixed(2)} km/s，还没够到 7.80 km/s</strong>
-            按地面直觉，多点几次 <strong>燃料翻倍 ×2</strong>，看看把油箱撑爆能不能把速度顶上去！`;
+      const historyWrap = document.getElementById('history-wrap');
+      const historyChips = document.getElementById('history-chips');
+      const btnClearHist = document.getElementById('btn-clear-hist');
+
+      // 预生成深空星点
+      const stars = Array.from({ length: 130 }, (_, i) => ({
+        rx: ((Math.sin(i * 19.317) * 43758.5453) % 1 + 1) % 1,
+        ry: ((Math.sin(i * 78.233) * 24634.6345) % 1 + 1) % 1,
+        r: 0.6 + (i % 3) * 0.45,
+        speed: 0.55 + (i % 5) * 0.22,
+        phase: i * 0.9
+      }));
+
+      /* =========================================================
+         3. localStorage 进度记录
+         ========================================================= */
+      function markExp04Completed() {
+        try {
+          const raw = localStorage.getItem('space_lab_progress');
+          const data = raw ? JSON.parse(raw) : {};
+          data.exp04 = true;
+          localStorage.setItem('space_lab_progress', JSON.stringify(data));
+        } catch (err) {
+          // 忽略隐私模式或禁用存储环境
+        }
+      }
+
+      /* =========================================================
+         4. UI 同步与控制
+         ========================================================= */
+      function setInputsDisabled(disabled) {
+        fuelSlider.disabled = disabled;
+        btnDouble.disabled = disabled;
+        btnResetFuel.disabled = disabled;
+        segBtns.forEach(b => (b.disabled = disabled));
+      }
+
+      function showFeedback(type, title, body) {
+        feedbackCard.className = `card feedback-card show ${type}`;
+        fbTitle.textContent = title;
+        fbBody.innerHTML = body;
+      }
+
+      function hideFeedback() {
+        feedbackCard.className = 'card feedback-card';
+      }
+
+      function updateTelemetryAndBars(overrideDv = null) {
+        const calc = calcRocket(state.stages, state.totalFuel);
+        const dvToShow = overrideDv !== null ? overrideDv : calc.totalDv;
+
+        teleDv.textContent = `${dvToShow.toFixed(2)} km/s`;
+        if (dvToShow >= V_TARGET) {
+          teleDv.className = 'tele-val mono ok';
+        } else if (state.phase === 'done' && !calc.success) {
+          teleDv.className = 'tele-val mono fail';
         } else {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>${state.stages} 级火箭达到 ${res.totalDv.toFixed(2)} km/s，离 7.80 km/s 只差一点点！</strong>把燃料调到 120～160 吨就能轻松入轨。`;
+          teleDv.className = 'tele-val mono';
+        }
+
+        teleDvSub.textContent = state.phase === 'flying'
+          ? `第 ${state.currentStageIdx + 1} / ${state.stages} 级燃烧中`
+          : (state.phase === 'done' ? '本次试飞最终速度' : '理论最终速度');
+
+        teleM0.textContent = `${calc.m0Total.toFixed(1)} t`;
+        teleM0Sub.textContent = `含 5t 卫星 + ${calc.totalTank.toFixed(1)}t 空罐`;
+
+        const fPct = Math.round(calc.fuelRatio * 100);
+        const dPct = 100 - fPct;
+        teleRatio.textContent = `${fPct}% / ${dPct}%`;
+
+        fuelReadout.textContent = `${state.totalFuel} t`;
+        fuelSlider.value = state.totalFuel;
+
+        // 实时质量堆叠条
+        const payW = (M_PAY / calc.m0Total) * 100;
+        const fuelW = (calc.totalFuel / calc.m0Total) * 100;
+        const tankW = (calc.totalTank / calc.m0Total) * 100;
+        barPay.style.width = `${Math.max(1.5, payW).toFixed(2)}%`;
+        barFuel.style.width = `${fuelW.toFixed(2)}%`;
+        barTank.style.width = `${tankW.toFixed(2)}%`;
+
+        deadWeightMult.textContent = `死重倍率: ${calc.deadWeightMult.toFixed(2)}×`;
+        legFuel.textContent = `燃料 ${state.totalFuel}t`;
+        legTank.textContent = `空罐 ${calc.totalTank.toFixed(1)}t`;
+
+        // 1级下燃料拉到 >= 300t 也触发揭示死墙
+        if (state.stages === 1 && state.totalFuel >= 300 && !state.revealWall) {
+          state.revealWall = true;
+          legendWall.style.opacity = '1';
+        }
+
+        // 更新级数按钮状态
+        segBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.stages) === state.stages);
+        });
+      }
+
+      function renderHistoryChips() {
+        if (state.history.length === 0) {
+          historyWrap.classList.remove('show');
+          return;
+        }
+        historyWrap.classList.add('show');
+        historyChips.innerHTML = state.history.map((item, idx) => {
+          const cls = item.success ? 'ok' : 'fail';
+          const mark = item.success ? '✓' : '✕';
+          return `<button class="hist-chip ${cls}" data-idx="${idx}" type="button">${mark} ${item.stages}级 ${item.totalFuel}t → ${item.totalDv.toFixed(2)}</button>`;
+        }).join('');
+
+        historyChips.querySelectorAll('.hist-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.phase === 'flying') return;
+            const rec = state.history[Number(btn.dataset.idx)];
+            if (!rec) return;
+            state.stages = rec.stages;
+            state.totalFuel = rec.totalFuel;
+            state.phase = 'idle';
+            state.droppedShells = [];
+            state.sparks = [];
+            btnLaunch.className = 'btn-launch';
+            launchText.textContent = '点火试飞';
+            seg2.classList.remove('pulse-guide');
+            updateTelemetryAndBars();
+          });
+        });
+      }
+
+      function pushHistory(calc) {
+        state.history.unshift({
+          stages: calc.stages,
+          totalFuel: calc.totalFuel,
+          totalDv: calc.totalDv,
+          success: calc.success
+        });
+        if (state.history.length > 6) {
+          state.history.pop();
+        }
+        renderHistoryChips();
+      }
+
+      /* =========================================================
+         5. 飞行动画与分离逻辑
+         ========================================================= */
+      function getCanvasLayout() {
+        const w = canvasContainer.clientWidth;
+        const h = canvasContainer.clientHeight;
+        if (w < 600) {
+          // 窄屏上下分区
+          return {
+            w, h, stacked: true,
+            rocketArea: { x: 0, y: 0, w, h: h * 0.48 },
+            plotArea: { x: 46, y: h * 0.54, w: w - 68, h: h * 0.37 }
+          };
+        }
+        const leftW = w * 0.50;
+        return {
+          w, h, stacked: false,
+          rocketArea: { x: 0, y: 0, w: leftW, h },
+          plotArea: { x: leftW + 46, y: 42, w: w - leftW - 74, h: h - 92 }
+        };
+      }
+
+      function getRocketGeometry(calc, rocketArea) {
+        const cx = rocketArea.x + rocketArea.w * 0.5;
+        const padY = rocketArea.y + rocketArea.h - (rocketArea.h < 300 ? 28 : 54);
+        // 载荷 5t 固定像素尺寸，使巨大油箱形成极强反差
+        const payW = 22;
+        const payH = 30;
+        const maxTankH = Math.min(rocketArea.h * 0.58, 290);
+        const maxTankW = Math.min(rocketArea.w * 0.38, 128);
+
+        // 燃料质量立方根视觉比例，从 10t 到 1000t 极具震撼膨胀感
+        const norm = Math.pow(calc.totalFuel / FUEL_MAX, 0.36);
+        const totalTankH = Math.max(46, Math.min(maxTankH, 38 + norm * (maxTankH - 38)));
+        const tankW = Math.max(28, Math.min(maxTankW, 26 + norm * (maxTankW - 26)));
+
+        const segments = [];
+        let curBottom = padY;
+        for (let i = 0; i < calc.stageList.length; i++) {
+          const st = calc.stageList[i];
+          const segH = Math.max(16, totalTankH * st.frac);
+          segments.push({
+            stageIdx: i,
+            stageNum: i + 1,
+            x: cx - tankW / 2,
+            y: curBottom - segH,
+            w: tankW,
+            h: segH,
+            mp: st.mp,
+            mt: st.mt
+          });
+          curBottom -= segH;
+        }
+
+        return {
+          cx,
+          padY,
+          payW,
+          payH,
+          payY: curBottom - payH,
+          tankW,
+          totalTankH,
+          segments
+        };
+      }
+
+      function startFlight() {
+        if (state.phase === 'flying') {
+          // 飞行中点击按钮直接快进完成
+          finishFlight();
+          return;
+        }
+
+        const calc = calcRocket(state.stages, state.totalFuel);
+        state.flightCalc = calc;
+        state.phase = 'flying';
+        state.flightTime = 0;
+        state.currentStageIdx = 0;
+        state.currentStageBurnFrac = 0;
+        state.liveDv = 0;
+        state.droppedShells = [];
+        state.sparks = [];
+        state.toastText = '';
+        state.toastTimer = 0;
+
+        // 分配每级燃烧动画时长（总长控制在 2.0s - 4.2s 之间，节奏紧凑爽快）
+        state.stageDurations = calc.stageList.map(st => 1.15 + st.frac * 1.15);
+        state.totalFlightTime = state.stageDurations.reduce((a, b) => a + b, 0);
+
+        setInputsDisabled(true);
+        seg2.classList.remove('pulse-guide');
+        btnLaunch.className = 'btn-launch running';
+        launchText.textContent = '加速完成';
+        hideFeedback();
+        updateTelemetryAndBars(0);
+      }
+
+      function spawnSeparation(seg, stageNum, mt) {
+        const layout = getCanvasLayout();
+        const cx = layout.rocketArea.x + layout.rocketArea.w * 0.5;
+        state.droppedShells.push({
+          stageNum,
+          mt,
+          x: cx,
+          y: seg.y + seg.h / 2,
+          vx: (stageNum % 2 === 1 ? -1 : 1) * (18 + Math.random() * 14),
+          vy: 58,
+          rot: 0,
+          vrot: (stageNum % 2 === 1 ? -1 : 1) * 1.4,
+          w: seg.w,
+          h: seg.h,
+          alpha: 1.0
+        });
+
+        // 橘色分离火花粒子
+        for (let i = 0; i < 20; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * 95;
+          state.sparks.push({
+            x: cx + (Math.random() - 0.5) * seg.w * 0.7,
+            y: seg.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0,
+            maxLife: 0.45 + Math.random() * 0.3,
+            color: i % 2 === 0 ? '#F59E0B' : '#FEF08A'
+          });
+        }
+
+        state.toastText = `甩掉空壳 ${mt.toFixed(1)} t！`;
+        state.toastTimer = 2.0;
+      }
+
+      function finishFlight() {
+        const calc = state.flightCalc || calcRocket(state.stages, state.totalFuel);
+        state.phase = 'done';
+        state.liveDv = calc.totalDv;
+        state.currentStageIdx = calc.stages - 1;
+        state.currentStageBurnFrac = 1.0;
+
+        setInputsDisabled(false);
+        pushHistory(calc);
+        updateTelemetryAndBars(calc.totalDv);
+
+        if (calc.success) {
+          btnLaunch.className = 'btn-launch success';
+          launchText.textContent = '入轨成功！再试一次';
+          markExp04Completed();
+          window.LabCore?.markComplete('04');
+
+          const shellSummary = calc.stageList
+            .slice(0, -1)
+            .map(s => `第 ${s.index} 级空壳 ${s.mt.toFixed(1)}t`)
+            .join(' + ');
+
+          let cmpHtml = '';
+          if (state.lastFailStage1) {
+            cmpHtml = `刚才 1 级用了 <strong>${state.lastFailStage1.totalFuel} t</strong> 燃料也只到 ${state.lastFailStage1.totalDv.toFixed(2)} km/s；`;
+          }
+
+          showFeedback(
+            'success',
+            `通关！成功突破 7.80 km/s 入轨线！`,
+            `${cmpHtml}现在 <strong>${calc.stages} 级火箭</strong>只用 <strong>${calc.totalFuel} t</strong> 燃料就冲到了 <strong>${calc.totalDv.toFixed(2)} km/s</strong>！中途果断甩掉了 ${shellSummary}，上面级越轻加速越猛。`
+          );
+        } else if (calc.stages === 1) {
+          state.hasFailedStage1 = true;
+          state.revealWall = true;
+          legendWall.style.opacity = '1';
+          state.lastFailStage1 = { totalFuel: calc.totalFuel, totalDv: calc.totalDv };
+
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '再试一次';
+          seg2.classList.add('pulse-guide');
+
+          showFeedback(
+            'fail',
+            `还是没过线！最终速度 ${calc.totalDv.toFixed(2)} km/s`,
+            `燃料加到 <strong>${calc.totalFuel} t</strong>，油箱空壳死重已高达 <strong>${calc.totalTank.toFixed(1)} t</strong>（是卫星的 ${calc.deadWeightMult.toFixed(1)} 倍）！多加的燃料绝大部分用来背新燃料和巨大的空罐了。单级火箭的物理死墙卡在 <strong>6.70 km/s</strong>——试试点开「<strong>2 级</strong>」，半路把空壳扔掉。`
+          );
+        } else {
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '调整燃料再试';
+          showFeedback(
+            'warn',
+            `差一点！当前 ${calc.totalDv.toFixed(2)} km/s`,
+            `已经比单级轻松很多了，但燃料还稍微少了一点。把总燃料再往上拉一点（${calc.stages === 2 ? '约 140t 以上' : '约 100t 以上'}），就能直接冲破 7.80 km/s！`
+          );
         }
       }
-      updateStaticReadouts();
-      draw();
-    }
 
-    function loop() {
-      state.burnProg += 0.022;
-      const res = calcBreakdown(state.fuel, state.stages);
-      // Compute instantaneous dv at burnProg
-      const totalSegs = state.stages;
-      const segFloat = Math.min(totalSegs, state.burnProg * totalSegs);
-      const curIdx = Math.min(totalSegs - 1, Math.floor(segFloat));
-      const localFrac = Math.min(1, segFloat - curIdx);
-      let accDv = 0;
-      for (let i = 0; i < curIdx; i++) accDv += res.segs[i].dv;
-      const seg = res.segs[curIdx];
-      const remFuel = seg.fi * (1 - localFrac);
-      const curM = seg.mf + remFuel;
-      accDv += VE * Math.log(seg.m0 / curM);
-      state.curDv = accDv;
+      /* =========================================================
+         6. 事件绑定与快捷键
+         ========================================================= */
+      fuelSlider.addEventListener('input', () => {
+        state.totalFuel = Number(fuelSlider.value);
+        if (state.phase === 'done') {
+          state.phase = 'idle';
+          state.droppedShells = [];
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '点火试飞';
+        }
+        updateTelemetryAndBars();
+      });
 
-      updateStaticReadouts();
-      draw();
+      btnDouble.addEventListener('click', () => {
+        if (state.phase === 'flying') return;
+        state.totalFuel = Math.min(FUEL_MAX, state.totalFuel * 2);
+        if (state.phase === 'done') {
+          state.phase = 'idle';
+          state.droppedShells = [];
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '点火试飞';
+        }
+        updateTelemetryAndBars();
+      });
 
-      if (state.burnProg >= 1) {
-        finishBurn();
-      } else {
-        state.rafId = requestAnimationFrame(loop);
+      btnResetFuel.addEventListener('click', () => {
+        if (state.phase === 'flying') return;
+        state.totalFuel = 40;
+        state.phase = 'idle';
+        state.droppedShells = [];
+        btnLaunch.className = 'btn-launch';
+        launchText.textContent = '点火试飞';
+        hideFeedback();
+        updateTelemetryAndBars();
+      });
+
+      segBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.phase === 'flying') return;
+          state.stages = Number(btn.dataset.stages);
+          seg2.classList.remove('pulse-guide');
+          state.phase = 'idle';
+          state.droppedShells = [];
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '点火试飞';
+          updateTelemetryAndBars();
+        });
+      });
+
+      btnLaunch.addEventListener('click', startFlight);
+
+      btnClearHist.addEventListener('click', () => {
+        state.history = [];
+        renderHistoryChips();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SUMMARY') {
+          e.preventDefault();
+          startFlight();
+        } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+          if (state.phase === 'flying') return;
+          state.stages = Number(e.key);
+          seg2.classList.remove('pulse-guide');
+          state.phase = 'idle';
+          state.droppedShells = [];
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '点火试飞';
+          updateTelemetryAndBars();
+        } else if (e.key === 'r' || e.key === 'R') {
+          if (state.phase === 'flying') return;
+          state.stages = 1;
+          state.totalFuel = 40;
+          state.phase = 'idle';
+          state.droppedShells = [];
+          btnLaunch.className = 'btn-launch';
+          launchText.textContent = '点火试飞';
+          hideFeedback();
+          updateTelemetryAndBars();
+        }
+      });
+
+      /* =========================================================
+         7. 实时动画步进
+         ========================================================= */
+      function stepAnimation(dt) {
+        state.clock += dt;
+
+        // 死墙虚线渐显动画
+        const targetWall = state.revealWall ? 1 : 0;
+        state.wallAlpha += (targetWall - state.wallAlpha) * Math.min(1, dt * 3.5);
+
+        if (state.toastTimer > 0) {
+          state.toastTimer = Math.max(0, state.toastTimer - dt);
+        }
+
+        // 更新抛离空壳
+        for (let i = state.droppedShells.length - 1; i >= 0; i--) {
+          const sh = state.droppedShells[i];
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.vy += 90 * dt;
+          sh.rot += sh.vrot * dt;
+          sh.alpha = Math.max(0, sh.alpha - dt * 0.42);
+          if (sh.alpha <= 0) state.droppedShells.splice(i, 1);
+        }
+
+        // 更新分离火花
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.life += dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.94;
+          sp.vy *= 0.94;
+          if (sp.life >= sp.maxLife) state.sparks.splice(i, 1);
+        }
+
+        if (state.phase !== 'flying') {
+          state.shake = 0;
+          return;
+        }
+
+        const calc = state.flightCalc;
+        state.flightTime += dt;
+        state.shake = 1.6;
+
+        // 定位当前燃烧级
+        let accT = 0;
+        let activeIdx = calc.stages - 1;
+        let burnFrac = 1;
+        let accumDv = 0;
+
+        for (let i = 0; i < calc.stages; i++) {
+          const dur = state.stageDurations[i];
+          const st = calc.stageList[i];
+          if (state.flightTime < accT + dur) {
+            activeIdx = i;
+            burnFrac = Math.max(0, Math.min(1, (state.flightTime - accT) / dur));
+            // 严格按照齐奥尔科夫斯基公式实时积分瞬时已获得 Δv
+            const consumed = st.mp * burnFrac;
+            accumDv += VE * Math.log(st.m0 / (st.m0 - consumed));
+            break;
+          } else {
+            accumDv += st.dv;
+            accT += dur;
+          }
+        }
+
+        // 检测级间分离瞬间
+        if (activeIdx > state.currentStageIdx) {
+          const layout = getCanvasLayout();
+          const geo = getRocketGeometry(calc, layout.rocketArea);
+          const droppedIdx = state.currentStageIdx;
+          const droppedSeg = geo.segments[droppedIdx];
+          spawnSeparation(droppedSeg, droppedIdx + 1, calc.stageList[droppedIdx].mt);
+        }
+
+        state.currentStageIdx = activeIdx;
+        state.currentStageBurnFrac = burnFrac;
+        state.liveDv = accumDv;
+        state.scrollOffset += dt * (90 + accumDv * 38);
+
+        updateTelemetryAndBars(accumDv);
+
+        if (state.flightTime >= state.totalFlightTime) {
+          finishFlight();
+        }
       }
-    }
 
-    function draw() {
-      const { width: w, height: h } = view.getSize();
-      LabCore.drawStarfield(ctx, w, h, stars);
+      /* =========================================================
+         8. HiDPI Canvas 渲染（左：火箭剖面 / 右：火箭方程曲线）
+         ========================================================= */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvasContainer.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
 
-      const splitX = Math.floor(w * 0.42);
-      // Divider
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(splitX, 16);
-      ctx.lineTo(splitX, h - 16);
-      ctx.stroke();
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(canvasContainer);
+      }
+      window.addEventListener('resize', resizeCanvas);
 
-      // --- LEFT: Rocket Cross-section + Staging Animation ---
-      const rx = splitX * 0.5;
-      const baseY = h - 52;
-      const maxRocketH = h - 120;
-      const fuelScale = Math.pow(state.fuel / 640, 0.42); // clear swelling visual
-      const bodyH = 70 + maxRocketH * 0.72 * fuelScale;
-      const bodyW = 28 + 38 * fuelScale;
+      function drawBackground(w, h, rocketW, stacked) {
+        // 细微科研暗网格
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 32) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 32) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
 
-      const sp = SPLITS[state.stages];
-      const segFloat = state.phase === "idle" ? 0 : state.burnProg * state.stages;
-      let curBottom = baseY;
+        // 柔和星空（左侧火箭区飞行时向下滚动）
+        stars.forEach(s => {
+          const px = s.rx * w;
+          const isLeft = !stacked && px < rocketW;
+          const scroll = isLeft ? state.scrollOffset * s.speed : 0;
+          const py = ((s.ry * h + scroll) % h + h) % h;
+          const alpha = 0.25 + 0.35 * Math.sin(state.clock * 1.4 + s.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
 
-      // Draw stages from bottom (index 0) to top (stages - 1)
-      for (let i = 0; i < state.stages; i++) {
-        const sh = bodyH * sp[i];
-        const sw = bodyW * (1 - i * 0.14);
-        const burned = segFloat > i + 1;
-        const active = state.phase === "burning" && segFloat >= i && segFloat <= i + 1;
-        const localFrac = burned ? 1 : active ? segFloat - i : 0;
+        // 中间分隔线
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        if (stacked) {
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.48);
+          ctx.lineTo(w, h * 0.48);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(rocketW, 18);
+          ctx.lineTo(rocketW, h - 18);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
-        // If jettisoned (burned and not top stage)
-        const dropOffset = burned && i < state.stages - 1 ? 26 + (segFloat - (i + 1)) * 45 : 0;
-        const sideDrift = burned && i < state.stages - 1 ? (i % 2 === 0 ? -24 : 24) * (segFloat - (i + 1)) : 0;
+      function drawRocketArea(calc, layout) {
+        const area = layout.rocketArea;
+        const geo = getRocketGeometry(calc, area);
+        const sx = state.phase === 'flying' ? (Math.random() - 0.5) * state.shake : 0;
+        const sy = state.phase === 'flying' ? (Math.random() - 0.5) * state.shake : 0;
 
         ctx.save();
-        ctx.translate(rx + sideDrift, curBottom - sh + dropOffset);
-        ctx.globalAlpha = burned && i < state.stages - 1 ? Math.max(0.18, 1 - (segFloat - (i + 1)) * 0.9) : 1;
+        ctx.beginPath();
+        ctx.rect(area.x, area.y, area.w, area.h);
+        ctx.clip();
 
-        // Tank shell
-        ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = active ? "#38bdf8" : "#94a3b8";
-        ctx.lineWidth = 1.6;
-        ctx.fillRect(-sw / 2, 0, sw, sh - 2);
-        ctx.strokeRect(-sw / 2, 0, sw, sh - 2);
+        // 区标题
+        ctx.font = '700 12px "Inter", sans-serif';
+        ctx.fillStyle = '#94A3B8';
+        ctx.textAlign = 'left';
+        ctx.fillText('火箭结构剖面（5t 卫星大小固定）', area.x + 16, area.y + 24);
 
-        // Fuel fill inside tank
-        const fillH = (sh - 6) * (1 - localFrac);
-        if (fillH > 1) {
-          ctx.fillStyle = i === 0 ? "#0ea5e9" : i === 1 ? "#38bdf8" : "#34d399";
-          ctx.fillRect(-sw / 2 + 3, sh - 4 - fillH, sw - 6, fillH);
+        // 发射台（待机时显示）
+        if (state.phase === 'idle') {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(geo.cx - 48, geo.padY + 1, 96, 6);
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(geo.cx - 64, geo.padY + 7, 128, 4);
         }
 
-        // Flame when active
-        if (active) {
-          const flH = 18 + Math.random() * 14;
-          ctx.fillStyle = "#f97316";
+        // 火箭整体微震与居中升空位置
+        const isDoneSingleFail = state.phase === 'done' && calc.stages === 1 && !calc.success;
+        const wobble = isDoneSingleFail ? Math.sin(state.clock * 7) * 0.035 : 0;
+
+        ctx.save();
+        ctx.translate(geo.cx + sx, geo.padY + sy);
+        ctx.rotate(wobble);
+        ctx.translate(-geo.cx, -geo.padY);
+
+        // 逐级绘制油箱（若多级飞行中已抛弃，则跳过下方空壳）
+        let lowestActiveBottom = geo.padY;
+        let topOfActiveRocket = geo.padY;
+        let hasActiveStage = false;
+
+        for (let i = 0; i < geo.segments.length; i++) {
+          const seg = geo.segments[i];
+          const isDropped = (state.phase === 'flying' || state.phase === 'done') && i < state.currentStageIdx && calc.stages > 1;
+          if (isDropped) continue;
+
+          if (!hasActiveStage) {
+            lowestActiveBottom = seg.y + seg.h;
+            hasActiveStage = true;
+          }
+          topOfActiveRocket = seg.y;
+
+          // 计算该级当前剩余燃料比例
+          let remainFrac = 1.0;
+          if (state.phase === 'flying') {
+            if (i < state.currentStageIdx) remainFrac = 0;
+            else if (i === state.currentStageIdx) remainFrac = 1 - state.currentStageBurnFrac;
+          } else if (state.phase === 'done') {
+            remainFrac = 0;
+          }
+
+          // 油箱外壳（金属死重底色）
+          ctx.fillStyle = isDoneSingleFail ? 'rgba(220, 38, 38, 0.22)' : 'rgba(217, 119, 6, 0.16)';
+          ctx.strokeStyle = isDoneSingleFail ? '#EF4444' : '#D97706';
+          ctx.lineWidth = 2.2;
           ctx.beginPath();
-          ctx.moveTo(-sw * 0.28, sh);
-          ctx.lineTo(sw * 0.28, sh);
-          ctx.lineTo(0, sh + flH);
+          ctx.roundRect(seg.x, seg.y, seg.w, seg.h, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          // 内部青蓝色液体燃料
+          if (remainFrac > 0.005) {
+            const innerPad = 3;
+            const maxLiqH = Math.max(0, seg.h - innerPad * 2);
+            const liqH = maxLiqH * remainFrac;
+            const grad = ctx.createLinearGradient(seg.x, seg.y, seg.x + seg.w, seg.y);
+            grad.addColorStop(0, '#0284C7');
+            grad.addColorStop(0.5, '#38BDF8');
+            grad.addColorStop(1, '#0284C7');
+            ctx.fillStyle = grad;
+            ctx.fillRect(seg.x + innerPad, seg.y + seg.h - innerPad - liqH, seg.w - innerPad * 2, liqH);
+          }
+
+          // 级间分离环（多级且非最顶层）
+          if (calc.stages > 1 && i < calc.stages - 1) {
+            ctx.fillStyle = '#F59E0B';
+            ctx.fillRect(seg.x - 3, seg.y - 2, seg.w + 6, 4);
+          }
+
+          // 油箱内部质量标注
+          if (seg.h >= 24 && seg.w >= 40) {
+            ctx.font = '700 10.5px ui-monospace, monospace';
+            ctx.fillStyle = remainFrac > 0.35 ? '#FFFFFF' : '#FDE68A';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${seg.mp.toFixed(0)}t`, geo.cx, seg.y + seg.h / 2 + 4);
+          }
+        }
+
+        // 绘制最顶端固定 5t 白色卫星整流罩（始终紧接当前最上层）
+        const payY = geo.payY;
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(geo.cx, payY);
+        ctx.quadraticCurveTo(geo.cx + geo.payW * 0.55, payY + geo.payH * 0.4, geo.cx + geo.payW * 0.5, payY + geo.payH);
+        ctx.lineTo(geo.cx - geo.payW * 0.5, payY + geo.payH);
+        ctx.quadraticCurveTo(geo.cx - geo.payW * 0.55, payY + geo.payH * 0.4, geo.cx, payY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 卫星载荷标注线
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#E2E8F0';
+        ctx.textAlign = 'left';
+        ctx.fillText('卫星 5t', geo.cx + geo.payW * 0.5 + 10, payY + geo.payH * 0.65);
+
+        // 推进尾焰（飞行中）
+        if (state.phase === 'flying') {
+          const flameBaseY = lowestActiveBottom;
+          const stageBoost = 1 + state.currentStageIdx * 0.32;
+          const flicker = (24 + Math.sin(state.clock * 65) * 8) * stageBoost;
+          const flameW = Math.min(28, geo.tankW * 0.42);
+
+          const fg = ctx.createLinearGradient(0, flameBaseY, 0, flameBaseY + flicker);
+          fg.addColorStop(0, '#FFFFFF');
+          fg.addColorStop(0.25, '#FEF08A');
+          fg.addColorStop(0.6, '#F97316');
+          fg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(geo.cx - flameW, flameBaseY);
+          ctx.lineTo(geo.cx, flameBaseY + flicker);
+          ctx.lineTo(geo.cx + flameW, flameBaseY);
           ctx.closePath();
           ctx.fill();
         }
 
-        ctx.fillStyle = "#e2e8f0";
-        ctx.font = "600 10.5px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(`S${i + 1}`, 0, sh * 0.55);
+        // 1级烧完空壳标注
+        if (isDoneSingleFail) {
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.fillStyle = '#FCA5A5';
+          ctx.textAlign = 'center';
+          ctx.fillText(`空罐死重 ${calc.totalTank.toFixed(1)} t（全程白背着！）`, geo.cx, geo.padY + 28);
+        }
+
         ctx.restore();
 
-        curBottom -= sh;
-      }
+        // 绘制正在翻转脱落的空罐外壳
+        state.droppedShells.forEach(sh => {
+          ctx.save();
+          ctx.globalAlpha = sh.alpha;
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.25)';
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-sh.w / 2, -sh.h / 2, sh.w, sh.h, 3);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillStyle = '#FDE68A';
+          ctx.textAlign = 'center';
+          ctx.fillText(`空壳 ${sh.mt.toFixed(1)}t`, 0, 4);
+          ctx.restore();
+        });
 
-      // Payload fairing on top
-      const topW = bodyW * (1 - (state.stages - 1) * 0.14);
-      ctx.save();
-      ctx.translate(rx, curBottom);
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.moveTo(-topW / 2, 0);
-      ctx.lineTo(topW / 2, 0);
-      ctx.quadraticCurveTo(topW * 0.35, -24, 0, -34);
-      ctx.quadraticCurveTo(-topW * 0.35, -24, -topW / 2, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "700 9.5px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("5t", 0, -8);
-      ctx.restore();
+        // 分离火花
+        state.sparks.forEach(sp => {
+          const a = 1 - sp.life / sp.maxLife;
+          ctx.fillStyle = sp.color;
+          ctx.globalAlpha = a;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
 
-      ctx.fillStyle = "rgba(148,163,184,0.85)";
-      ctx.font = "600 11.5px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`当前火箭：${state.stages} 级 · ${state.fuel} t 燃料`, rx, h - 18);
-      ctx.textAlign = "left";
+        // 屏幕短暂浮现「甩掉空壳 XX t！」
+        if (state.toastTimer > 0 && state.toastText) {
+          const a = Math.min(1, state.toastTimer * 1.4);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.92)';
+          const tw = 164;
+          ctx.beginPath();
+          ctx.roundRect(geo.cx - tw / 2, area.y + 42, tw, 28, 999);
+          ctx.fill();
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.toastText, geo.cx, area.y + 60);
+          ctx.restore();
+        }
 
-      // --- RIGHT: Tsiolkovsky Curve Chart ---
-      const gx = splitX + 46;
-      const gy = 40;
-      const gw = w - gx - 24;
-      const gh = h - 94;
-
-      const xOf = (f) => gx + (f / 640) * gw;
-      const yOf = (dv) => gy + gh - (Math.min(11.2, dv) / 11.2) * gh;
-
-      // Grid lines
-      ctx.strokeStyle = "rgba(148,163,184,0.16)";
-      ctx.lineWidth = 1;
-      for (let v = 0; v <= 10; v += 2) {
-        const yy = yOf(v);
-        ctx.beginPath();
-        ctx.moveTo(gx, yy);
-        ctx.lineTo(gx + gw, yy);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(148,163,184,0.75)";
-        ctx.font = "10.5px monospace";
-        ctx.fillText(`${v}`, gx - 26, yy + 4);
-      }
-      ctx.fillStyle = "rgba(226,232,240,0.85)";
-      ctx.font = "600 11.5px sans-serif";
-      ctx.fillText("最终速度 Δv (km/s)", gx, gy - 14);
-      ctx.fillText("燃料总质量 (吨)", gx + gw - 85, gy + gh + 32);
-
-      [0, 160, 320, 480, 640].forEach((f) => {
-        const xx = xOf(f);
-        ctx.fillStyle = "rgba(148,163,184,0.75)";
-        ctx.font = "10.5px monospace";
-        ctx.fillText(`${f}t`, xx - 10, gy + gh + 16);
-      });
-
-      // 7.80 km/s Orbital target line
-      ctx.save();
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "#10b981";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(gx, yOf(TARGET_DV));
-      ctx.lineTo(gx + gw, yOf(TARGET_DV));
-      ctx.stroke();
-      ctx.fillStyle = "#34d399";
-      ctx.font = "700 11px sans-serif";
-      ctx.fillText("7.80 km/s 近地轨道入轨线", gx + 6, yOf(TARGET_DV) - 6);
-      ctx.restore();
-
-      // 1-stage asymptotic red wall (revealed after trap or when >=2 stages)
-      if (state.revealWall || state.stages >= 2) {
-        ctx.save();
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = "#ef4444";
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(gx, yOf(WALL_1STAGE));
-        ctx.lineTo(gx + gw, yOf(WALL_1STAGE));
-        ctx.stroke();
-        ctx.fillStyle = "#f87171";
-        ctx.font = "700 11px sans-serif";
-        ctx.fillText(`单级物理极限死墙 ${WALL_1STAGE.toFixed(2)} km/s`, gx + 6, yOf(WALL_1STAGE) - 5);
         ctx.restore();
       }
 
-      // Plot curve for 1-stage always (dim if not selected), plus selected stage curve
-      const curvesToDraw = state.stages === 1 ? [1] : [1, state.stages];
-      curvesToDraw.forEach((st) => {
+      function drawPlotArea(calc, layout) {
+        const p = layout.plotArea;
+        const xToPx = (f) => p.x + (f / FUEL_MAX) * p.w;
+        const yToPx = (v) => p.y + p.h - (v / PLOT_Y_MAX) * p.h;
+
+        // 标题
         ctx.save();
-        const isCurrent = st === state.stages;
-        ctx.strokeStyle = st === 1 ? (isCurrent ? "#f87171" : "rgba(248,113,113,0.45)") : st === 2 ? "#38bdf8" : "#34d399";
-        ctx.lineWidth = isCurrent ? 2.6 : 1.5;
+        ctx.font = '700 12px "Inter", sans-serif';
+        ctx.fillStyle = '#94A3B8';
+        ctx.textAlign = 'left';
+        ctx.fillText('齐奥尔科夫斯基曲线图（速度 vs. 总燃料）', p.x, p.y - 14);
+
+        // 网格与坐标轴
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748B';
+
+        // 横轴刻度
+        ctx.textAlign = 'center';
+        [0, 200, 400, 600, 800, 1000].forEach(f => {
+          const px = xToPx(f);
+          ctx.beginPath();
+          ctx.moveTo(px, p.y);
+          ctx.lineTo(px, p.y + p.h);
+          ctx.stroke();
+          ctx.fillText(`${f}`, px, p.y + p.h + 16);
+        });
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText('总燃料质量 (t)', p.x + p.w / 2, p.y + p.h + 33);
+
+        // 纵轴刻度
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#64748B';
+        [0, 2, 4, 6, 8, 10].forEach(v => {
+          const py = yToPx(v);
+          ctx.beginPath();
+          ctx.moveTo(p.x, py);
+          ctx.lineTo(p.x + p.w, py);
+          ctx.stroke();
+          ctx.fillText(`${v.toFixed(0)}`, p.x - 8, py + 4);
+        });
+
+        // 轴边框
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
-        for (let f = 20; f <= 640; f += 10) {
-          const dv = calcBreakdown(f, st).totalDv;
-          const xx = xOf(f), yy = yOf(dv);
-          if (f === 20) ctx.moveTo(xx, yy);
-          else ctx.lineTo(xx, yy);
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x, p.y + p.h);
+        ctx.lineTo(p.x + p.w, p.y + p.h);
+        ctx.stroke();
+
+        // 绿色入轨目标虚线 7.80 km/s
+        const yTarget = yToPx(V_TARGET);
+        ctx.save();
+        ctx.strokeStyle = '#10B981';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(p.x, yTarget);
+        ctx.lineTo(p.x + p.w, yTarget);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.fillStyle = '#34D399';
+        ctx.textAlign = 'right';
+        ctx.fillText('7.80 km/s · 入轨线', p.x + p.w - 4, yTarget - 6);
+        ctx.restore();
+
+        // 红色单级极限死墙 6.70 km/s（三拍设计：默认隐藏，失败或燃料>=300t 后渐显）
+        if (state.wallAlpha > 0.01) {
+          const yWall = yToPx(DV_MAX_1);
+          ctx.save();
+          ctx.globalAlpha = state.wallAlpha;
+          ctx.strokeStyle = '#EF4444';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(p.x, yWall);
+          ctx.lineTo(p.x + p.w, yWall);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.fillStyle = '#F87171';
+          ctx.textAlign = 'right';
+          ctx.fillText('6.70 km/s · 单级极限死墙', p.x + p.w - 4, yWall + 14);
+          ctx.restore();
+        }
+
+        // 若处于 2级/3级，保留灰色 1级对比虚线
+        if (state.stages > 1) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.48)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let f = 10; f <= FUEL_MAX; f += 10) {
+            const c = calcRocket(1, f);
+            const px = xToPx(f);
+            const py = yToPx(Math.min(PLOT_Y_MAX, c.totalDv));
+            if (f === 10) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 当前选中级数的曲线
+        const curveColor = state.stages === 1 ? '#38BDF8' : (state.stages === 2 ? '#10B981' : '#A78BFA');
+        ctx.save();
+        ctx.strokeStyle = curveColor;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let f = 10; f <= FUEL_MAX; f += 10) {
+          const c = calcRocket(state.stages, f);
+          const px = xToPx(f);
+          const py = yToPx(Math.min(PLOT_Y_MAX, c.totalDv));
+          if (f === 10) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
         }
         ctx.stroke();
         ctx.restore();
-      });
 
-      // Tested dots
-      state.testedPts.forEach((pt) => {
-        ctx.fillStyle = pt.dv >= TARGET_DV ? "#10b981" : "#f87171";
+        // 历史试飞圆点残影
+        state.history.forEach(item => {
+          const px = xToPx(item.totalFuel);
+          const py = yToPx(Math.min(PLOT_Y_MAX, item.totalDv));
+          ctx.save();
+          if (item.success) {
+            ctx.fillStyle = '#10B981';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#EF4444';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(px - 4.5, py - 4.5);
+            ctx.lineTo(px + 4.5, py + 4.5);
+            ctx.moveTo(px + 4.5, py - 4.5);
+            ctx.lineTo(px - 4.5, py + 4.5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 当前高亮实时游标点及引出虚线
+        const curDv = state.phase === 'flying' ? state.liveDv : calc.totalDv;
+        const cx = xToPx(state.totalFuel);
+        const cy = yToPx(Math.min(PLOT_Y_MAX, curDv));
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
         ctx.beginPath();
-        ctx.arc(xOf(pt.fuel), yOf(pt.dv), 4, 0, Math.PI * 2);
+        ctx.moveTo(cx, p.y + p.h);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(p.x, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = curDv >= V_TARGET ? '#10B981' : (state.phase === 'done' ? '#EF4444' : '#38BDF8');
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
         ctx.fill();
-      });
+        ctx.stroke();
 
-      // Live indicator dot
-      const targetRes = calcBreakdown(state.fuel, state.stages);
-      const liveY = state.phase === "idle" ? yOf(targetRes.totalDv) : yOf(state.curDv);
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(xOf(state.fuel), liveY, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-    }
+        // 游标读数浮标
+        const label = `${curDv.toFixed(2)} km/s`;
+        ctx.font = '700 11px ui-monospace, monospace';
+        const lx = cx > p.x + p.w - 86 ? cx - 10 : cx + 10;
+        ctx.textAlign = cx > p.x + p.w - 86 ? 'right' : 'left';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.fillText(label, lx, Math.max(p.y + 12, cy - 10));
+        ctx.restore();
 
-    launchBtn.addEventListener("click", startBurn);
-    resetBtn.addEventListener("click", resetAll);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
-        e.preventDefault();
-        startBurn();
-      } else if (e.key === "r" || e.key === "R") {
-        resetAll();
+        ctx.restore();
       }
-    });
 
-    setStages(1);
-    setFuel(40);
-    draw();
+      function drawScene() {
+        const layout = getCanvasLayout();
+        const calc = state.phase === 'flying' && state.flightCalc
+          ? state.flightCalc
+          : calcRocket(state.stages, state.totalFuel);
+
+        ctx.clearRect(0, 0, layout.w, layout.h);
+        drawBackground(layout.w, layout.h, layout.rocketArea.w, layout.stacked);
+        drawRocketArea(calc, layout);
+        drawPlotArea(calc, layout);
+      }
+
+      /* =========================================================
+         9. 主动画循环
+         ========================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepAnimation(dt);
+        drawScene();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        updateTelemetryAndBars();
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>

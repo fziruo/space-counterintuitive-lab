@@ -1,495 +1,1776 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="06">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 06 · 发电比用电多，卫星却黑屏了 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 06：发电比用电多，卫星却黑屏了</title>
   <style>
-    .slot-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
+    /* =========================================================
+       航天反直觉实验室 · 统一清爽科研仪表盘风格
+       ========================================================= */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --cyan: #0891b2;
+      --cyan-bright: #22d3ee;
+      --cyan-soft: #ecfeff;
+      --cyan-border: #a5f3fc;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-bright: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --space-bg: #0b1220;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .slot-btn {
-      padding: 8px 6px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: var(--surface);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.14s ease;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    .slot-btn .s-num {
-      display: block;
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       顶部固定轻薄白色导航栏
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .exp-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+      white-space: nowrap;
+    }
+
+    .topbar-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .orbit-pill {
       font-family: var(--font-mono);
       font-size: 12px;
-      font-weight: 800;
-      color: var(--text);
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      white-space: nowrap;
     }
-    .slot-btn .s-env {
+
+    .btn-top-reset {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-top-reset:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* =========================================================
+       主体双栏布局 (62% / 38%)
+       ========================================================= */
+    .workspace {
+      max-width: 1280px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.63fr) minmax(330px, 1fr);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       左侧深空仿真与电量曲线组合仪表盒
+       ========================================================= */
+    .sim-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+    }
+
+    .orbit-stage {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      background: var(--space-bg);
+    }
+
+    canvas#orbit-canvas {
       display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 画布左上与右上 HUD */
+    .hud-tl,
+    .hud-tr {
+      position: absolute;
+      top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .hud-tl { left: 12px; }
+    .hud-tr { right: 12px; align-items: flex-end; }
+
+    .hud-box {
+      background: rgba(11, 18, 32, 0.8);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 7px 11px;
+      color: #f8fafc;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .zone-pill {
       font-size: 11px;
-      color: var(--muted);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
-    .slot-btn.sun { border-top: 3px solid #f59e0b; }
-    .slot-btn.dark { border-top: 3px solid #334155; background: #f8fafc; }
+
+    .zone-pill.sun {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .zone-pill.eclipse {
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.45);
+    }
+
+    .hud-net {
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 3px;
+      color: #cbd5e1;
+    }
+
+    .hud-net.pos { color: #34d399; }
+    .hud-net.neg { color: #f87171; }
+
+    .batt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .batt-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .batt-val.warn { color: #fbbf24; }
+    .batt-val.crit { color: #f87171; }
+
+    .batt-track {
+      width: 172px;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .batt-fill {
+      height: 100%;
+      width: 100%;
+      background: #10b981;
+      border-radius: 999px;
+      transition: background-color 0.15s ease;
+    }
+
+    .spill-box {
+      background: rgba(120, 53, 15, 0.78);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
+    /* 下半部分：实时电量曲线区 */
+    .chart-section {
+      background: #0d1526;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px 14px 12px;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lg-line {
+      width: 14px;
+      height: 2px;
+      display: inline-block;
+    }
+
+    .lg-dash {
+      width: 14px;
+      height: 0;
+      border-top: 2px dashed #94a3b8;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 170px;
+      position: relative;
+    }
+
+    canvas#chart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================
+       右侧极简三拍控制面板
+       ========================================================= */
+    .control-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* 1. 账面总账直觉卡片 */
+    .ledger-card {
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .ledger-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .ledger-item.surplus {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .ledger-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .ledger-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .ledger-item.surplus .ledger-val {
+      color: var(--emerald);
+    }
+
+    /* 2. 交互式 8 段排班器 */
+    .scheduler-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sched-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sched-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .count-pill.invalid {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .group-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slots-grid-sun {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .slots-grid-eclipse {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .slot-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+
+    .slot-btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .slot-btn.eclipse-slot {
+      background: #f8fafc;
+    }
+
     .slot-btn.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 0 1px var(--cyan);
     }
-    .slot-btn.selected .s-num { color: var(--accent); }
+
+    .slot-btn.eclipse-slot.selected {
+      background: #eff6ff;
+      border-color: var(--blue);
+      box-shadow: inset 0 0 0 1px var(--blue);
+    }
+
+    .slot-btn.active-now {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 1px;
+    }
+
+    .slot-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .slot-time {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .slot-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .slot-btn.selected .slot-tag {
+      color: var(--cyan);
+    }
+
+    .slot-btn.eclipse-slot.selected .slot-tag {
+      color: var(--blue);
+    }
+
+    /* 主操作行 */
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--blue);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary.running {
+      background: var(--text-primary);
+      box-shadow: none;
+    }
+
+    .btn-primary.success {
+      background: var(--emerald);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+
+    .btn-speed {
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-speed:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-speed.fast {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    /* 3. 动态三拍洞察反馈卡 */
+    .feedback-card {
+      padding: 14px 16px;
+      border-left: 4px solid var(--blue);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-card.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+    }
+
+    .feedback-card.success {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      border-left-color: var(--emerald);
+    }
+
+    .feedback-card.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber-bright);
+    }
+
+    .fb-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .feedback-card.fail .fb-title { color: var(--red); }
+    .feedback-card.success .fb-title { color: var(--emerald); }
+    .feedback-card.warn .fb-title { color: var(--amber); }
+
+    .fb-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 4. 底部折叠抽屉 */
+    details.drawer {
+      overflow: hidden;
+    }
+
+    details.drawer summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.drawer summary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .drawer-chevron {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    details.drawer[open] .drawer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .drawer-body {
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+      }
+      .orbit-stage {
+        height: 350px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar { padding: 10px 14px; }
+      .slots-grid-sun {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .orbit-stage {
+        height: 320px;
+      }
+      .batt-track {
+        width: 126px;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-left">
+        <a href="../index.html" class="back-link">← 实验室首页</a>
+        <span class="exp-badge">实验 06 / 08</span>
+        <h1 class="topbar-title">发电比用电多，卫星却黑屏了</h1>
+      </div>
+      <div class="nav-right">
+        <span class="orbit-pill">96 min 轨道 · 电池上限 32 Wh</span>
+        <button id="btn-top-reset" class="btn-top-reset" type="button">重置实验</button>
+      </div>
+    </div>
+  </header>
 
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot" id="live-dot"></span>
-            <span>96 分钟低轨光照周期 & 电池实时余量监控（上限 32 Wh）</span>
-          </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>日照区 (1–5段)</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#334155"></span>地影区 (6–8段)</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>安全存活</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>断电黑屏残影</span>
+  <!-- 主体双栏布局 -->
+  <main class="workspace">
+    <!-- 左侧：深空轨道仿真 + 实时电量曲线 -->
+    <section class="card sim-card">
+      <div class="orbit-stage" id="orbit-stage">
+        <canvas id="orbit-canvas"></canvas>
+
+        <!-- 左上角实时遥测 HUD -->
+        <div class="hud-tl">
+          <div class="hud-box">
+            <div class="hud-row">
+              <span class="hud-time mono" id="hud-time">00.0 / 96.0 min</span>
+              <span class="zone-pill sun" id="hud-zone">☀ 日照区 135 W</span>
+            </div>
+            <div class="hud-net mono pos" id="hud-net">当前净功率：+95 W</div>
           </div>
         </div>
 
-        <div class="canvas-wrap">
-          <canvas id="sim-canvas"></canvas>
+        <!-- 右上角实时电池与满电溢出 HUD -->
+        <div class="hud-tr">
+          <div class="hud-box">
+            <div class="batt-head">
+              <span>蓄电池余量</span>
+              <span class="batt-val mono" id="hud-batt-val">32.0 / 32.0 Wh</span>
+            </div>
+            <div class="batt-track">
+              <div class="batt-fill" id="hud-batt-fill" style="width:100%;"></div>
+            </div>
+          </div>
+          <div class="spill-box mono" id="hud-spill">满电溢出浪费：0.0 Wh</div>
         </div>
+      </div>
 
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">当前轨道时间</div>
-            <div class="tele-val" id="t-time">0.0 / 96.0 min</div>
+      <!-- 下半部分：0–96 min 电量曲线与残影对比 -->
+      <div class="chart-section">
+        <div class="chart-head">
+          <span class="chart-title">蓄电池电量曲线（0 – 96 分钟）</span>
+          <div class="chart-legend">
+            <span><i class="lg-line" style="background:#34d399;"></i>本次电量</span>
+            <span><i class="lg-dash"></i>上次残影</span>
+            <span><i class="lg-line" style="background:#f59e0b;"></i>满电溢出</span>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">电池当前电量</div>
-            <div class="tele-val ok" id="t-soc">32.0 / 32 Wh</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">白天满电溢出浪费</div>
-            <div class="tele-val warn" id="t-waste">0.0 Wh</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">总发电 vs 总用电</div>
-            <div class="tele-val accent" id="t-balance">135 vs 120 Wh</div>
-          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <canvas id="chart-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：极简三拍控制面板 -->
+    <aside class="control-col">
+      <!-- 账面总账直觉卡片 -->
+      <section class="card ledger-card" aria-label="单圈能源总账">
+        <div class="ledger-item">
+          <div class="ledger-label">单圈发电</div>
+          <div class="ledger-val mono">135 Wh</div>
+        </div>
+        <div class="ledger-item">
+          <div class="ledger-label">计划用电</div>
+          <div class="ledger-val mono" id="ledger-use">120 Wh</div>
+        </div>
+        <div class="ledger-item surplus" id="ledger-surplus-box">
+          <div class="ledger-label">理论盈余</div>
+          <div class="ledger-val mono" id="ledger-surplus">+15 Wh</div>
         </div>
       </section>
 
-      <aside class="card panel-card">
+      <!-- 交互式 8 段排班器 -->
+      <section class="card scheduler-card">
+        <div class="sched-header">
+          <div class="sched-title">
+            <span>计算任务排班</span>
+            <span class="count-pill" id="count-pill">4 / 4 段</span>
+          </div>
+          <button id="btn-restore-default" class="link-btn" type="button">恢复默认排班</button>
+        </div>
+
         <div>
-          <div class="panel-kicker">展区三 · 怎么在太空「活」</div>
-          <h1 class="panel-heading">发电比用电多，卫星却黑屏了</h1>
-          <p class="panel-lead">
-            绕地一圈（96 分钟）能发 <strong>135 Wh</strong>，总任务只需 <strong>120 Wh</strong>（净赚 15 Wh！），电池满电 32 Wh 出发。请从 8 个时段里选 <strong>4 段</strong>开启星上计算，跑完一整圈不断电。
+          <div class="group-label">
+            <span>☀ 日照区（第 1–5 段 · 发电 135 W）</span>
+            <span class="mono" style="color:var(--amber);">0–60 min</span>
+          </div>
+          <div class="slots-grid-sun" id="sun-slots"></div>
+        </div>
+
+        <div>
+          <div class="group-label">
+            <span>☾ 地影区（第 6–8 段 · 发电 0 W）</span>
+            <span class="mono" style="color:var(--text-muted);">60–96 min</span>
+          </div>
+          <div class="slots-grid-eclipse" id="eclipse-slots"></div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-run" class="btn-primary" type="button">▶ 开始绕地运行 (Space)</button>
+          <button id="btn-speed" class="btn-speed" type="button" title="切换仿真倍速">1×</button>
+        </div>
+      </section>
+
+      <!-- 动态三拍洞察反馈卡 -->
+      <section class="card feedback-card" id="feedback-card">
+        <div class="fb-title" id="fb-title">发电 135 Wh > 用电 120 Wh，肯定够用？</div>
+        <div class="fb-body" id="fb-body">
+          账面还有 <strong>+15 Wh</strong> 盈余。先按默认均匀排班（第 2、4、6、7 段计算）跑一圈看看会发生什么！
+        </div>
+      </section>
+
+      <!-- 底部折叠抽屉 -->
+      <details class="card drawer">
+        <summary>
+          <span>想看公式与真实航天案例？</span>
+          <span class="drawer-chevron">▼</span>
+        </summary>
+        <div class="drawer-body">
+          <p>卫星电池电量受<strong>瞬时功率积分</strong>与<strong>容量天花板</strong>双重约束：</p>
+          <div class="formula-box">
+            P_net(t) = P_solar(t) − 40 W − (计算 ? 70 W : 0)<br />
+            E(t + Δt) = clamp(E(t) + P_net · Δt, 0, 32 Wh)<br />
+            地影底线：40 W × 0.6 h = 24 Wh（仅剩 8 Wh 裕度）<br />
+            任一地影计算段需 14 Wh > 8 Wh → 必然断电！
+          </div>
+          <p>
+            <strong>真实航天案例：</strong>低轨天基计算与遥感卫星每 90 多分钟就会钻进地球阴影一次。由于星上锂电池重量与体积受限，白天太阳翼满发时多余的电能无法存下，因此任务规划系统会把高功耗 AI 推理、SAR 成像和数传尽量塞进<strong>阳照区“边发边算”</strong>，进入地影区后则切入低功耗保电模式。
           </p>
         </div>
-
-        <div class="control-group">
-          <div class="control-label-line">
-            <span>点击选择 4 段计算排班（每段 12 分钟）</span>
-            <span class="control-num" id="slot-count">已选 4 / 4 段</span>
-          </div>
-          <div class="slot-grid" id="slot-grid"></div>
-
-          <div class="preset-row">
-            <button class="preset-btn active" id="preset-trap" type="button">原排班 (2,4,6,7)</button>
-            <button class="preset-btn" id="preset-sun" type="button">全部移到日照区</button>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-primary" id="run-btn" type="button">
-              按当前排班飞行 <span class="kbd-hint">Space</span>
-            </button>
-            <button class="btn btn-ghost" id="reset-btn" type="button">
-              重置 <span class="kbd-hint">R</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="feedback-box info" id="feedback-box">
-          <strong>总账还盈余 +15 Wh，看起来稳赢？</strong>
-          当前默认排班为第 <strong>2、4、6、7</strong> 段计算。直接按 <strong>Space</strong> 飞行一圈，看看卫星能不能熬过地影区！
-        </div>
-
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 白天多发的电，电池装不下就白白浪费了。</strong>卫星满电（32 Wh）出发，前 5 段处于日照区，每段发电 27 Wh；但电池一充满就存在容量天花板，白天多余的电能无法留到夜里使用。</p>
-            <p><strong>2. 地影区 36 分钟纯吃老本。</strong>卫星平台自身待机每段消耗 8 Wh（40 W），进入 3 段地影区光是保命就要花掉 24 Wh；只要把哪怕 1 段计算任务（14 Wh）留在夜里，地影耗电就会飙到 <strong>38 Wh > 32 Wh 电池上限</strong>，瞬间黑屏重启！</p>
-            <div class="formula-chip">地影 3 段保命 = 24 Wh ≤ 32 Wh（余 8 Wh）　|　夜间多加 1 段计算 = 38 Wh > 32 Wh（断电）</div>
-            <p><strong>真实航天案例：</strong>低轨遥感与算力卫星（如算力星座、SAR 雷达卫星）的星上调度算法绝不能只算“整圈能量总账”，而是必须做<strong>逐时段电池余量约束（Energy-Aware Scheduling）</strong>，把高功耗推理与压缩任务优先塞进日照区，顺带消纳原本会溢出的光伏电。</p>
-          </div>
-        </details>
-      </aside>
-    </div>
+      </details>
+    </aside>
   </main>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("06");
+    (function () {
+      'use strict';
 
-    const SLOT_MIN = 12.0; // 8 slots * 12 min = 96 min
-    const CAP_WH = 32.0;
-    const GEN_SUN_WH = 27.0; // 135 W * 0.2 h = 27 Wh per sunlit slot (5 * 27 = 135 Wh)
-    const BUS_WH = 8.0;      // 40 W * 0.2 h = 8 Wh per slot (8 * 8 = 64 Wh)
-    const COMP_WH = 14.0;    // 70 W * 0.2 h = 14 Wh per compute slot (4 * 14 = 56 Wh)
+      /* =========================================================
+         1. 严格物理与能源模型常量
+         ========================================================= */
+      const ORBIT_MIN = 96.0;          // 轨道周期 96 分钟 (1.6 h)
+      const SLOT_COUNT = 8;            // 8 个时间槽
+      const SLOT_MIN = 12.0;           // 每段 12 分钟 (0.2 h)
+      const SUN_SLOTS = 5;             // 前 5 段日照 (0 - 60 min)
+      const P_SOLAR = 135.0;           // 日照区发电功率 (W)
+      const P_BUS = 40.0;              // 平台基础功耗 (W)
+      const P_COMP = 70.0;             // 星上计算载荷功耗 (W)
+      const E_MAX = 32.0;              // 蓄电池容量上限 (Wh)
+      const REQUIRED_COMPUTE = 4;      // 必须安排恰好 4 段计算
+      const DEFAULT_SCHEDULE = [false, true, false, true, false, true, true, false]; // 第 2,4,6,7 段
+      const BASE_ORBIT_SECONDS = 7.5;  // 1x 速度下完整绕一圈约 7.5 秒
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(95, 606);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+      /* =========================================================
+         2. 应用状态
+         ========================================================= */
+      const state = {
+        schedule: DEFAULT_SCHEDULE.slice(),
+        phase: 'idle',                 // 'idle' | 'running' | 'paused' | 'blackout' | 'success'
+        speedMult: 1,                  // 1 或 2
+        tMin: 0,                       // 当前轨道时间 (0..96)
+        energy: E_MAX,                 // 当前电池电量 (Wh)
+        spilled: 0,                    // 累计满电溢出浪费 (Wh)
+        blackoutMin: null,             // 精确断电时刻
+        curve: [{ t: 0, e: E_MAX, spill: false }],
+        prevCurve: null,               // 上一次运行的完整曲线 [{ t, e }]
+        prevFailed: false,
+        spillParticles: [],            // 满电溢出金色粒子
+        clock: 0
+      };
 
-    const slotGrid = document.getElementById("slot-grid");
-    const slotCount = document.getElementById("slot-count");
-    const presetTrap = document.getElementById("preset-trap");
-    const presetSun = document.getElementById("preset-sun");
-    const runBtn = document.getElementById("run-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
+      // 深空背景星点
+      const stars = Array.from({ length: 84 }, (_, i) => ({
+        rx: ((Math.sin(i * 17.31) * 43758.5453) % 1 + 1) % 1,
+        ry: ((Math.sin(i * 73.19) * 24634.6345) % 1 + 1) % 1,
+        r: 0.55 + (i % 3) * 0.4,
+        phase: i * 0.8
+      }));
 
-    const tTime = document.getElementById("t-time");
-    const tSoc = document.getElementById("t-soc");
-    const tWaste = document.getElementById("t-waste");
+      /* =========================================================
+         3. DOM 引用
+         ========================================================= */
+      const orbitStage = document.getElementById('orbit-stage');
+      const orbitCanvas = document.getElementById('orbit-canvas');
+      const oCtx = orbitCanvas.getContext('2d');
 
-    let state = {
-      selected: [false, true, false, true, false, true, true, false], // 2,4,6,7 (1-indexed)
-      phase: "idle", // idle, running, failed, won
-      curMin: 0,
-      soc: CAP_WH,
-      waste: 0,
-      blackoutMin: null,
-      curve: [], // { min, soc }
-      ghostCurve: null,
-      rafId: null
-    };
+      const chartWrap = document.getElementById('chart-wrap');
+      const chartCanvas = document.getElementById('chart-canvas');
+      const cCtx = chartCanvas.getContext('2d');
 
-    function selectedCount() {
-      return state.selected.filter(Boolean).length;
-    }
+      const hudTime = document.getElementById('hud-time');
+      const hudZone = document.getElementById('hud-zone');
+      const hudNet = document.getElementById('hud-net');
+      const hudBattVal = document.getElementById('hud-batt-val');
+      const hudBattFill = document.getElementById('hud-batt-fill');
+      const hudSpill = document.getElementById('hud-spill');
 
-    function renderSlotButtons() {
-      slotGrid.innerHTML = "";
-      for (let i = 0; i < 8; i++) {
-        const isSun = i < 5;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `slot-btn ${isSun ? "sun" : "dark"} ${state.selected[i] ? "selected" : ""}`;
-        btn.innerHTML = `<span class="s-num">第 ${i + 1} 段</span><span class="s-env">${isSun ? "☀ 日照" : "☾ 地影"}${state.selected[i] ? " · 算" : ""}</span>`;
-        btn.addEventListener("click", () => {
-          if (state.phase === "running") return;
-          state.selected[i] = !state.selected[i];
-          renderSlotButtons();
-          draw();
-        });
-        slotGrid.appendChild(btn);
-      }
-      const cnt = selectedCount();
-      slotCount.textContent = `已选 ${cnt} / 4 段`;
-      slotCount.style.color = cnt === 4 ? "var(--accent)" : "var(--danger)";
-      runBtn.disabled = cnt !== 4;
-    }
+      const ledgerUse = document.getElementById('ledger-use');
+      const ledgerSurplus = document.getElementById('ledger-surplus');
+      const ledgerSurplusBox = document.getElementById('ledger-surplus-box');
 
-    presetTrap.addEventListener("click", () => {
-      if (state.phase === "running") return;
-      state.selected = [false, true, false, true, false, true, true, false];
-      presetTrap.classList.add("active");
-      presetSun.classList.remove("active");
-      renderSlotButtons();
-      startRun();
-    });
+      const countPill = document.getElementById('count-pill');
+      const sunSlotsEl = document.getElementById('sun-slots');
+      const eclipseSlotsEl = document.getElementById('eclipse-slots');
 
-    presetSun.addEventListener("click", () => {
-      if (state.phase === "running") return;
-      state.selected = [true, true, true, true, false, false, false, false];
-      presetSun.classList.add("active");
-      presetTrap.classList.remove("active");
-      renderSlotButtons();
-      startRun();
-    });
+      const btnRun = document.getElementById('btn-run');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnTopReset = document.getElementById('btn-top-reset');
+      const btnRestoreDefault = document.getElementById('btn-restore-default');
 
-    function startRun() {
-      if (selectedCount() !== 4) return;
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      if (state.curve.length > 5 && state.phase === "failed") {
-        state.ghostCurve = state.curve.slice();
-      }
-      state.phase = "running";
-      state.curMin = 0;
-      state.soc = CAP_WH;
-      state.waste = 0;
-      state.blackoutMin = null;
-      state.curve = [{ min: 0, soc: CAP_WH }];
-      liveDot.classList.add("running");
-      runBtn.textContent = "重新按排班飞行";
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>正在模拟 96 分钟轨道飞行…</strong>盯着电池电量曲线与日照区的“满电溢出浪费”！`;
-      loop();
-    }
+      const feedbackCard = document.getElementById('feedback-card');
+      const fbTitle = document.getElementById('fb-title');
+      const fbBody = document.getElementById('fb-body');
 
-    function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "idle";
-      state.curMin = 0;
-      state.soc = CAP_WH;
-      state.waste = 0;
-      state.blackoutMin = null;
-      state.curve = [];
-      state.ghostCurve = null;
-      state.selected = [false, true, false, true, false, true, true, false];
-      liveDot.classList.remove("running");
-      presetSun.classList.remove("highlight");
-      renderSlotButtons();
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>总账还盈余 +15 Wh，看起来稳赢？</strong>当前默认排班为第 <strong>2、4、6、7</strong> 段计算。直接按 <strong>Space</strong> 飞行一圈，看看卫星能不能熬过地影区！`;
-      updateTelemetry();
-      draw();
-    }
-
-    function updateTelemetry() {
-      tTime.textContent = `${state.curMin.toFixed(1)} / 96.0 min`;
-      tSoc.textContent = `${state.soc.toFixed(1)} / 32 Wh`;
-      tSoc.className = "tele-val " + (state.soc <= 0.05 ? "danger" : state.soc < 10 ? "warn" : "ok");
-      tWaste.textContent = `${state.waste.toFixed(1)} Wh`;
-    }
-
-    function finishRun(won) {
-      liveDot.classList.remove("running");
-      if (won) {
-        state.phase = "won";
-        LabCore.markComplete("06");
-        presetSun.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>完美通关！同样的 4 段计算全部完成，电池还剩 ${state.soc.toFixed(1)} Wh！</strong>
-          把高功耗任务挪回日照区后，白天“用不完就会溢出”的太阳能被直接吃掉，电池满电进入地影只需扛住 24 Wh 平台保命功耗，安稳过夜！
-          <div>${LabCore.nextLinkHtml("06")}</div>
-        `;
-      } else {
-        state.phase = "failed";
-        presetSun.classList.add("highlight");
-        feedbackBox.className = "feedback-box fail";
-        feedbackBox.innerHTML = `<strong>第 ${state.blackoutMin.toFixed(1)} 分钟电量耗尽，卫星黑屏！</strong>
-          你看：白天电池早就充满了，多余的 <strong>${state.waste.toFixed(1)} Wh</strong> 太阳能全溢出浪费了；进地影后纯靠 32 Wh 电池扛不住夜间计算！把地影里的任务全部挪回 <strong>第 1～5 段日照区</strong> 再试！`;
-      }
-      updateTelemetry();
-      draw();
-    }
-
-    function loop() {
-      const stepMin = 0.75;
-      const slotIdx = Math.min(7, Math.floor(state.curMin / SLOT_MIN));
-      const isSun = slotIdx < 5;
-      const isComp = state.selected[slotIdx];
-      const genRate = isSun ? GEN_SUN_WH / SLOT_MIN : 0;
-      const loadRate = (BUS_WH + (isComp ? COMP_WH : 0)) / SLOT_MIN;
-      const netRate = genRate - loadRate; // Wh per min
-
-      const nextMin = Math.min(96.0, state.curMin + stepMin);
-      const dtMin = nextMin - state.curMin;
-      const dE = netRate * dtMin;
-
-      if (state.soc + dE <= 0) {
-        // Exact blackout time
-        const frac = state.soc / Math.abs(dE);
-        state.curMin += dtMin * frac;
-        state.soc = 0;
-        state.blackoutMin = state.curMin;
-        state.curve.push({ min: state.curMin, soc: 0 });
-        finishRun(false);
-        return;
+      /* =========================================================
+         4. 辅助物理计算
+         ========================================================= */
+      function getSlotIndex(tMin) {
+        return Math.min(SLOT_COUNT - 1, Math.max(0, Math.floor(tMin / SLOT_MIN)));
       }
 
-      if (state.soc + dE > CAP_WH) {
-        state.waste += state.soc + dE - CAP_WH;
-        state.soc = CAP_WH;
-      } else {
-        state.soc += dE;
-      }
-      state.curMin = nextMin;
-      state.curve.push({ min: state.curMin, soc: state.soc });
-
-      updateTelemetry();
-      draw();
-
-      if (state.curMin >= 96.0) {
-        finishRun(true);
-      } else {
-        state.rafId = requestAnimationFrame(loop);
-      }
-    }
-
-    function draw() {
-      const { width: w, height: h } = view.getSize();
-      LabCore.drawStarfield(ctx, w, h, stars);
-
-      // --- TOP: Orbital Sunlit/Eclipse Diagram ---
-      const topH = Math.floor(h * 0.48);
-      const cx = w * 0.5;
-      const cy = topH * 0.52;
-      const orbR = Math.min(w * 0.34, topH * 0.38);
-      const earthR = orbR * 0.46;
-
-      // Sun rays from left
-      ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
-      ctx.fillRect(0, 0, cx, topH);
-      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
-      ctx.fillRect(cx, cy - earthR, w - cx, earthR * 2);
-
-      // Labels
-      ctx.fillStyle = "#fbbf24";
-      ctx.font = "700 11.5px sans-serif";
-      ctx.fillText("☀ 太阳光照方向 →", 16, 26);
-      ctx.fillStyle = "#94a3b8";
-      ctx.textAlign = "right";
-      ctx.fillText("☾ 地球阴影区（0 W 发电）", w - 16, 26);
-      ctx.textAlign = "left";
-
-      // Orbit ring colored by sunlit (5/8) and eclipse (3/8)
-      // Let angle go from -112.5 deg (sunlit start) clockwise 360 deg:
-      // 0..60 min = 225 deg sunlit (left/top/bottom), 60..96 min = 135 deg eclipse (right)
-      const startAng = -Math.PI * 0.625;
-      const eclipseStart = startAng + Math.PI * 1.25;
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, orbR, startAng, eclipseStart);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(71, 85, 105, 0.8)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, orbR, eclipseStart, startAng + Math.PI * 2);
-      ctx.stroke();
-
-      // Earth disc
-      const eGrad = ctx.createLinearGradient(cx - earthR, cy, cx + earthR, cy);
-      eGrad.addColorStop(0, "#38bdf8");
-      eGrad.addColorStop(0.5, "#1d4ed8");
-      eGrad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = eGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Satellite position
-      const satAng = startAng + (state.curMin / 96.0) * Math.PI * 2;
-      const sx = cx + Math.cos(satAng) * orbR;
-      const sy = cy + Math.sin(satAng) * orbR;
-      const slotIdx = Math.min(7, Math.floor(state.curMin / SLOT_MIN));
-      const inSun = slotIdx < 5;
-      const isOverflow = state.phase === "running" && inSun && state.soc >= CAP_WH - 0.05;
-
-      // Overflow sparks when full in sunlight
-      if (isOverflow) {
-        ctx.fillStyle = "#fde047";
-        ctx.font = "700 11px sans-serif";
-        ctx.fillText("⚡ 满电溢出浪费!", sx + 12, sy - 10);
+      function isSunlit(slotIdx) {
+        return slotIdx < SUN_SLOTS;
       }
 
-      // Satellite icon
-      ctx.fillStyle = state.phase === "failed" ? "#ef4444" : "#ffffff";
-      ctx.beginPath();
-      ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = inSun ? "#fbbf24" : "#64748b";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      function getNetPower(slotIdx) {
+        const solar = isSunlit(slotIdx) ? P_SOLAR : 0;
+        const comp = state.schedule[slotIdx] ? P_COMP : 0;
+        return solar - P_BUS - comp;
+      }
 
-      // --- BOTTOM: 8-Slot Battery SoC Graph ---
-      const gx = 48, gy = topH + 14, gw = w - 68, gh = h - topH - 42;
-      const slotW = gw / 8;
+      function getSelectedCount() {
+        return state.schedule.reduce((acc, v) => acc + (v ? 1 : 0), 0);
+      }
 
-      for (let i = 0; i < 8; i++) {
-        const bx = gx + i * slotW;
-        ctx.fillStyle = i < 5 ? "rgba(251, 191, 36, 0.08)" : "rgba(30, 41, 59, 0.72)";
-        ctx.fillRect(bx, gy, slotW, gh);
-        if (state.selected[i]) {
-          ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
-          ctx.fillRect(bx + 2, gy + gh - 18, slotW - 4, 16);
-          ctx.fillStyle = "#7dd3fc";
-          ctx.font = "700 10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("计算", bx + slotW / 2, gy + gh - 6);
+      /* =========================================================
+         5. 构建与更新 8 段排班器 UI
+         ========================================================= */
+      function buildSlotButtons() {
+        sunSlotsEl.innerHTML = '';
+        eclipseSlotsEl.innerHTML = '';
+
+        for (let i = 0; i < SLOT_COUNT; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-btn' + (i >= SUN_SLOTS ? ' eclipse-slot' : '');
+          btn.dataset.slot = String(i);
+          const t0 = i * SLOT_MIN;
+          const t1 = (i + 1) * SLOT_MIN;
+          btn.innerHTML = `
+            <span class="slot-num">第 ${i + 1} 段</span>
+            <span class="slot-time mono">${t0}-${t1}m</span>
+            <span class="slot-tag">待机</span>
+          `;
+          btn.addEventListener('click', () => toggleSlot(i));
+
+          if (i < SUN_SLOTS) sunSlotsEl.appendChild(btn);
+          else eclipseSlotsEl.appendChild(btn);
         }
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-        ctx.strokeRect(bx, gy, slotW, gh);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10.5px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(`S${i + 1}`, bx + slotW / 2, gy + gh + 15);
       }
-      ctx.textAlign = "left";
 
-      const xOfM = (m) => gx + (m / 96.0) * gw;
-      const yOfE = (e) => gy + gh - (e / CAP_WH) * gh;
+      function toggleSlot(idx) {
+        if (state.phase === 'running' || state.phase === 'paused' || state.phase === 'blackout' || state.phase === 'success') {
+          if (state.curve.length > 5 && (state.phase === 'blackout' || state.phase === 'success')) {
+            state.prevCurve = state.curve.slice();
+            state.prevFailed = state.phase === 'blackout';
+          }
+          resetRunState();
+        }
+        state.schedule[idx] = !state.schedule[idx];
+        updateSchedulerUI();
+        updateHUD();
+        updateIdleFeedback();
+      }
 
-      // Y-axis ticks
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10px monospace";
-      ctx.fillText("32Wh", 8, yOfE(32) + 4);
-      ctx.fillText("16Wh", 8, yOfE(16) + 4);
-      ctx.fillText("0 Wh", 8, yOfE(0) + 3);
+      function updateSchedulerUI() {
+        const count = getSelectedCount();
+        const valid = count === REQUIRED_COMPUTE;
 
-      // Ghost blackout curve
-      if (state.ghostCurve && state.ghostCurve.length > 1) {
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        state.ghostCurve.forEach((pt, idx) => {
-          const xx = xOfM(pt.min), yy = yOfE(pt.soc);
-          if (idx === 0) ctx.moveTo(xx, yy);
-          else ctx.lineTo(xx, yy);
+        countPill.textContent = `${count} / ${REQUIRED_COMPUTE} 段`;
+        countPill.classList.toggle('invalid', !valid);
+
+        const totalUse = 64 + count * 14;
+        const surplus = 135 - totalUse;
+        ledgerUse.textContent = `${totalUse} Wh`;
+        ledgerSurplus.textContent = `${surplus >= 0 ? '+' : ''}${surplus} Wh`;
+        ledgerSurplusBox.classList.toggle('surplus', surplus >= 0);
+
+        const curSlot = state.phase === 'idle' ? -1 : getSlotIndex(state.tMin);
+        document.querySelectorAll('.slot-btn').forEach(btn => {
+          const idx = Number(btn.dataset.slot);
+          const selected = state.schedule[idx];
+          btn.classList.toggle('selected', selected);
+          btn.classList.toggle('active-now', idx === curSlot);
+          const tag = btn.querySelector('.slot-tag');
+          tag.textContent = selected ? '⚡ 计算 70W' : '待机';
         });
+
+        updateRunButton(valid, count);
+      }
+
+      function updateRunButton(valid, count) {
+        btnRun.disabled = !valid && state.phase === 'idle';
+        btnRun.classList.remove('running', 'success');
+
+        if (!valid && state.phase === 'idle') {
+          btnRun.textContent = count < REQUIRED_COMPUTE
+            ? `还需安排 ${REQUIRED_COMPUTE - count} 段计算任务`
+            : `请取消 ${count - REQUIRED_COMPUTE} 段（限选 4 段）`;
+          return;
+        }
+
+        if (state.phase === 'idle') {
+          btnRun.textContent = '▶ 开始绕地运行 (Space)';
+        } else if (state.phase === 'running') {
+          btnRun.classList.add('running');
+          btnRun.textContent = '⏸ 暂停运行 (Space)';
+        } else if (state.phase === 'paused') {
+          btnRun.textContent = '▶ 继续运行 (Space)';
+        } else if (state.phase === 'blackout') {
+          btnRun.textContent = '↻ 重新运行 (Space)';
+        } else if (state.phase === 'success') {
+          btnRun.classList.add('success');
+          btnRun.textContent = '✓ 再次运行验证 (Space)';
+        }
+      }
+
+      function setFeedback(type, title, html) {
+        feedbackCard.className = 'card feedback-card' + (type ? ` ${type}` : '');
+        fbTitle.textContent = title;
+        fbBody.innerHTML = html;
+      }
+
+      function updateIdleFeedback() {
+        const count = getSelectedCount();
+        if (count !== REQUIRED_COMPUTE) {
+          setFeedback('warn', `请恰好选择 4 段计算任务（当前已选 ${count} 段）`, '本实验要求在一圈内完成恰好 4 段计算（56 Wh），点击上方槽位即可调整排班。');
+          return;
+        }
+        setFeedback(
+          '',
+          '发电 135 Wh > 用电 120 Wh，肯定够用？',
+          '账面还有 <strong>+15 Wh</strong> 盈余。点击「开始绕地运行」，亲眼看看这套排班能不能撑过 96 分钟！'
+        );
+      }
+
+      function updateHUD() {
+        const slotIdx = getSlotIndex(state.tMin);
+        const sun = isSunlit(slotIdx);
+        const pNet = getNetPower(slotIdx);
+
+        hudTime.textContent = `${state.tMin.toFixed(1).padStart(4, '0')} / 96.0 min`;
+        hudZone.textContent = sun ? '☀ 日照区 135 W' : '☾ 地影区 0 W';
+        hudZone.className = 'zone-pill ' + (sun ? 'sun' : 'eclipse');
+
+        if (state.phase === 'blackout') {
+          hudNet.textContent = '当前净功率：0 W（系统断电）';
+          hudNet.className = 'hud-net mono neg';
+        } else {
+          hudNet.textContent = `当前净功率：${pNet >= 0 ? '+' : ''}${pNet.toFixed(0)} W`;
+          hudNet.className = 'hud-net mono ' + (pNet >= 0 ? 'pos' : 'neg');
+        }
+
+        const pct = Math.max(0, Math.min(100, (state.energy / E_MAX) * 100));
+        hudBattVal.textContent = `${state.energy.toFixed(1)} / 32.0 Wh`;
+        hudBattFill.style.width = `${pct.toFixed(1)}%`;
+
+        hudBattVal.classList.remove('warn', 'crit');
+        if (state.energy <= 4.0) {
+          hudBattVal.classList.add('crit');
+          hudBattFill.style.background = '#ef4444';
+        } else if (state.energy <= 10.0) {
+          hudBattVal.classList.add('warn');
+          hudBattFill.style.background = '#f59e0b';
+        } else {
+          hudBattFill.style.background = '#10b981';
+        }
+
+        hudSpill.textContent = `满电溢出浪费：${state.spilled.toFixed(1)} Wh`;
+      }
+
+      /* =========================================================
+         6. 仿真控制与精确步进
+         ========================================================= */
+      function resetRunState() {
+        state.phase = 'idle';
+        state.tMin = 0;
+        state.energy = E_MAX;
+        state.spilled = 0;
+        state.blackoutMin = null;
+        state.curve = [{ t: 0, e: E_MAX, spill: false }];
+        state.spillParticles = [];
+      }
+
+      function fullReset() {
+        state.schedule = DEFAULT_SCHEDULE.slice();
+        state.prevCurve = null;
+        state.prevFailed = false;
+        resetRunState();
+        updateSchedulerUI();
+        updateHUD();
+        updateIdleFeedback();
+      }
+
+      function handleRunClick() {
+        if (getSelectedCount() !== REQUIRED_COMPUTE) return;
+
+        if (state.phase === 'idle') {
+          state.phase = 'running';
+          setFeedback('', '卫星绕地运行中…', '注意观察日照区右上角的「满电溢出浪费」，以及进入地影区后的电量骤降。');
+        } else if (state.phase === 'running') {
+          state.phase = 'paused';
+        } else if (state.phase === 'paused') {
+          state.phase = 'running';
+        } else if (state.phase === 'blackout' || state.phase === 'success') {
+          state.prevCurve = state.curve.slice();
+          state.prevFailed = state.phase === 'blackout';
+          resetRunState();
+          state.phase = 'running';
+          setFeedback('', '重新绕地运行中…', '对比灰色虚线残影，观察新排班下的电量变化！');
+        }
+        updateSchedulerUI();
+      }
+
+      function stepSimulation(realDt) {
+        state.clock += realDt;
+
+        // 更新溢出金色粒子
+        for (let i = state.spillParticles.length - 1; i >= 0; i--) {
+          const p = state.spillParticles[i];
+          p.life += realDt;
+          p.x += p.vx * realDt;
+          p.y += p.vy * realDt;
+          if (p.life >= p.maxLife) state.spillParticles.splice(i, 1);
+        }
+
+        if (state.phase !== 'running') return;
+
+        const simMinPerSec = (ORBIT_MIN / BASE_ORBIT_SECONDS) * state.speedMult;
+        let remainMin = realDt * simMinPerSec;
+
+        // 按槽位边界分段精确积分，保证 77.5 min 与 87.0 min 零误差
+        while (remainMin > 1e-9 && state.phase === 'running') {
+          const slotIdx = getSlotIndex(state.tMin);
+          const slotEndMin = (slotIdx + 1) * SLOT_MIN;
+          const stepMin = Math.min(remainMin, slotEndMin - state.tMin, ORBIT_MIN - state.tMin);
+          if (stepMin <= 1e-9) break;
+
+          const pNet = getNetPower(slotIdx);
+          const dE = pNet * (stepMin / 60.0);
+
+          if (pNet < 0 && state.energy + dE <= 0) {
+            // 精确计算断电时刻
+            const timeToEmptyMin = (state.energy / (-pNet)) * 60.0;
+            state.tMin += timeToEmptyMin;
+            state.energy = 0;
+            state.blackoutMin = state.tMin;
+            state.phase = 'blackout';
+            state.curve.push({ t: state.tMin, e: 0, spill: false });
+
+            setFeedback(
+              'fail',
+              `⚡ 第 ${state.blackoutMin.toFixed(1)} 分钟断电黑屏！`,
+              `白天电池早就满了，<strong>${state.spilled.toFixed(1)} Wh</strong> 多发的电全白白溢出了；进了黑夜电池顶多存 <strong>32 Wh</strong>，扛不住平台和计算一起抽电。试着把地影区的计算任务挪回日照区！`
+            );
+            updateSchedulerUI();
+            break;
+          }
+
+          let spilling = false;
+          if (state.energy + dE > E_MAX) {
+            const overflow = state.energy + dE - E_MAX;
+            state.spilled += overflow;
+            state.energy = E_MAX;
+            spilling = true;
+          } else {
+            state.energy += dE;
+          }
+
+          state.tMin += stepMin;
+          remainMin -= stepMin;
+          state.curve.push({ t: state.tMin, e: state.energy, spill: spilling });
+
+          if (state.tMin >= ORBIT_MIN - 1e-6) {
+            state.tMin = ORBIT_MIN;
+            state.phase = 'success';
+            window.LabCore?.markComplete('06');
+            setFeedback(
+              'success',
+              `✓ 4 段计算全部完成 · 剩余电量 ${state.energy.toFixed(1)} Wh！`,
+              '同样的 120 Wh 工作量，挪到日照区边发边算就游刃有余。航天任务排班不能只看一整圈的总账，必须盯紧每个时刻的电池天花板和光照窗口。'
+            );
+            updateSchedulerUI();
+            break;
+          }
+        }
+
+        // 若正在满电溢出，生成金色能量气泡粒子
+        const curSlot = getSlotIndex(state.tMin);
+        if (state.phase === 'running' && isSunlit(curSlot) && state.energy >= E_MAX - 0.01 && getNetPower(curSlot) > 0) {
+          if (Math.random() < 0.45) {
+            const satPos = getSatelliteCanvasPos();
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 22 + Math.random() * 28;
+            state.spillParticles.push({
+              x: satPos.x,
+              y: satPos.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              life: 0,
+              maxLife: 0.75 + Math.random() * 0.45
+            });
+          }
+        }
+
+        updateSchedulerUI();
+        updateHUD();
+      }
+
+      /* =========================================================
+         7. Canvas 绘图（高 DPI 适配）
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const oRect = orbitStage.getBoundingClientRect();
+        orbitCanvas.width = Math.max(1, Math.floor(oRect.width * dpr));
+        orbitCanvas.height = Math.max(1, Math.floor(oRect.height * dpr));
+        oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cRect = chartWrap.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(cRect.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(cRect.height * dpr));
+        cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(resizeCanvases);
+        ro.observe(orbitStage);
+        ro.observe(chartWrap);
+      }
+      window.addEventListener('resize', resizeCanvases);
+
+      // 将轨道时间 tMin (0..96) 映射到画布角度：
+      // 太阳在左侧，地影锥在右侧 (-67.5° 到 +67.5° 共 135° = 3/8 圈)
+      // 第 1 段起始于 +67.5°（右下方出地影瞬间），顺时针绕过左侧日照区（225° = 5/8 圈），
+      // 在 -67.5°（右上方）进入地影区（第 6-8 段）
+      function tMinToAngle(tMin) {
+        const startRad = (67.5 * Math.PI) / 180;
+        return startRad + (tMin / ORBIT_MIN) * Math.PI * 2;
+      }
+
+      function getOrbitMetrics() {
+        const w = orbitStage.clientWidth;
+        const h = orbitStage.clientHeight;
+        const cx = w * 0.5;
+        const cy = h * 0.53;
+        const rOrbit = Math.min(w * 0.34, h * 0.37);
+        const rEarth = rOrbit * 0.44;
+        return { w, h, cx, cy, rOrbit, rEarth };
+      }
+
+      function getSatelliteCanvasPos() {
+        const { cx, cy, rOrbit } = getOrbitMetrics();
+        const ang = tMinToAngle(state.tMin);
+        return {
+          x: cx + Math.cos(ang) * rOrbit,
+          y: cy + Math.sin(ang) * rOrbit,
+          ang
+        };
+      }
+
+      function drawOrbitCanvas() {
+        const { w, h, cx, cy, rOrbit, rEarth } = getOrbitMetrics();
+        const ctx = oCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 深空星点
+        stars.forEach(s => {
+          const a = 0.2 + 0.35 * Math.sin(state.clock * 1.4 + s.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 2. 左侧平行淡金色太阳光线
+        ctx.save();
+        const sunGrad = ctx.createLinearGradient(0, cy, cx - rEarth, cy);
+        sunGrad.addColorStop(0, 'rgba(251, 191, 36, 0.22)');
+        sunGrad.addColorStop(1, 'rgba(251, 191, 36, 0.0)');
+        ctx.fillStyle = sunGrad;
+        ctx.fillRect(0, 0, cx, h);
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 10]);
+        ctx.lineDashOffset = -state.clock * 28;
+        for (let i = -3; i <= 3; i++) {
+          const ry = cy + i * (rOrbit * 0.38);
+          ctx.beginPath();
+          ctx.moveTo(12, ry);
+          ctx.lineTo(cx - rEarth * 0.85, ry);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. 右侧清晰地影锥 (Umbra, -67.5° 到 +67.5°)
+        ctx.save();
+        const umbraGrad = ctx.createLinearGradient(cx, cy, w, cy);
+        umbraGrad.addColorStop(0, 'rgba(2, 6, 23, 0.82)');
+        umbraGrad.addColorStop(1, 'rgba(15, 23, 42, 0.48)');
+        ctx.fillStyle = umbraGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - rEarth * 0.98);
+        ctx.lineTo(w, cy - rEarth * 1.15);
+        ctx.lineTo(w, cy + rEarth * 1.15);
+        ctx.lineTo(cx, cy + rEarth * 0.98);
+        ctx.closePath();
+        ctx.fill();
+
+        // 标注日照区与地影区
+        ctx.font = '700 11.5px "Inter", sans-serif';
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.textAlign = 'left';
+        ctx.fillText('☀ 日照区 135 W', 16, h - 16);
+
+        ctx.fillStyle = 'rgba(165, 180, 252, 0.85)';
+        ctx.textAlign = 'right';
+        ctx.fillText('☾ 地影区 0 W', w - 16, h - 16);
+        ctx.restore();
+
+        // 4. 8 段环形时间槽弧线与段号
+        for (let i = 0; i < SLOT_COUNT; i++) {
+          const a0 = tMinToAngle(i * SLOT_MIN) + 0.03;
+          const a1 = tMinToAngle((i + 1) * SLOT_MIN) - 0.03;
+          const sun = isSunlit(i);
+          const comp = state.schedule[i];
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, rOrbit, a0, a1);
+          if (comp) {
+            ctx.strokeStyle = sun ? '#22d3ee' : '#60a5fa';
+            ctx.lineWidth = 6.5;
+            ctx.shadowColor = sun ? '#22d3ee' : '#60a5fa';
+            ctx.shadowBlur = 10;
+          } else {
+            ctx.strokeStyle = sun ? 'rgba(251, 191, 36, 0.32)' : 'rgba(99, 102, 241, 0.35)';
+            ctx.lineWidth = 3.5;
+          }
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+
+          // 段号标签
+          const aMid = (a0 + a1) / 2;
+          const lx = cx + Math.cos(aMid) * (rOrbit + 20);
+          const ly = cy + Math.sin(aMid) * (rOrbit + 20);
+          ctx.save();
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.fillStyle = comp ? '#22d3ee' : (sun ? '#fde68a' : '#94a3b8');
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(comp ? `${i + 1}⚡` : `${i + 1}`, lx, ly);
+          ctx.restore();
+        }
+
+        // 5. 地球（左昼面亮蓝，右夜面深暗 + 大气光晕）
+        ctx.save();
+        const atm = ctx.createRadialGradient(cx, cy, rEarth * 0.9, cx, cy, rEarth * 1.24);
+        atm.addColorStop(0, 'rgba(56, 189, 248, 0.38)');
+        atm.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = atm;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarth * 1.24, 0, Math.PI * 2);
+        ctx.fill();
+
+        const earthGrad = ctx.createLinearGradient(cx - rEarth, cy, cx + rEarth, cy);
+        earthGrad.addColorStop(0, '#38bdf8');
+        earthGrad.addColorStop(0.45, '#1d4ed8');
+        earthGrad.addColorStop(0.55, '#0f172a');
+        earthGrad.addColorStop(1, '#020617');
+        ctx.fillStyle = earthGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarth, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.4)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarth, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+        ctx.textAlign = 'center';
+        ctx.fillText('地球', cx, cy + 4);
+        ctx.restore();
+
+        // 6. 满电溢出金色气泡粒子
+        state.spillParticles.forEach(p => {
+          const alpha = 1 - p.life / p.maxLife;
+          ctx.fillStyle = `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 7. 卫星本体
+        const sat = getSatelliteCanvasPos();
+        const slotIdx = getSlotIndex(state.tMin);
+        const sun = isSunlit(slotIdx);
+        const comp = state.schedule[slotIdx] && state.phase === 'running';
+        const isBlackout = state.phase === 'blackout';
+        const isSpilling = state.phase === 'running' && sun && state.energy >= E_MAX - 0.01 && getNetPower(slotIdx) > 0;
+
+        ctx.save();
+        ctx.translate(sat.x, sat.y);
+
+        // 计算脉冲光环
+        if (comp && !isBlackout) {
+          const pr = 16 + ((state.clock * 24) % 14);
+          const pa = 1 - ((state.clock * 24) % 14) / 14;
+          ctx.strokeStyle = `rgba(34, 211, 238, ${(pa * 0.75).toFixed(2)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 断电红光闪烁
+        if (isBlackout) {
+          const blink = 0.45 + 0.45 * Math.sin(state.clock * 12);
+          ctx.strokeStyle = `rgba(239, 68, 68, ${blink.toFixed(2)})`;
+          ctx.fillStyle = `rgba(239, 68, 68, ${(blink * 0.25).toFixed(2)})`;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // 旋转卫星贴合轨道切线
+        ctx.rotate(sat.ang + Math.PI / 2);
+
+        // 太阳能帆板（日照亮金，地影暗灰）
+        ctx.fillStyle = isBlackout ? '#334155' : (sun ? '#f59e0b' : '#475569');
+        ctx.strokeStyle = isBlackout ? '#64748b' : (sun ? '#fef08a' : '#64748b');
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(-20, -4, 12, 8);
+        ctx.strokeRect(-20, -4, 12, 8);
+        ctx.fillRect(8, -4, 12, 8);
+        ctx.strokeRect(8, -4, 12, 8);
+
+        // 卫星核心舱体
+        ctx.fillStyle = isBlackout ? '#1e293b' : (comp ? '#0891b2' : '#e2e8f0');
+        ctx.strokeStyle = isBlackout ? '#ef4444' : '#ffffff';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-7, -7, 14, 14, 3);
+        ctx.fill();
         ctx.stroke();
         ctx.restore();
+
+        // 卫星旁浮标提示（溢出 / 断电黑屏）
+        if (isBlackout) {
+          ctx.save();
+          const bw = 112;
+          const bx = Math.max(12, Math.min(w - bw - 12, sat.x - bw / 2));
+          const by = Math.max(46, sat.y - 42);
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.94)';
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, 24, 999);
+          ctx.fill();
+          ctx.font = '700 11.5px "Inter", sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡ 断电黑屏', bx + bw / 2, by + 16);
+          ctx.restore();
+        } else if (isSpilling) {
+          ctx.save();
+          const sw = 148;
+          const sx = Math.max(12, Math.min(w - sw - 12, sat.x - sw / 2));
+          const sy = Math.max(48, sat.y - 38);
+          ctx.fillStyle = 'rgba(180, 83, 9, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(sx, sy, sw, 22, 999);
+          ctx.fill();
+          ctx.font = '700 10.5px "Inter", sans-serif';
+          ctx.fillStyle = '#fef3c7';
+          ctx.textAlign = 'center';
+          ctx.fillText('满电溢出！多发的电存不住', sx + sw / 2, sy + 14.5);
+          ctx.restore();
+        }
       }
 
-      // Active curve
-      if (state.curve.length > 1) {
-        ctx.strokeStyle = state.phase === "failed" ? "#ef4444" : "#10b981";
-        ctx.lineWidth = 2.8;
+      /* =========================================================
+         8. 实时电量曲线与残影对比 Canvas
+         ========================================================= */
+      function drawChartCanvas() {
+        const w = chartWrap.clientWidth;
+        const h = chartWrap.clientHeight;
+        const ctx = cCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 42;
+        const padR = 14;
+        const padT = 18;
+        const padB = 24;
+        const pw = Math.max(10, w - padL - padR);
+        const ph = Math.max(10, h - padT - padB);
+
+        const xOf = (t) => padL + (t / ORBIT_MIN) * pw;
+        const yOf = (e) => padT + (1 - e / E_MAX) * ph;
+
+        // 1. 8 个时间段背景竖条（1-5 淡暖日照，6-8 深蓝地影）
+        for (let i = 0; i < SLOT_COUNT; i++) {
+          const x0 = xOf(i * SLOT_MIN);
+          const x1 = xOf((i + 1) * SLOT_MIN);
+          const sun = isSunlit(i);
+          ctx.fillStyle = sun
+            ? (i % 2 === 0 ? 'rgba(251, 191, 36, 0.08)' : 'rgba(251, 191, 36, 0.04)')
+            : (i % 2 === 0 ? 'rgba(30, 41, 59, 0.55)' : 'rgba(15, 23, 42, 0.65)');
+          ctx.fillRect(x0, padT, x1 - x0, ph);
+
+          // 排班了计算的段在底部画一条细青线标记
+          if (state.schedule[i]) {
+            ctx.fillStyle = sun ? 'rgba(34, 211, 238, 0.55)' : 'rgba(96, 165, 250, 0.55)';
+            ctx.fillRect(x0 + 2, padT + ph - 3, x1 - x0 - 4, 3);
+          }
+
+          // 段号标签
+          ctx.font = '600 10px ui-monospace, monospace';
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText(`#${i + 1}`, (x0 + x1) / 2, padT + ph + 15);
+        }
+
+        // 2. 顶部 32 Wh 满电上限线 & 底部 0 Wh 断电红线
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        state.curve.forEach((pt, idx) => {
-          const xx = xOfM(pt.min), yy = yOfE(pt.soc);
-          if (idx === 0) ctx.moveTo(xx, yy);
-          else ctx.lineTo(xx, yy);
-        });
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(w - padR, padT);
         ctx.stroke();
 
-        const last = state.curve[state.curve.length - 1];
-        ctx.fillStyle = state.phase === "failed" ? "#ef4444" : "#34d399";
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)';
         ctx.beginPath();
-        ctx.arc(xOfM(last.min), yOfE(last.soc), 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+        ctx.moveTo(padL, padT + ph);
+        ctx.lineTo(w - padR, padT + ph);
+        ctx.stroke();
+        ctx.restore();
 
-    runBtn.addEventListener("click", startRun);
-    resetBtn.addEventListener("click", resetAll);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
-        e.preventDefault();
-        startRun();
-      } else if (e.key === "r" || e.key === "R") {
-        resetAll();
-      }
-    });
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('32Wh', padL - 6, padT + 4);
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('16Wh', padL - 6, yOf(16) + 4);
+        ctx.fillStyle = '#f87171';
+        ctx.fillText('0Wh', padL - 6, padT + ph + 4);
 
-    renderSlotButtons();
-    updateTelemetry();
-    draw();
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+        ctx.fillText('32 Wh 电池上限（满电溢出线）', padL + 6, padT - 5);
+
+        // 3. 上一次运行残影虚线
+        if (state.prevCurve && state.prevCurve.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = state.prevFailed ? 'rgba(248, 113, 113, 0.45)' : 'rgba(52, 211, 153, 0.45)';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          state.prevCurve.forEach((pt, idx) => {
+            const px = xOf(pt.t);
+            const py = yOf(pt.e);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. 本次满电溢出顶部琥珀光晕
+        if (state.curve.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+          ctx.lineWidth = 4;
+          for (let i = 1; i < state.curve.length; i++) {
+            if (state.curve[i].spill) {
+              ctx.beginPath();
+              ctx.moveTo(xOf(state.curve[i - 1].t), padT);
+              ctx.lineTo(xOf(state.curve[i].t), padT);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // 本次电量折线
+          ctx.save();
+          ctx.strokeStyle = state.phase === 'blackout' ? '#f87171' : '#34d399';
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          state.curve.forEach((pt, idx) => {
+            const px = xOf(pt.t);
+            const py = yOf(pt.e);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+
+          // 当前点圆标
+          const last = state.curve[state.curve.length - 1];
+          const lx = xOf(last.t);
+          const ly = yOf(last.e);
+          ctx.fillStyle = state.phase === 'blackout' ? '#ef4444' : '#34d399';
+          ctx.beginPath();
+          ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+      }
+
+      /* =========================================================
+         9. 事件绑定与主动画循环
+         ========================================================= */
+      btnRun.addEventListener('click', handleRunClick);
+      btnTopReset.addEventListener('click', fullReset);
+      btnRestoreDefault.addEventListener('click', fullReset);
+
+      btnSpeed.addEventListener('click', () => {
+        state.speedMult = state.speedMult === 1 ? 2 : 1;
+        btnSpeed.textContent = `${state.speedMult}×`;
+        btnSpeed.classList.toggle('fast', state.speedMult === 2);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SUMMARY') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          handleRunClick();
+        } else if (e.key === 'r' || e.key === 'R') {
+          fullReset();
+        }
+      });
+
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepSimulation(dt);
+        drawOrbitCanvas();
+        drawChartCanvas();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        buildSlotButtons();
+        resizeCanvases();
+        fullReset();
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>

@@ -1,490 +1,1452 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="03">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 03 · 把垃圾扔进太阳，比飞出太阳系还难 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 03：把垃圾扔进太阳，比飞出太阳系还难</title>
+  <style>
+    /* =========================================================
+       航天反直觉实验室 · 统一设计系统 (Light Instrument Lab)
+       ========================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --space-bg: #0b1120;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       统一顶部导航栏
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .lab-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-exp {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .pill-topic {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    /* 顶部温和提示条（单页预览点击返回首页时显示） */
+    .toast-bar {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--text-primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       主容器与标题
+       ========================================================= */
+    .page-container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 18px auto 40px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================
+       主体两栏响应式布局（左画布 + 右 360px 控制面板）
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    /* 左侧深空画布卡片 */
+    .canvas-card {
+      position: relative;
+      background: var(--space-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      min-height: 520px;
+      display: flex;
+    }
+
+    canvas#sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 画布顶部精简图例 */
+    .canvas-legend {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .legend-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* 画布右下角缩放与时间倍率角标 */
+    .canvas-corner {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .corner-badge {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    /* 右侧白色仪表控制面板 */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 发射方向控制区 */
+    .control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .control-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .angle-readout {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--amber-dark);
+    }
+
+    .angle-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.08);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .preset-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-launch {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--blue);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+      transition: all 0.15s ease;
+    }
+
+    .btn-launch:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-launch.running {
+      background: var(--text-primary);
+      box-shadow: none;
+    }
+
+    .btn-launch.success {
+      background: var(--emerald-dark);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+
+    .btn-reset {
+      padding: 12px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-reset:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* 2x2 遥测卡片网格 */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .metric-value.escape { color: var(--emerald-dark); }
+    .metric-value.danger { color: var(--red-dark); }
+    .metric-value.amber  { color: var(--amber-dark); }
+
+    /* 三拍动态破案卡片 */
+    .verdict-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .verdict-card.state-fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      border-left-color: var(--red);
+    }
+
+    .verdict-card.state-warn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      border-left-color: var(--amber);
+    }
+
+    .verdict-card.state-success {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      border-left-color: var(--emerald);
+    }
+
+    .verdict-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .verdict-card.state-fail .verdict-title { color: var(--red-dark); }
+    .verdict-card.state-warn .verdict-title { color: var(--amber-dark); }
+    .verdict-card.state-success .verdict-title { color: var(--emerald-dark); }
+
+    .verdict-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       底部折叠科普抽屉（默认收起）
+       ========================================================= */
+    details.science-drawer {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    details.science-drawer summary {
+      list-style: none;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.science-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.science-drawer summary:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .drawer-arrow {
+      font-size: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    details.science-drawer[open] .drawer-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-grid {
+      padding: 4px 18px 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .fact-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+
+    .fact-box h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 5px;
+    }
+
+    .fact-box p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .canvas-card {
+        min-height: 400px;
+        aspect-ratio: 1 / 1;
+      }
+      .drawer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
+  <!-- 顶部温和提示条 -->
+  <div class="toast-bar" id="toast-bar">整套实验汇总后将回到首页卡片墙</div>
 
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot" id="live-dot"></span>
-            <span>太阳系日心轨道仿真（地球公转 29.8 km/s）</span>
-          </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>地球公转方向</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#fbbf24"></span>推进器 Δv 矢量</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>逃逸太阳系</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>绕日未落入</span>
-          </div>
+  <!-- 统一顶部导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-left">
+        <a href="../index.html" class="back-btn" id="back-home-btn">← 返回实验室首页</a>
+        <div class="lab-name">
+          <span class="lab-dot"></span>
+          <span>航天反直觉实验室</span>
+        </div>
+      </div>
+      <div class="nav-right">
+        <span class="pill-exp">实验 03 / 08</span>
+        <span class="pill-topic">公转速度 · 角动量守恒</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主实验区 -->
+  <main class="page-container">
+    <section class="hero-header">
+      <h1 class="hero-title">把垃圾扔进太阳，比飞出太阳系还难</h1>
+      <p class="hero-subtitle">你只有 <strong>15.0 km/s</strong> 的固定燃料预算。拖动发射方向，看看瞄准太阳直推会发生什么。</p>
+    </section>
+
+    <section class="workspace">
+      <!-- 左侧深空画布 -->
+      <div class="canvas-card">
+        <div class="lab-plot" id="canvas-card"><canvas id="sim-canvas"></canvas></div>
+
+        <!-- 顶部精简角标图例 -->
+        <div class="canvas-legend">
+          <span class="legend-chip"><span class="legend-dot" style="background:#38bdf8"></span>地球公转 29.8 km/s</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#f59e0b"></span>推力 15.0 km/s</span>
+          <span class="legend-chip"><span class="legend-dot" style="background:#10b981"></span>合速度 / 逃逸轨</span>
         </div>
 
-        <div class="canvas-wrap">
-          <canvas id="sim-canvas"></canvas>
+        <!-- 右下角缩放与时间倍率 -->
+        <div class="canvas-corner">
+          <span class="corner-badge" id="corner-scale">视野: 2.55 AU</span>
+          <span class="corner-badge" id="corner-time">待发射 · 1×</span>
         </div>
+      </div>
 
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">出发合速度</div>
-            <div class="tele-val accent" id="t-v0">33.3 km/s</div>
+      <!-- 右侧白色仪表控制面板 -->
+      <aside class="control-panel">
+        <div class="card">
+          <div class="control-head">
+            <span class="control-label">发射推力方向 (α)</span>
+            <span class="angle-readout mono" id="angle-readout">0°</span>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">当前距太阳</div>
-            <div class="tele-val" id="t-dist">1.00 AU</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">最近距太阳（近日点）</div>
-            <div class="tele-val warn" id="t-peri">1.00 AU</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">太阳系逃逸线</div>
-            <div class="tele-val" id="t-esc">42.1 km/s</div>
-          </div>
-        </div>
-      </section>
+          <div class="angle-desc" id="angle-desc">正对太阳直推（默认直觉）</div>
 
-      <aside class="card panel-card">
-        <div>
-          <div class="panel-kicker">展区二 · 怎么在太空「去」</div>
-          <h1 class="panel-heading">把垃圾扔进太阳，比飞出太阳系还难</h1>
-          <p class="panel-lead">
-            你拥有一枚固定提供 <strong>15.0 km/s</strong> 超强速度增量的垃圾舱。选一个发射方向，先试试把它扔进太阳烧掉，再看看往哪个方向反而能永久甩出太阳系！
-          </p>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <div class="control-label-line">
-              <span>发射方向（0° = 正对太阳）</span>
-              <span class="control-num" id="ang-readout">0°（正对太阳发射）</span>
-            </div>
-            <input type="range" id="ang-slider" min="-90" max="90" step="5" value="0" />
-            <div class="range-ticks">
-              <span>-90° 逆公转刹车</span>
-              <span>0° 正对太阳</span>
-              <span>+90° 顺公转加速</span>
-            </div>
+          <input id="alpha-slider" type="range" min="-90" max="90" step="1" value="0" aria-label="发射方向角度" />
+          <div class="slider-ticks mono">
+            <span>-90° 逆公转</span>
+            <span>0° 指太阳</span>
+            <span>+90° 顺公转</span>
           </div>
 
           <div class="preset-row">
-            <button class="preset-btn active" data-ang="0">0° 正对太阳</button>
-            <button class="preset-btn" data-ang="-90">-90° 逆公转刹车</button>
-            <button class="preset-btn" id="hint-preset" data-ang="90">+90° 顺公转甩出</button>
+            <button class="preset-btn" data-alpha="-90" type="button">逆着公转 -90°</button>
+            <button class="preset-btn active" data-alpha="0" type="button">正对太阳 0°</button>
+            <button class="preset-btn" data-alpha="90" type="button">顺着公转 +90°</button>
           </div>
 
-          <div class="btn-row">
-            <button class="btn btn-primary" id="launch-btn" type="button">
-              发射垃圾舱 <span class="kbd-hint">Space</span>
-            </button>
-            <button class="btn btn-ghost" id="reset-btn" type="button">
-              清空重置 <span class="kbd-hint">R</span>
-            </button>
+          <div class="action-row">
+            <button id="launch-btn" class="btn-launch" type="button">发射垃圾舱 (空格)</button>
+            <button id="reset-btn" class="btn-reset" type="button">清除残影</button>
           </div>
         </div>
 
-        <div class="feedback-box info" id="feedback-box">
-          <strong>先按直觉瞄准太阳发射</strong>
-          默认方向为 <strong>0° 正对太阳</strong>。直接按 <strong>Space</strong>，看看带着地球公转惯性的垃圾舱会不会乖乖掉进太阳。
+        <!-- 2x2 遥测读数卡片 -->
+        <div class="card" style="padding:14px;">
+          <div class="telemetry-grid">
+            <div class="metric-card">
+              <div class="metric-label">初始合速度</div>
+              <div class="metric-value mono" id="m-vinit">33.3 km/s</div>
+              <div class="metric-sub mono" id="m-vesc-cmp">逃逸线 42.1 km/s</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">距太阳最近距离</div>
+              <div class="metric-value mono" id="m-minr">1.00 AU</div>
+              <div class="metric-sub mono" id="m-minr-km">14,960 万公里</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">剩余燃料预算</div>
+              <div class="metric-value mono" id="m-fuel">15.0 km/s</div>
+              <div class="metric-sub">单次瞬时脉冲</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">轨道结局状态</div>
+              <div class="metric-value" id="m-status" style="font-size:15px;">待发射</div>
+              <div class="metric-sub mono" id="m-energy">比能 ε = -0.37</div>
+            </div>
+          </div>
         </div>
 
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 你天生带着 29.8 km/s 的横移速度。</strong>地球正以每秒近 30 公里的恐怖速度绕太阳狂奔，地球上发射的一切飞船都继承了这份巨大的公转角动量。正对着太阳发射根本消不掉侧向速度，只会拐弯从太阳旁边滑过去。</p>
-            <p><strong>2. 砸进太阳 vs 逃出太阳系，谁更省油？</strong>想垂直掉进太阳，必须逆着地球公转把 <strong>29.8 km/s</strong> 几乎完全刹停；而在 1 AU 处的太阳系逃逸速度只有 √2 × 29.8 = <strong>42.1 km/s</strong>，顺着地球公转再补 <strong>12.3 km/s</strong> 就能永久飞出太阳系！</p>
-            <div class="formula-chip">Δv_太阳 ≈ 29.8 km/s　≫　Δv_逃逸 = (√2 - 1) × 29.8 ≈ 12.3 km/s</div>
-            <p><strong>真实航天案例：</strong>NASA 的<strong>帕克太阳探测器</strong>为了逼近太阳日冕，动用了重型火箭并借助<strong>7 次金星引力弹弓</strong>持续“踩刹车”甩掉角动量，耗时数年才逐渐贴近太阳；相比之下，新视野号飞往冥王星与太阳系外围反而轻松得多。</p>
+        <!-- 三拍动态破案卡片 -->
+        <div class="verdict-card" id="verdict-card">
+          <div class="verdict-title" id="verdict-title">瞄准太阳，直接发射！</div>
+          <div class="verdict-body" id="verdict-body">
+            太阳就在正上方，引力无比巨大。直接按空格键把垃圾舱往太阳推，看看它能不能掉进去烧毁。
+          </div>
+        </div>
+
+        <details class="science-drawer">
+          <summary>
+            <span>想看背后的物理公式与真实航天案例？</span>
+            <span class="drawer-arrow">▼</span>
+          </summary>
+          <div class="drawer-grid">
+            <div class="fact-box">
+              <h4>1. 逃逸只需 12.3 km/s，撞日需要 29.8 km/s</h4>
+              <p>地球正以 <span class="mono">v_E ≈ 29.8 km/s</span> 绕太阳狂奔。顺着公转加速到太阳系逃逸速度 <span class="mono">√2·v_E ≈ 42.1 km/s</span>，只需补足 <span class="mono">Δv = (√2 − 1)v_E ≈ 12.3 km/s</span>；而想直坠太阳，必须把 <span class="mono">29.8 km/s</span> 的横向公转速度几乎全部刹停——飞出太阳系比掉进太阳便宜两倍多！</p>
+            </div>
+            <div class="fact-box">
+              <h4>2. 帕克太阳探测器的“7 次金星刹车”</h4>
+              <p>NASA 的帕克太阳探测器（Parker Solar Probe）是目前人类最接近太阳的航天器。即便用重型火箭发射，它也无法直接掉进太阳，只能花数年时间借道金星完成 7 次引力弹弓“借力刹车”，一点点卸掉地球带给它的角动量。</p>
+            </div>
+            <div class="fact-box">
+              <h4>3. 旅行者号与新视野号为什么顺风而行？</h4>
+              <p>旅行者 1/2 号与新视野号飞往太阳系边缘时，都选择顺着地球公转方向发射，把地球白送的 29.8 km/s 横向速度吃干抹净，再配合木星引力弹弓，轻松达到比轨道能量 <span class="mono">ε &gt; 0</span>，永久离开太阳系。</p>
+            </div>
           </div>
         </details>
       </aside>
-    </div>
+    </section>
   </main>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("03");
+    (function () {
+      'use strict';
 
-    // Units: AU and Years. GM_sun = 4 * pi^2 AU^3 / yr^2
-    const GM = 4 * Math.PI * Math.PI;
-    const VE_KMS = 29.78;
-    const VESC_KMS = Math.SQRT2 * VE_KMS; // 42.12 km/s
-    const DV_KMS = 15.0;
-    const KMS_TO_AU_YR = (2 * Math.PI) / VE_KMS;
+      /* =========================================================
+         1. 核心物理常数与 2D RK4 数值积分引擎
+         无量纲单位：GM = 1, r0 = 1.0 AU, v0 = 1.0 (29.78 km/s)
+         画布坐标系 y 向下：太阳在 (0, 0)，地球初始在 6 点钟 (0, +1.0)
+         逆时针公转 -> 地球初始速度 (+1.0, 0) 向右
+         ========================================================= */
+      const GM = 1.0;
+      const V_EARTH_KMS = 29.78;
+      const V_ESC_KMS = Math.SQRT2 * V_EARTH_KMS; // 42.115 km/s
+      const DV_BUDGET_KMS = 15.0;
+      const DV_NORM = DV_BUDGET_KMS / V_EARTH_KMS; // ~0.50369
+      const AU_TO_WANKM = 14959.787; // 1 AU = 14960 万公里
+      const ESCAPE_BOUNDARY_AU = 2.35;
+      const VIEW_RADIUS_AU = 2.55;
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(140, 303);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
-
-    const angSlider = document.getElementById("ang-slider");
-    const angReadout = document.getElementById("ang-readout");
-    const launchBtn = document.getElementById("launch-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
-    const hintPreset = document.getElementById("hint-preset");
-    const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
-
-    const tV0 = document.getElementById("t-v0");
-    const tDist = document.getElementById("t-dist");
-    const tPeri = document.getElementById("t-peri");
-    const tEsc = document.getElementById("t-esc");
-
-    let state = {
-      phase: "idle", // idle, running, escaped, trapped
-      angDeg: 0,
-      lastAng: 0,
-      tYr: 0,
-      x: 1.0,
-      y: 0.0,
-      vx: 0.0,
-      vy: 2 * Math.PI,
-      earthAng: 0,
-      minR: 1.0,
-      v0Kms: Math.hypot(DV_KMS, VE_KMS),
-      trail: [],
-      ghosts: [],
-      rafId: null
-    };
-
-    function calcInitVel(deg) {
-      // Earth at (1, 0), orbiting CCW: v_earth = (0, +VE_KMS)
-      // deg = 0 -> straight toward sun (-1, 0)
-      // deg = +90 -> prograde (0, +1)
-      // deg = -90 -> retrograde (0, -1)
-      const rad = (deg * Math.PI) / 180;
-      const dvx = -DV_KMS * Math.cos(rad);
-      const dvy = DV_KMS * Math.sin(rad);
-      const vxKms = dvx;
-      const vyKms = VE_KMS + dvy;
-      return {
-        vxKms,
-        vyKms,
-        vTotal: Math.hypot(vxKms, vyKms),
-        vx: vxKms * KMS_TO_AU_YR,
-        vy: vyKms * KMS_TO_AU_YR
-      };
-    }
-
-    function angLabel(deg) {
-      if (deg === 0) return "0°（正对太阳发射）";
-      if (deg === -90) return "-90°（逆着地球公转刹车）";
-      if (deg === 90) return "+90°（顺着地球公转甩出）";
-      return `${deg > 0 ? "+" : ""}${deg}°`;
-    }
-
-    function setAng(deg) {
-      state.angDeg = Math.max(-90, Math.min(90, Number(deg)));
-      angSlider.value = state.angDeg;
-      angReadout.textContent = angLabel(state.angDeg);
-      presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.ang) === state.angDeg));
-      const iv = calcInitVel(state.angDeg);
-      tV0.textContent = `${iv.vTotal.toFixed(1)} km/s`;
-      tV0.className = "tele-val " + (iv.vTotal >= VESC_KMS ? "ok" : "accent");
-      if (state.phase === "idle") draw();
-    }
-
-    angSlider.addEventListener("input", () => setAng(angSlider.value));
-    presetBtns.forEach((b) => {
-      b.addEventListener("click", () => {
-        setAng(Number(b.dataset.ang));
-        if (state.phase !== "idle") startRun();
-      });
-    });
-
-    function rk4Step(dt) {
-      const acc = (px, py) => {
-        const rr = Math.hypot(px, py);
-        const g = -GM / (rr * rr * rr);
-        return [g * px, g * py];
-      };
-      const { x, y, vx, vy } = state;
-      const [a1x, a1y] = acc(x, y);
-      const [a2x, a2y] = acc(x + 0.5 * dt * vx, y + 0.5 * dt * vy);
-      const k2vx = vx + 0.5 * dt * a1x, k2vy = vy + 0.5 * dt * a1y;
-      const [a3x, a3y] = acc(x + 0.5 * dt * k2vx, y + 0.5 * dt * k2vy);
-      const k3vx = vx + 0.5 * dt * a2x, k3vy = vy + 0.5 * dt * a2y;
-      const [a4x, a4y] = acc(x + dt * k3vx, y + dt * k3vy);
-      const k4vx = vx + dt * a3x, k4vy = vy + dt * a3y;
-
-      state.x += (dt / 6) * (vx + 2 * k2vx + 2 * k3vx + k4vx);
-      state.y += (dt / 6) * (vy + 2 * k2vy + 2 * k3vy + k4vy);
-      state.vx += (dt / 6) * (a1x + 2 * a2x + 2 * a3x + a4x);
-      state.vy += (dt / 6) * (a1y + 2 * a2y + 2 * a3y + a4y);
-    }
-
-    function updateTelemetry() {
-      const r = Math.hypot(state.x, state.y);
-      tDist.textContent = `${r.toFixed(2)} AU`;
-      tPeri.textContent = `${state.minR.toFixed(2)} AU`;
-      tPeri.className = "tele-val " + (state.minR < 0.25 ? "warn" : "");
-      tEsc.textContent = `${VESC_KMS.toFixed(1)} km/s`;
-    }
-
-    function startRun() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      if (state.trail.length > 8) {
-        state.ghosts.push({
-          pts: state.trail.slice(),
-          escaped: state.phase === "escaped"
-        });
-        if (state.ghosts.length > 4) state.ghosts.shift();
-      }
-      const iv = calcInitVel(state.angDeg);
-      state.lastAng = state.angDeg;
-      state.phase = "running";
-      state.tYr = 0;
-      state.x = 1.0;
-      state.y = 0.0;
-      state.vx = iv.vx;
-      state.vy = iv.vy;
-      state.v0Kms = iv.vTotal;
-      state.earthAng = 0;
-      state.minR = 1.0;
-      state.trail = [{ x: 1.0, y: 0.0 }];
-      liveDot.classList.add("running");
-      launchBtn.textContent = "重新发射";
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>发射合速度 ${iv.vTotal.toFixed(1)} km/s</strong>观察垃圾舱在地球 29.8 km/s 公转惯性叠加后的真实轨迹……`;
-      loop();
-    }
-
-    function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "idle";
-      state.tYr = 0;
-      state.x = 1.0;
-      state.y = 0.0;
-      state.earthAng = 0;
-      state.minR = 1.0;
-      state.trail = [];
-      state.ghosts = [];
-      liveDot.classList.remove("running");
-      hintPreset.classList.remove("highlight");
-      setAng(0);
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>先按直觉瞄准太阳发射</strong>默认方向为 <strong>0° 正对太阳</strong>。直接按 <strong>Space</strong>，看看带着地球公转惯性的垃圾舱会不会乖乖掉进太阳。`;
-      updateTelemetry();
-      draw();
-    }
-
-    function finishRun(escaped) {
-      liveDot.classList.remove("running");
-      if (escaped) {
-        state.phase = "escaped";
-        LabCore.markComplete("03");
-        hintPreset.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>成功甩出太阳系！合速度 ${state.v0Kms.toFixed(1)} km/s > 42.1 km/s 逃逸线</strong>
-          同样是 15 km/s 燃料，根本砸不进近在咫尺的太阳，但顺着地球公转一推，就直接挣脱太阳引力永久飞入星际空间！
-          <div>${LabCore.nextLinkHtml("03")}</div>
-        `;
-      } else {
-        state.phase = "trapped";
-        hintPreset.classList.add("highlight");
-        if (Math.abs(state.lastAng) <= 25) {
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>擦肩而过！最近只飞到 ${state.minR.toFixed(2)} AU，根本砸不进太阳</strong>
-            因为地球正以 29.8 km/s 侧向狂奔，正对太阳发射消不掉侧向速度，垃圾舱只会绕太阳画椭圆。试试 <strong>-90° 逆公转刹车</strong>，或者直接 <strong>+90° 顺公转甩出太阳系</strong>！`;
-        } else if (state.lastAng < -25) {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>哪怕全力逆公转刹车，最近也只到 ${state.minR.toFixed(2)} AU（仍掉不进太阳）</strong>
-            要彻底停下地球 29.8 km/s 的公转需要近 30 km/s 燃料，15 km/s 远远不够！现在改点 <strong>+90° 顺公转甩出</strong>，看看同样燃料能飞去哪！`;
-        } else {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>合速度 ${state.v0Kms.toFixed(1)} km/s 还差一点点突破 42.1 km/s 逃逸线</strong>
-            把发射方向再贴近 <strong>+90° 顺公转方向</strong>，就能借满地球的公转东风一举冲出太阳系！`;
-        }
-      }
-      updateTelemetry();
-      draw();
-    }
-
-    function loop() {
-      const subSteps = 10;
-      const dt = 0.0014; // years per substep
-      for (let i = 0; i < subSteps; i++) {
-        rk4Step(dt);
-        state.tYr += dt;
-        state.earthAng = 2 * Math.PI * state.tYr;
-        const r = Math.hypot(state.x, state.y);
-        if (r < state.minR) state.minR = r;
-        const specificE = 0.5 * (state.vx * state.vx + state.vy * state.vy) - GM / r;
-        if (specificE > 0 && r > 2.35) {
-          state.trail.push({ x: state.x, y: state.y });
-          finishRun(true);
-          return;
-        }
-        if (state.tYr > 1.35) {
-          state.trail.push({ x: state.x, y: state.y });
-          finishRun(false);
-          return;
-        }
-      }
-      state.trail.push({ x: state.x, y: state.y });
-      updateTelemetry();
-      draw();
-      state.rafId = requestAnimationFrame(loop);
-    }
-
-    function drawArrow(x1, y1, x2, y2, color, label) {
-      const dx = x2 - x1, dy = y2 - y1;
-      if (Math.hypot(dx, dy) < 5) return;
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.fillStyle = color;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-      const ang = Math.atan2(dy, dx);
-      ctx.beginPath();
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
-      ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
-      ctx.closePath();
-      ctx.fill();
-      if (label) {
-        ctx.font = "600 11px sans-serif";
-        ctx.fillText(label, x2 + 6, y2 + 4);
-      }
-      ctx.restore();
-    }
-
-    function draw() {
-      const { width: w, height: h } = view.getSize();
-      LabCore.drawStarfield(ctx, w, h, stars);
-
-      const scale = Math.min(w, h) * 0.21; // 1 AU = 21% of min dim -> 2.3 AU fits nicely
-      const cx = w * 0.46;
-      const cy = h * 0.52;
-      const toScreen = (px, py) => [cx + px * scale, cy - py * scale];
-
-      // Planet orbits: Mercury (0.39), Venus (0.72), Earth (1.0), Mars (1.52)
-      const orbits = [
-        { r: 0.39, name: "水星", color: "rgba(148,163,184,0.22)" },
-        { r: 0.72, name: "金星", color: "rgba(148,163,184,0.22)" },
-        { r: 1.00, name: "地球轨道 (1 AU)", color: "rgba(56,189,248,0.45)" },
-        { r: 1.52, name: "火星", color: "rgba(248,113,113,0.25)" }
+      const PLANET_ORBITS = [
+        { name: '水星 0.39 AU', r: 0.39, color: 'rgba(148, 163, 184, 0.25)' },
+        { name: '金星 0.72 AU', r: 0.72, color: 'rgba(148, 163, 184, 0.25)' },
+        { name: '地球 1.00 AU', r: 1.00, color: 'rgba(56, 189, 248, 0.45)', isEarth: true },
+        { name: '火星 1.52 AU', r: 1.52, color: 'rgba(248, 113, 113, 0.25)' }
       ];
-      orbits.forEach((o) => {
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = o.color;
-        ctx.lineWidth = o.r === 1.0 ? 1.5 : 1;
-        ctx.beginPath();
-        ctx.arc(cx, cy, o.r * scale, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-        ctx.fillStyle = "rgba(148,163,184,0.65)";
-        ctx.font = "10.5px sans-serif";
-        ctx.fillText(o.name, cx + 4, cy + o.r * scale - 4);
-      });
 
-      // Sun
-      const sunGrad = ctx.createRadialGradient(cx, cy, 3, cx, cy, 24);
-      sunGrad.addColorStop(0, "#fef08a");
-      sunGrad.addColorStop(0.45, "#f59e0b");
-      sunGrad.addColorStop(1, "rgba(245, 158, 11, 0)");
-      ctx.fillStyle = sunGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fde047";
-      ctx.beginPath();
-      ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "700 11.5px sans-serif";
-      ctx.fillText("太阳", cx - 12, cy + 23);
-
-      // Ghost trails
-      state.ghosts.forEach((g) => {
-        ctx.save();
-        ctx.strokeStyle = g.escaped ? "rgba(16, 185, 129, 0.35)" : "rgba(248, 113, 113, 0.28)";
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        g.pts.forEach((p, idx) => {
-          const [px, py] = toScreen(p.x, p.y);
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // Active trail
-      if (state.trail.length > 1) {
-        ctx.save();
-        ctx.strokeStyle = state.phase === "escaped" ? "#10b981" : "#f87171";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        state.trail.forEach((p, idx) => {
-          const [px, py] = toScreen(p.x, p.y);
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-        ctx.stroke();
-        ctx.restore();
+      function computeInitialVelocity(alphaDeg) {
+        const rad = (alphaDeg * Math.PI) / 180;
+        const vx = 1.0 + DV_NORM * Math.sin(rad);
+        const vy = -DV_NORM * Math.cos(rad);
+        const vNorm = Math.hypot(vx, vy);
+        const vKms = vNorm * V_EARTH_KMS;
+        const eps = 0.5 * vNorm * vNorm - GM / 1.0;
+        return { vx, vy, vNorm, vKms, eps };
       }
 
-      // Earth
-      const [ex, ey] = toScreen(Math.cos(state.earthAng), Math.sin(state.earthAng));
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#bae6fd";
-      ctx.font = "600 11px sans-serif";
-      ctx.fillText("地球", ex + 9, ey + 4);
-
-      // Launch velocity triangle when idle
-      if (state.phase === "idle") {
-        const [sx, sy] = toScreen(1.0, 0.0);
-        const vScale = 2.2;
-        const iv = calcInitVel(state.angDeg);
-        // Earth velocity vector (upward)
-        drawArrow(sx, sy, sx, sy - VE_KMS * vScale, "#38bdf8", "地球公转 29.8");
-        // Player Δv vector
-        const rad = (state.angDeg * Math.PI) / 180;
-        const dvx = -DV_KMS * Math.cos(rad) * vScale;
-        const dvy = -DV_KMS * Math.sin(rad) * vScale; // canvas y inverted
-        drawArrow(sx, sy, sx + dvx, sy + dvy, "#fbbf24", "Δv 15.0");
-        // Resultant
-        drawArrow(sx, sy, sx + iv.vxKms * vScale, sy - iv.vyKms * vScale, iv.vTotal >= VESC_KMS ? "#10b981" : "#f87171", `合速度 ${iv.vTotal.toFixed(1)}`);
+      function accel(x, y) {
+        const r2 = x * x + y * y;
+        const r = Math.sqrt(r2);
+        const f = -GM / (r2 * r);
+        return { ax: f * x, ay: f * y };
       }
 
-      // Probe dot
-      const [px, py] = toScreen(state.x, state.y);
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+      function rk4Step(s, dt) {
+        const a1 = accel(s.x, s.y);
+        const x2 = s.x + 0.5 * dt * s.vx;
+        const y2 = s.y + 0.5 * dt * s.vy;
+        const vx2 = s.vx + 0.5 * dt * a1.ax;
+        const vy2 = s.vy + 0.5 * dt * a1.ay;
 
-    launchBtn.addEventListener("click", startRun);
-    resetBtn.addEventListener("click", resetAll);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+        const a2 = accel(x2, y2);
+        const x3 = s.x + 0.5 * dt * vx2;
+        const y3 = s.y + 0.5 * dt * vy2;
+        const vx3 = s.vx + 0.5 * dt * a2.ax;
+        const vy3 = s.vy + 0.5 * dt * a2.ay;
+
+        const a3 = accel(x3, y3);
+        const x4 = s.x + dt * vx3;
+        const y4 = s.y + dt * vy3;
+        const vx4 = s.vx + dt * a3.ax;
+        const vy4 = s.vy + dt * a3.ay;
+
+        const a4 = accel(x4, y4);
+        return {
+          x: s.x + (dt / 6) * (s.vx + 2 * vx2 + 2 * vx3 + vx4),
+          y: s.y + (dt / 6) * (s.vy + 2 * vy2 + 2 * vy3 + vy4),
+          vx: s.vx + (dt / 6) * (a1.ax + 2 * a2.ax + 2 * a3.ax + a4.ax),
+          vy: s.vy + (dt / 6) * (a1.ay + 2 * a2.ay + 2 * a3.ay + a4.ay),
+          t: s.t + dt
+        };
+      }
+
+      /* =========================================================
+         2. DOM 引用与状态
+         ========================================================= */
+      const canvasCard = document.getElementById('canvas-card');
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const alphaSlider = document.getElementById('alpha-slider');
+      const angleReadout = document.getElementById('angle-readout');
+      const angleDesc = document.getElementById('angle-desc');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const launchBtn = document.getElementById('launch-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const backHomeBtn = document.getElementById('back-home-btn');
+      const toastBar = document.getElementById('toast-bar');
+      const cornerTime = document.getElementById('corner-time');
+
+      const mVinit = document.getElementById('m-vinit');
+      const mVescCmp = document.getElementById('m-vesc-cmp');
+      const mMinr = document.getElementById('m-minr');
+      const mMinrKm = document.getElementById('m-minr-km');
+      const mFuel = document.getElementById('m-fuel');
+      const mStatus = document.getElementById('m-status');
+      const mEnergy = document.getElementById('m-energy');
+
+      const verdictCard = document.getElementById('verdict-card');
+      const verdictTitle = document.getElementById('verdict-title');
+      const verdictBody = document.getElementById('verdict-body');
+
+      // 深空背景星点
+      const stars = Array.from({ length: 120 }, (_, i) => ({
+        rx: ((Math.sin(i * 19.31) * 43758.5453) % 1 + 1) % 1,
+        ry: ((Math.sin(i * 91.17) * 24634.6345) % 1 + 1) % 1,
+        r: 0.5 + (i % 3) * 0.4,
+        phase: i * 0.8
+      }));
+
+      const sim = {
+        phase: 'idle', // idle | flying | done
+        alpha: 0,      // 默认 0° 正对太阳
+        state: { x: 0, y: 1.0, vx: 1.0, vy: 0, t: 0 },
+        earthT: 0,
+        trail: [],
+        ghosts: [],    // 最多保留 4 条历史残影 [{ alpha, color, points }]
+        minR: 1.0,
+        minPos: { x: 0, y: 1.0 },
+        eps: -0.37,
+        sweepAngle: 0,
+        prevAngle: Math.PI / 2,
+        clock: 0
+      };
+
+      /* =========================================================
+         3. UI 同步与三拍提示逻辑
+         ========================================================= */
+      let toastTimer = null;
+      backHomeBtn.addEventListener('click', (e) => {
+        if (backHomeBtn.getAttribute('href') === '../index.html') return;
+        // 单页独立预览时温和提示
         e.preventDefault();
-        startRun();
-      } else if (e.key === "r" || e.key === "R") {
-        resetAll();
-      }
-    });
+        toastBar.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastBar.classList.remove('show'), 2600);
+      });
 
-    setAng(0);
-    updateTelemetry();
-    draw();
+      function setAlpha(val) {
+        sim.alpha = Math.max(-90, Math.min(90, Math.round(val)));
+        alphaSlider.value = sim.alpha;
+        const sign = sim.alpha > 0 ? '+' : '';
+        angleReadout.textContent = `${sign}${sim.alpha}°`;
+
+        if (sim.alpha === 0) {
+          angleDesc.textContent = '正对太阳直推（默认直觉）';
+        } else if (sim.alpha <= -75) {
+          angleDesc.textContent = '逆着地球公转方向拼命刹车';
+        } else if (sim.alpha < 0) {
+          angleDesc.textContent = '偏向太阳内侧并逆向减速';
+        } else if (sim.alpha >= 75) {
+          angleDesc.textContent = '顺着地球公转方向全力加速';
+        } else {
+          angleDesc.textContent = '顺着公转方向斜向加速';
+        }
+
+        presetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.alpha) === sim.alpha);
+        });
+
+        updatePreLaunchMetrics();
+      }
+
+      function updatePreLaunchMetrics() {
+        const init = computeInitialVelocity(sim.alpha);
+        sim.eps = init.eps;
+
+        mVinit.textContent = `${init.vKms.toFixed(1)} km/s`;
+        if (init.vKms >= V_ESC_KMS) {
+          mVinit.className = 'metric-value mono escape';
+          mVescCmp.textContent = '✓ 已超 42.1 逃逸线';
+        } else {
+          mVinit.className = 'metric-value mono';
+          mVescCmp.textContent = '逃逸线 42.1 km/s';
+        }
+
+        mMinr.textContent = '1.00 AU';
+        mMinrKm.textContent = '14,960 万公里';
+        mFuel.textContent = '15.0 km/s';
+        mStatus.textContent = '待发射';
+        mStatus.className = 'metric-value';
+        mEnergy.textContent = `比能 ε = ${init.eps >= 0 ? '+' : ''}${init.eps.toFixed(2)}`;
+      }
+
+      function setVerdict(type, title, body) {
+        verdictCard.className = 'verdict-card';
+        if (type) verdictCard.classList.add(`state-${type}`);
+        verdictTitle.textContent = title;
+        verdictBody.innerHTML = body;
+      }
+
+      function saveGhostTrail() {
+        if (sim.trail.length < 8) return;
+        const step = Math.max(1, Math.floor(sim.trail.length / 180));
+        const pts = [];
+        for (let i = 0; i < sim.trail.length; i += step) {
+          pts.push(sim.trail[i]);
+        }
+        pts.push(sim.trail[sim.trail.length - 1]);
+
+        let color = 'rgba(245, 158, 11, 0.45)';
+        if (sim.eps >= 0) color = 'rgba(16, 185, 129, 0.55)';
+        else if (sim.alpha <= -55) color = 'rgba(239, 68, 68, 0.5)';
+
+        sim.ghosts.push({ alpha: sim.alpha, color, points: pts });
+        if (sim.ghosts.length > 4) sim.ghosts.shift();
+      }
+
+      function resetToIdle(clearGhosts = false) {
+        sim.phase = 'idle';
+        sim.state = { x: 0, y: 1.0, vx: 1.0, vy: 0, t: 0 };
+        sim.earthT = 0;
+        sim.trail = [];
+        sim.minR = 1.0;
+        sim.minPos = { x: 0, y: 1.0 };
+        sim.sweepAngle = 0;
+        if (clearGhosts) sim.ghosts = [];
+
+        alphaSlider.disabled = false;
+        presetBtns.forEach(b => (b.disabled = false));
+        launchBtn.className = 'btn-launch';
+        launchBtn.textContent = '发射垃圾舱 (空格)';
+        cornerTime.textContent = '待发射 · 1×';
+        updatePreLaunchMetrics();
+      }
+
+      function launchPod() {
+        if (sim.phase === 'flying') {
+          resetToIdle(false);
+          setVerdict('', '已重置', '调整滑块方向，再次按下空格发射。');
+          return;
+        }
+        if (sim.phase === 'done') {
+          saveGhostTrail();
+        }
+
+        const init = computeInitialVelocity(sim.alpha);
+        sim.phase = 'flying';
+        sim.state = { x: 0, y: 1.0, vx: init.vx, vy: init.vy, t: 0 };
+        sim.earthT = 0;
+        sim.trail = [{ x: 0, y: 1.0 }];
+        sim.minR = 1.0;
+        sim.minPos = { x: 0, y: 1.0 };
+        sim.eps = init.eps;
+        sim.sweepAngle = 0;
+        sim.prevAngle = Math.atan2(1.0, 0); // +PI/2
+
+        alphaSlider.disabled = true;
+        presetBtns.forEach(b => (b.disabled = true));
+        launchBtn.className = 'btn-launch running';
+        launchBtn.textContent = '飞行中… 点击重置';
+
+        mFuel.textContent = '0.0 km/s';
+        mStatus.textContent = init.eps >= 0 ? '加速逃逸中' : '椭圆飞行中';
+        mStatus.className = init.eps >= 0 ? 'metric-value escape' : 'metric-value amber';
+
+        const sign = sim.alpha > 0 ? '+' : '';
+        setVerdict('', `以 ${sign}${sim.alpha}° 方向点火释放！`, '观察垃圾舱在太阳引力与地球初始公转速度共同作用下的真实轨迹。');
+      }
+
+      function finishRun(outcome) {
+        sim.phase = 'done';
+        alphaSlider.disabled = false;
+        presetBtns.forEach(b => (b.disabled = false));
+        const minWanKm = Math.round(sim.minR * AU_TO_WANKM);
+
+        if (outcome === 'escape') {
+          launchBtn.className = 'btn-launch success';
+          window.LabCore?.markComplete('03');
+          launchBtn.textContent = '通关！再试其他角度';
+          mStatus.textContent = '永久逃逸太阳系';
+          mStatus.className = 'metric-value escape';
+          setVerdict(
+            'success',
+            '反常识通关！垃圾已被永久甩出太阳系！',
+            '顺着地球公转加速只需 <strong>12.3 km/s</strong> 就能突破 42.1 km/s 逃逸速度，而撞进太阳需要消耗 <strong>29.8 km/s</strong> 刹车——飞出太阳系比掉进太阳便宜两倍多！'
+          );
+        } else if (sim.alpha <= -55) {
+          launchBtn.className = 'btn-launch';
+          launchBtn.textContent = '再试一次 (空格)';
+          mStatus.textContent = '极近擦肩';
+          mStatus.className = 'metric-value amber';
+          setVerdict(
+            'warn',
+            `够接近太阳了（最近约 ${sim.minR.toFixed(2)} AU），但还是没撞进去！`,
+            '想让垃圾掉进太阳，必须把地球 29.8 km/s 的公转速度几乎全部刹停，15 km/s 燃料还差了一半。既然刹不住，不如试试<strong>顺着公转反手加速 (+90°)</strong>？'
+          );
+        } else {
+          launchBtn.className = 'btn-launch';
+          launchBtn.textContent = '换个方向再试 (空格)';
+          mStatus.textContent = '椭圆滞留';
+          mStatus.className = 'metric-value danger';
+          setVerdict(
+            'fail',
+            '垃圾舱歪着溜走了！',
+            `你明明瞄准了太阳，但它天生继承了地球 29.8 km/s 的横向公转速度。往里直推根本消不掉这份侧向速度，最近距离太阳还有 <strong>${minWanKm.toLocaleString()} 万公里</strong>。`
+          );
+        }
+      }
+
+      /* =========================================================
+         4. 事件绑定
+         ========================================================= */
+      alphaSlider.addEventListener('input', () => {
+        if (sim.phase === 'done') {
+          saveGhostTrail();
+          resetToIdle(false);
+        }
+        setAlpha(Number(alphaSlider.value));
+      });
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (sim.phase === 'done') {
+            saveGhostTrail();
+            resetToIdle(false);
+          }
+          setAlpha(Number(btn.dataset.alpha));
+        });
+      });
+
+      launchBtn.addEventListener('click', launchPod);
+
+      resetBtn.addEventListener('click', () => {
+        resetToIdle(true);
+        setVerdict('', '已清空历史残影', '拖动滑块或点击下方快捷方向，按空格键发射。');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          launchPod();
+        }
+      });
+
+      /* =========================================================
+         5. 物理步进
+         ========================================================= */
+      function stepSim(realDt) {
+        sim.clock += realDt;
+        if (sim.phase !== 'flying') return;
+
+        // 1 模拟年 = 2π 无量纲时间；约 4.5 秒完成 1 模拟年
+        const simRate = 1.45;
+        const totalDt = realDt * simRate;
+        const subSteps = 14;
+        const dt = totalDt / subSteps;
+
+        for (let i = 0; i < subSteps; i++) {
+          sim.state = rk4Step(sim.state, dt);
+          sim.earthT += dt;
+
+          const r = Math.hypot(sim.state.x, sim.state.y);
+          if (r < sim.minR) {
+            sim.minR = r;
+            sim.minPos = { x: sim.state.x, y: sim.state.y };
+          }
+
+          // 累计绕日扫过角度（逆时针在 y-down 下 atan2(y, x) 减小）
+          const ang = Math.atan2(sim.state.y, sim.state.x);
+          let dAng = sim.prevAngle - ang;
+          if (dAng < -Math.PI) dAng += 2 * Math.PI;
+          if (dAng > Math.PI) dAng -= 2 * Math.PI;
+          sim.sweepAngle += Math.abs(dAng);
+          sim.prevAngle = ang;
+
+          // 判定逃逸边界
+          if (sim.eps >= 0 && r >= ESCAPE_BOUNDARY_AU) {
+            sim.trail.push({ x: sim.state.x, y: sim.state.y });
+            finishRun('escape');
+            break;
+          }
+
+          // 判定束缚轨道完成一圈
+          if (sim.eps < 0 && sim.sweepAngle >= 2 * Math.PI + 0.08) {
+            sim.trail.push({ x: sim.state.x, y: sim.state.y });
+            finishRun('bound');
+            break;
+          }
+        }
+
+        sim.trail.push({ x: sim.state.x, y: sim.state.y });
+        if (sim.trail.length > 900) sim.trail.shift();
+
+        // 实时更新遥测
+        mMinr.textContent = `${sim.minR.toFixed(2)} AU`;
+        mMinrKm.textContent = `${Math.round(sim.minR * AU_TO_WANKM).toLocaleString()} 万公里`;
+        const days = Math.round((sim.state.t / (2 * Math.PI)) * 365.25);
+        cornerTime.textContent = `已飞行 ${days} 天 · 1×`;
+      }
+
+      /* =========================================================
+         6. 高分屏 Canvas 渲染
+         ========================================================= */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvasCard.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawArrow(x1, y1, x2, y2, color, width = 2.4, dashed = false) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ang = Math.atan2(dy, dx);
+        const head = 8;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        if (dashed) ctx.setLineDash([5, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawScene() {
+        const w = canvasCard.clientWidth;
+        const h = canvasCard.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 深空星场
+        stars.forEach(s => {
+          const alpha = 0.2 + 0.35 * Math.sin(sim.clock * 1.2 + s.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const scale = (Math.min(w, h) * 0.46) / VIEW_RADIUS_AU;
+
+        const toPx = (xAU, yAU) => ({
+          px: cx + xAU * scale,
+          py: cy + yAU * scale
+        });
+
+        // 2. 太阳系逃逸边界环 (2.35 AU)
+        ctx.save();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.38)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([7, 6]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, ESCAPE_BOUNDARY_AU * scale, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = '600 11px "Inter", sans-serif';
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.85)';
+        ctx.textAlign = 'center';
+        ctx.fillText('太阳系逃逸边界 (2.35 AU)', cx, cy - ESCAPE_BOUNDARY_AU * scale + 15);
+        ctx.restore();
+
+        // 3. 行星轨道环
+        PLANET_ORBITS.forEach(p => {
+          ctx.save();
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.isEarth ? 1.8 : 1.1;
+          ctx.setLineDash(p.isEarth ? [] : [4, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, p.r * scale, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = '600 10px "Inter", sans-serif';
+          ctx.fillStyle = p.isEarth ? 'rgba(56, 189, 248, 0.9)' : 'rgba(148, 163, 184, 0.65)';
+          ctx.textAlign = 'left';
+          ctx.fillText(p.name, cx + p.r * scale * 0.72 + 4, cy - p.r * scale * 0.72);
+          ctx.restore();
+        });
+
+        // 4. 太阳（温暖光晕）
+        const sunGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
+        sunGrad.addColorStop(0, '#fef08a');
+        sunGrad.addColorStop(0.35, '#f59e0b');
+        sunGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.25)');
+        sunGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 5. 历史残影轨迹（最多 4 条）
+        sim.ghosts.forEach(g => {
+          if (g.points.length < 2) return;
+          ctx.save();
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          g.points.forEach((pt, idx) => {
+            const p = toPx(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(p.px, p.py);
+            else ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke();
+
+          // 残影角度标签
+          const mid = g.points[Math.floor(g.points.length * 0.45)];
+          const mp = toPx(mid.x, mid.y);
+          ctx.setLineDash([]);
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillStyle = g.color.replace(/[\d.]+\)$/, '0.95)');
+          ctx.fillText(`${g.alpha > 0 ? '+' : ''}${g.alpha}°`, mp.px + 6, mp.py - 4);
+          ctx.restore();
+        });
+
+        // 6. 当前垃圾舱发光轨迹
+        if (sim.trail.length > 1) {
+          const trailColor = sim.eps >= 0 ? '#10b981' : (sim.alpha <= -55 ? '#f59e0b' : '#ef4444');
+          ctx.save();
+          ctx.strokeStyle = trailColor;
+          ctx.lineWidth = 2.6;
+          ctx.shadowColor = trailColor;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          sim.trail.forEach((pt, idx) => {
+            const p = toPx(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(p.px, p.py);
+            else ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. 近日点标记（飞行中或结束后显示）
+        if (sim.phase !== 'idle' && sim.minR < 0.995) {
+          const mp = toPx(sim.minPos.x, sim.minPos.y);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(mp.px, mp.py);
+          ctx.stroke();
+
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(mp.px, mp.py, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(`近日点 ${sim.minR.toFixed(2)} AU`, mp.px + 8, mp.py + 4);
+          ctx.restore();
+        }
+
+        // 8. 地球位置（逆时针公转）
+        const earthX = Math.sin(sim.earthT);
+        const earthY = Math.cos(sim.earthT);
+        const ep = toPx(earthX, earthY);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.beginPath();
+        ctx.arc(ep.px, ep.py, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath();
+        ctx.arc(ep.px, ep.py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#93c5fd';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 9. 发射前：速度矢量合成三角形（一眼破案核心）
+        if (sim.phase === 'idle') {
+          const vScale = Math.min(w, h) * 0.145; // 1.0 (29.8 km/s) 对应的像素长度
+          const init = computeInitialVelocity(sim.alpha);
+          const rad = (sim.alpha * Math.PI) / 180;
+
+          // 地球公转速度矢量 (向右)
+          const ex2 = ep.px + 1.0 * vScale;
+          const ey2 = ep.py;
+          drawArrow(ep.px, ep.py, ex2, ey2, '#38bdf8', 2.2, true);
+
+          // 你的推力矢量（从地球公转箭头末端出发，构成矢量合成三角形）
+          const tx2 = ex2 + DV_NORM * Math.sin(rad) * vScale;
+          const ty2 = ey2 - DV_NORM * Math.cos(rad) * vScale;
+          drawArrow(ex2, ey2, tx2, ty2, '#f59e0b', 2.4, false);
+
+          // 合速度矢量（从地球直接指向合成终点）
+          const resColor = init.vKms >= V_ESC_KMS ? '#10b981' : '#f8fafc';
+          drawArrow(ep.px, ep.py, tx2, ty2, resColor, 3.0, false);
+
+          // 矢量标签
+          ctx.save();
+          ctx.font = '600 11px ui-monospace, monospace';
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText('地球公转 29.8 km/s', ep.px + 12, ep.py + 18);
+
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillText('推力 15.0', (ex2 + tx2) / 2 + 8, (ey2 + ty2) / 2);
+
+          ctx.font = '700 12px ui-monospace, monospace';
+          ctx.fillStyle = resColor;
+          const escNote = init.vKms >= V_ESC_KMS ? ' (已达逃逸速度!)' : '';
+          ctx.fillText(`合速度 ${init.vKms.toFixed(1)} km/s${escNote}`, tx2 + 8, ty2 - 6);
+          ctx.restore();
+        }
+
+        // 10. 垃圾舱本体（飞行中或结束后）
+        if (sim.phase !== 'idle') {
+          const pp = toPx(sim.state.x, sim.state.y);
+          ctx.save();
+          ctx.fillStyle = sim.eps >= 0 ? '#10b981' : '#f59e0b';
+          ctx.beginPath();
+          ctx.arc(pp.px, pp.py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      /* =========================================================
+         7. 主动画循环
+         ========================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepSim(dt);
+        drawScene();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        setAlpha(0);
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>

@@ -1,525 +1,2455 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="05">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 05 · 零下 270℃ 的太空，芯片却中暑了 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 05：零下 270℃ 的太空，芯片却中暑了</title>
+  <style>
+    /* =========================================================
+       航天反直觉实验室 · 统一清爽科研仪表盘风格
+       ========================================================= */
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --cyan: #0ea5e9;
+      --cyan-light: #38bdf8;
+      --cyan-soft: #f0f9ff;
+      --cyan-border: #bae6fd;
+
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --indigo: #6366f1;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================
+       统一顶部导航栏
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .exp-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid var(--blue-border);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-nav-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .step-nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* =========================================================
+       主体双栏响应式布局 (max-width 1260px, ~64% / ~36%)
+       ========================================================= */
+    .workspace {
+      max-width: 1260px;
+      width: 100%;
+      margin: 16px auto 32px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.78fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 1. 左侧顶部标题条 */
+    .header-strip {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exp-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .exp-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .status-badge .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-badge.heating {
+      background: var(--red-soft);
+      color: var(--red-dark);
+      border-color: var(--red-border);
+    }
+
+    .status-badge.fan-fail {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border-color: var(--amber-border);
+    }
+
+    .status-badge.cooling {
+      background: var(--cyan-soft);
+      color: #0284c7;
+      border-color: var(--cyan-border);
+    }
+
+    .status-badge.cold {
+      background: #eef2ff;
+      color: var(--indigo);
+      border-color: #c7d2fe;
+    }
+
+    .status-badge.holding,
+    .status-badge.pass {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .status-badge.air {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: var(--blue-border);
+    }
+
+    /* 2. 深空交互物理画布 */
+    .canvas-card {
+      position: relative;
+      overflow: hidden;
+      padding: 0;
+      background: #070c18;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.2;
+      min-height: 360px;
+      max-height: 490px;
+    }
+
+    canvas#sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 非阻塞画布浮层 */
+    .canvas-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      color: #fef2f2;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 10;
+      max-width: calc(100% - 28px);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .canvas-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .canvas-banner {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 12;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      animation: bannerIn 0.22s ease;
+    }
+
+    .canvas-banner.show {
+      display: flex;
+    }
+
+    @keyframes bannerIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .canvas-banner.overheat {
+      background: rgba(127, 29, 29, 0.9);
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      color: #fef2f2;
+    }
+
+    .canvas-banner.victory {
+      background: rgba(6, 78, 59, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.75);
+      color: #ecfdf5;
+    }
+
+    .canvas-banner.cold {
+      background: rgba(49, 46, 129, 0.88);
+      border: 1px solid rgba(165, 180, 252, 0.65);
+      color: #eef2ff;
+      padding: 8px 14px;
+    }
+
+    .canvas-banner.partial {
+      background: rgba(120, 53, 15, 0.9);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      color: #fffbeb;
+      padding: 8px 14px;
+    }
+
+    .banner-text h4 {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .banner-text p {
+      font-size: 12px;
+      opacity: 0.92;
+      line-height: 1.45;
+    }
+
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .banner-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .banner-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .banner-btn.solid {
+      background: #ffffff;
+      color: var(--text-primary);
+      border-color: #ffffff;
+    }
+
+    .banner-btn.solid:hover {
+      background: #f1f5f9;
+    }
+
+    /* 3. 遥测 4 卡片行 */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .temp-track {
+      position: relative;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: visible;
+      margin-top: 2px;
+    }
+
+    .temp-safe-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 31.25%;  /* (0 - (-50)) / 160 */
+      width: 40.625%; /* 65 / 160 */
+      background: rgba(5, 150, 105, 0.35);
+      border-radius: 999px;
+    }
+
+    .temp-red-line {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      left: 93.75%; /* (100 - (-50)) / 160 */
+      width: 2px;
+      background: var(--red);
+      border-radius: 1px;
+    }
+
+    .temp-marker {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      transform: translate(-50%, -50%);
+      transition: left 0.08s linear;
+    }
+
+    /* 4. 实时温度历史曲线卡片 */
+    .chart-card {
+      padding: 12px 16px 14px;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chart-swatch {
+      width: 10px;
+      height: 2px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 132px;
+      position: relative;
+    }
+
+    canvas#chart-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* =========================================================
+       右侧控制面板
+       ========================================================= */
+    .control-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 轻量化三拍进度条 */
+    .beat-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .beat-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .beat-item.active {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+      color: var(--blue);
+    }
+
+    .beat-item.done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    /* 动态提示框 */
+    .hint-box {
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      transition: all 0.2s ease;
+    }
+
+    .hint-box.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+      color: #78350f;
+    }
+
+    .hint-box.good {
+      background: var(--emerald-soft);
+      border-left-color: var(--emerald);
+      color: #065f46;
+    }
+
+    /* 强力散热风扇诱饵主按钮 */
+    .fan-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--blue-border);
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .fan-btn:hover {
+      background: #dbeafe;
+    }
+
+    .fan-btn.on-vacuum {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-dark);
+    }
+
+    .fan-btn.on-air {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      color: #0369a1;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.18);
+    }
+
+    .fan-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fan-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .fan-icon.spinning {
+      animation: spin 0.45s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .fan-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .fan-sub {
+      font-size: 11px;
+      opacity: 0.85;
+      display: block;
+    }
+
+    .fan-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    /* 控制分组 */
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 2px;
+    }
+
+    .ctrl-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ctrl-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .seg-btn.pulse-hint {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(5, 150, 105, 0); }
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.32);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    .preset-btn.pulse-hint {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+
+    /* 环境对照（默认淡出提示或第二拍后展开） */
+    .air-group {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      animation: bannerIn 0.25s ease;
+    }
+
+    .air-group.revealed {
+      display: flex;
+    }
+
+    .air-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 底部工具按钮 */
+    .utility-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .util-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-util {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-util:hover {
+      background: var(--bg-subtle);
+    }
+
+    .speed-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 折叠原理抽屉 */
+    details.principle-card {
+      overflow: hidden;
+    }
+
+    details.principle-card summary {
+      list-style: none;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.principle-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.principle-card summary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .drawer-chevron {
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+
+    details.principle-card[open] .drawer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .principle-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      line-height: 1.75;
+    }
+
+    .case-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 0 14px;
+      }
+      .telemetry-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        padding: 10px 14px;
+      }
+      .canvas-wrap {
+        aspect-ratio: 4 / 3.4;
+        min-height: 300px;
+      }
+      .metric-value {
+        font-size: 17px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
-
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot running" id="live-dot"></span>
-            <span>真空热控与辐射散热仿真台（背景深空 -270℃）</span>
-          </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>太阳热流</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>红外辐射排热</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>安全温区 0～65℃</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>105℃ 过热死机</span>
-          </div>
+  <!-- 顶部统一导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="nav-left">
+        <a href="../index.html" class="back-link">← 返回实验室</a>
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>航天反直觉实验室</span>
         </div>
+        <span class="exp-pill">实验 05 / 08</span>
+      </div>
+      <nav class="nav-right" aria-label="相邻实验导航">
+        <a href="04_rocket_equation.html" class="step-nav-link">← 04 火箭方程</a>
+        <a href="06_power_eclipse.html" class="step-nav-link">06 满电黑屏 →</a>
+      </nav>
+    </div>
+  </header>
 
-        <div class="canvas-wrap">
+  <!-- 主体双栏工作区 -->
+  <main class="workspace">
+    <!-- 左列：标题 + 深空画布 + 遥测行 + 温度历史曲线 -->
+    <div class="col-left">
+      <section class="card header-strip">
+        <div>
+          <h1 class="exp-title">零下 270℃ 的太空，芯片却中暑了</h1>
+          <p class="exp-subtitle">满载 150 W 算力运行，让芯片稳定在 0℃～65℃ 并保持 5 秒</p>
+        </div>
+        <div class="status-badge heating" id="status-badge">
+          <span class="dot"></span>
+          <span id="status-text">加热失控中</span>
+        </div>
+      </section>
+
+      <section class="card canvas-card">
+        <div class="canvas-wrap" id="canvas-wrap">
           <canvas id="sim-canvas"></canvas>
-        </div>
 
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">芯片核心温度</div>
-            <div class="tele-val warn" id="t-temp">52.0 ℃</div>
+          <!-- 首次在真空点击风扇的浮层提示 -->
+          <div class="canvas-toast" id="fan-toast">
+            风扇狂转 6000 RPM，但真空里连一个空气分子都没有！对流散热 = 0.0 W
           </div>
-          <div class="tele-item">
-            <div class="tele-label">风扇对流散热</div>
-            <div class="tele-val" id="t-conv">0.0 W</div>
+
+          <!-- 过热保护触发浮层 -->
+          <div class="canvas-banner overheat" id="overheat-banner">
+            <div class="banner-text">
+              <h4>过热保护触发 · 100℃</h4>
+              <p>哪怕外头是 -270℃ 的冰窖，真空不导热不对流，芯片全速跑照样中暑烧毁。</p>
+            </div>
+            <div class="banner-actions">
+              <button type="button" class="banner-btn solid" id="btn-resume-cool">继续降温调试</button>
+              <button type="button" class="banner-btn" id="btn-banner-reset">重置实验</button>
+            </div>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">辐射净排热 / 受晒</div>
-            <div class="tele-val accent" id="t-rad">0 / 0 W</div>
+
+          <!-- 满载通关浮层 -->
+          <div class="canvas-banner victory" id="victory-banner">
+            <div class="banner-text">
+              <h4 id="victory-title">满载通关！</h4>
+              <p id="victory-desc">平衡温度 32.0℃ · 芯片 150 W + 太阳 0 W ≈ 辐射 150 W</p>
+            </div>
+            <div class="banner-actions">
+              <button type="button" class="banner-btn solid" id="btn-keep-exploring">继续自由探索</button>
+              <button type="button" class="banner-btn" id="btn-play-again">再玩一次</button>
+            </div>
           </div>
-          <div class="tele-item">
-            <div class="tele-label">安全区稳态倒计时</div>
-            <div class="tele-val" id="t-hold">0.0 / 4.0 s</div>
+
+          <!-- 低温预警浮层 -->
+          <div class="canvas-banner cold" id="cold-banner">
+            <div class="banner-text">
+              <h4>低温预警！散热过猛，芯片正在冻结，适当调高功耗或减小散热角。</h4>
+            </div>
+          </div>
+
+          <!-- 仅降频保命的提示 -->
+          <div class="canvas-banner partial" id="partial-banner">
+            <div class="banner-text">
+              <h4>降频保命成功，但算力大幅缩水！试试展开散热板背对太阳，150 W 满血通关。</h4>
+            </div>
           </div>
         </div>
       </section>
 
-      <aside class="card panel-card">
-        <div>
-          <div class="panel-kicker">展区三 · 怎么在太空「活」</div>
-          <h1 class="panel-heading">零下 270℃ 的太空，芯片却中暑了</h1>
-          <p class="panel-lead">
-            卫星里的 AI 计算芯片正以 <strong>150 W</strong> 满载运行，温度一路狂飙逼近 105℃ 死机红线。请把芯片压回 <strong>0℃～65℃ 安全区并稳定保持 4 秒</strong>！
-          </p>
-        </div>
-
-        <div class="control-group">
-          <div class="btn-row">
-            <button class="btn btn-danger" id="fan-btn" type="button">
-              开启强力散热风扇 (6000 RPM)
-            </button>
-          </div>
-
-          <div class="preset-row">
-            <button class="preset-btn" id="deploy-btn" type="button">展开辐射散热板 (0.28 m²)</button>
-            <button class="preset-btn" id="air-btn" type="button" style="display:none;">地球空气对照 (1 atm)</button>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label-line">
-              <span>散热板朝向角度</span>
-              <span class="control-num" id="ori-readout">0°（正对太阳烘烤）</span>
-            </div>
-            <input type="range" id="ori-slider" min="0" max="180" step="5" value="0" />
-            <div class="range-ticks">
-              <span>0° 正对太阳</span>
-              <span>90° 侧向</span>
-              <span>180° 背阳深空 (-270℃)</span>
-            </div>
-          </div>
-
-          <div class="btn-row">
-            <button class="btn btn-ghost" id="reset-btn" type="button" style="flex:1">
-              重置芯片温度 <span class="kbd-hint">R</span>
-            </button>
+      <!-- 4 格等宽遥测卡片 -->
+      <section class="telemetry-grid">
+        <div class="card metric-card">
+          <span class="metric-label">芯片温度</span>
+          <span class="metric-value mono" id="val-temp">32.0 ℃</span>
+          <div class="temp-track" title="安全区 0℃～65℃，红线 100℃">
+            <div class="temp-safe-zone"></div>
+            <div class="temp-red-line"></div>
+            <div class="temp-marker" id="temp-marker" style="left: 51.25%;"></div>
           </div>
         </div>
 
-        <div class="feedback-box info" id="feedback-box">
-          <strong>芯片正在急速升温！</strong>
-          按地面装机直觉，先点击上方红色的 <strong>开启强力散热风扇</strong> 救救这颗快烧毁的芯片吧！
+        <div class="card metric-card">
+          <span class="metric-label">净热流量</span>
+          <span class="metric-value mono" id="val-net">+0.0 W</span>
+          <span class="metric-sub" id="sub-net">温度变化趋势</span>
         </div>
 
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 真空是最好的“保温杯”。</strong>地面电脑靠风扇搅动空气带走热量（对流传热），但在近乎绝对真空的太空里没有空气分子，风扇转到冒烟也带不走 0.1 W 的热量，芯片反而被自己的 150 W 功耗迅速焖熟。</p>
-            <p><strong>2. 太空里唯一可靠的排热出口是“热辐射”。</strong>航天器必须展开大面积高发射率辐射散热板（涂有白漆或二次表面镜），而且要尽量<strong>背对太阳、面向 -270℃（3 K）的深空背景</strong>，利用斯特藩-玻尔兹曼定律把热量变成红外光扔进宇宙。</p>
-            <div class="formula-chip">P_rad = ε · σ · A · (T⁴ − T_space⁴)　|　P_conv(真空) = 0</div>
-            <p><strong>真实航天案例：</strong>国际空间站外侧挂着多片巨大的白色折叠<strong>氨水循环散热翼</strong>（外行常误以为是太阳能帆板）；而把高性能 GPU / 星上智能计算载荷送上卫星时，真正的瓶颈往往不是芯片本身，而是整星有没有足够的辐射散热面积把几十上百瓦废热排出去。</p>
+        <div class="card metric-card">
+          <span class="metric-label">总热输入</span>
+          <span class="metric-value mono" id="val-in">150.0 W</span>
+          <span class="metric-sub mono" id="sub-in">芯片 150 + 太阳 0 W</span>
+        </div>
+
+        <div class="card metric-card">
+          <span class="metric-label">总排热</span>
+          <span class="metric-value mono" id="val-out">0.0 W</span>
+          <span class="metric-sub mono" id="sub-out">辐射 0 W</span>
+        </div>
+      </section>
+
+      <!-- 实时温度历史曲线卡片 -->
+      <section class="card chart-card">
+        <div class="chart-head">
+          <span class="chart-title">芯片温度曲线（最近 150 仿真分钟）</span>
+          <div class="chart-legend">
+            <span><i class="chart-swatch" style="background:#ef4444"></i>100℃ 过热</span>
+            <span><i class="chart-swatch" style="background:#059669"></i>0–65℃ 安全区</span>
+            <span><i class="chart-swatch" style="background:#6366f1"></i>-20℃ 过冷</span>
           </div>
-        </details>
-      </aside>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chart-canvas"></canvas>
+        </div>
+      </section>
     </div>
+
+    <!-- 右列：三拍进度 + 控制面板 + 折叠原理抽屉 -->
+    <aside class="col-right">
+      <section class="card control-card">
+        <!-- 轻量化三拍进度条 -->
+        <div class="beat-bar" aria-label="实验进度">
+          <div class="beat-item active" id="beat-1">01 裸玩翻车</div>
+          <div class="beat-item" id="beat-2">02 一眼破案</div>
+          <div class="beat-item" id="beat-3">03 反着通关</div>
+        </div>
+
+        <!-- 简短动态提示框 -->
+        <div class="hint-box" id="hint-box">
+          芯片正以 150 W 满载运转，温度正在飙升。试试按下面的「强力散热风扇」给它吹吹风？
+        </div>
+
+        <!-- 诱饵按钮：强力散热风扇 -->
+        <button type="button" class="fan-btn" id="btn-fan">
+          <span class="fan-btn-left">
+            <svg class="fan-icon" id="btn-fan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="2.2"></circle>
+              <path d="M12 10c0-3 2.4-6 4.5-5s1.2 4.5-2.5 5.5"></path>
+              <path d="M14 12c3 0 6 2.4 5 4.5s-4.5 1.2-5.5-2.5"></path>
+              <path d="M12 14c0 3-2.4 6-4.5 5s-1.2-4.5 2.5-5.5"></path>
+              <path d="M10 12c-3 0-6-2.4-5-4.5s4.5-1.2 5.5 2.5"></path>
+            </svg>
+            <span>
+              <span class="fan-title">强力散热风扇</span>
+              <span class="fan-sub">6000 RPM · 吹风降温</span>
+            </span>
+          </span>
+          <span class="fan-pill" id="btn-fan-pill">已关闭</span>
+        </button>
+
+        <!-- 散热板展开 / 收起 -->
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span>辐射散热板面积</span>
+            <span class="ctrl-badge mono" id="badge-area">0.08 m²</span>
+          </div>
+          <div class="seg-row">
+            <button type="button" class="seg-btn active" id="btn-fold">收起 (0.08 m²)</button>
+            <button type="button" class="seg-btn" id="btn-deploy">展开 (0.40 m²)</button>
+          </div>
+        </div>
+
+        <!-- 散热面朝向滑块 -->
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span>散热面朝向</span>
+            <span class="ctrl-badge mono" id="badge-angle">0° 正对太阳</span>
+          </div>
+          <input type="range" id="slider-angle" min="0" max="180" step="1" value="0" aria-label="散热面朝向角度" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn active" data-angle="0">正对太阳 0°</button>
+            <button type="button" class="preset-btn" data-angle="90">侧对 90°</button>
+            <button type="button" class="preset-btn" data-angle="180" id="btn-angle-180">背阳深空 180°</button>
+          </div>
+        </div>
+
+        <!-- 芯片算力功耗滑块 -->
+        <div class="ctrl-group">
+          <div class="ctrl-label-row">
+            <span>芯片算力功耗</span>
+            <span class="ctrl-badge mono" id="badge-power">150 W · 满载</span>
+          </div>
+          <input type="range" id="slider-power" min="20" max="200" step="10" value="150" aria-label="芯片算力功耗" />
+          <div class="preset-row">
+            <button type="button" class="preset-btn" data-power="40">节能 40W</button>
+            <button type="button" class="preset-btn active" data-power="150">满载 150W</button>
+            <button type="button" class="preset-btn" data-power="200">超频 200W</button>
+          </div>
+        </div>
+
+        <!-- 环境对照（第二拍后解锁显现） -->
+        <div class="air-group" id="air-group">
+          <div class="ctrl-label-row">
+            <span>环境对照实验</span>
+            <span class="ctrl-badge mono" id="badge-env">0 atm 真空</span>
+          </div>
+          <div class="seg-row">
+            <button type="button" class="seg-btn active" id="btn-env-vac">太空真空 (0 atm)</button>
+            <button type="button" class="seg-btn" id="btn-env-air">地球空气对照 (1 atm)</button>
+          </div>
+          <span class="air-hint">切到地球空气，亲眼看看风扇恢复功力！</span>
+        </div>
+
+        <!-- 底部实用按钮 -->
+        <div class="utility-row">
+          <div class="util-btns">
+            <button type="button" class="btn-util" id="btn-pause">暂停</button>
+            <button type="button" class="btn-util" id="btn-reset">重置实验</button>
+          </div>
+          <span class="speed-badge">仿真倍速 ×60 · 1秒 = 1分钟</span>
+        </div>
+      </section>
+
+      <!-- 默认折叠的原理与案例抽屉 -->
+      <details class="card principle-card">
+        <summary>
+          <span>原理与真实航天案例</span>
+          <span class="drawer-chevron">▼</span>
+        </summary>
+        <div class="principle-body">
+          <p>
+            传导与对流都必须依赖介质。太空是极高真空，空气分子几乎为 <strong>0</strong>，风扇转得再快也带不走 1 W 热量，就像一台<strong>超级保温杯</strong>。
+            航天器只能靠<strong>热辐射</strong>把热量变成红外光子排向深空，且辐射功率随绝对温度的四次方（T⁴）剧烈增长。
+          </p>
+          <div class="formula-box">
+            Q_rad = ε · σ · A · (T⁴ − T_space⁴)<br />
+            Q_sun = α_s · S₀ · A · max(0, cos θ)<br />
+            C · dT/dt = P_chip + Q_sun − Q_rad − Q_conv<br />
+            ────────────────────────────<br />
+            σ = 5.67 × 10⁻⁸ W/(m²·K⁴) | T_space = 2.7 K (-270℃)<br />
+            S₀ = 1361 W/m² | ε = 0.85 | α_s = 0.42 | C = 1800 J/K<br />
+            A_收起 = 0.08 m² | A_展开 = 0.40 m²
+          </div>
+          <ul class="case-list">
+            <li><strong>国际空间站 (ISS)</strong>：背着六组巨型白色散热翼，靠液氨循环把舱内设备热量“搬”到背阳处辐射排散。</li>
+            <li><strong>詹姆斯·韦伯太空望远镜 (JWST)</strong>：五层聚酰亚胺遮阳罩，把迎光面约 +85℃ 与背光望远镜区约 -233℃ 隔绝开。</li>
+            <li><strong>天基算力卫星</strong>：高算力芯片上天不仅缺电，更受散热面积制约，常常需要把散热板背对太阳或按功率分时排班。</li>
+          </ul>
+        </div>
+      </details>
+    </aside>
   </main>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("05");
+    (function () {
+      'use strict';
 
-    const SIGMA = 5.670374e-8;
-    const T_SPACE = 3.0; // K (-270 C)
-    const P_CHIP = 150.0; // W
-    const SOLAR_FLUX = 1361.0; // W/m^2
-    const ALPHA_SOLAR = 0.38;
-    const EMISSIVITY = 0.90;
-    const HEAT_CAP = 58.0; // J/K tuned for snappy interactive response
+      /* =========================================================
+         1. 物理模型常量 (精确 SI 单位)
+         ========================================================= */
+      const SIGMA = 5.670374e-8;
+      const T_SPACE = 2.7;         // 深空背景温度 (K) ≈ -270.45℃
+      const T_AIR_AMB = 293.15;    // 地球实验室环境温度 (K) = 20.0℃
+      const EPS = 0.85;            // 散热面红外发射率
+      const ALPHA_S = 0.42;        // 太阳吸收率（模拟老化/高吸收涂层热流）
+      const S0 = 1361;             // 地球轨道太阳常数 (W/m²)
+      const A_FOLDED = 0.08;       // 收起状态等效散热面积 (m²)
+      const A_DEPLOYED = 0.40;     // 展开状态等效散热面积 (m²)
+      const C_TH = 1800;           // 算力模块热容 (J/K, 约 2 kg)
+      const SIM_RATE = 60;         // 仿真倍速：1 真实秒 = 60 仿真秒 = 1 仿真分钟
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(110, 505);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+      const T_INIT = 305.15;       // 32.0℃
+      const T_TRIP = 373.15;       // 100.0℃ 过热保护红线
+      const T_SAFE_LOW = 273.15;   // 0.0℃ 安全下限
+      const T_SAFE_HIGH = 338.15;  // 65.0℃ 安全上限
+      const T_COLD_WARN = 253.15;  // -20.0℃ 低温预警
+      const VICTORY_HOLD_SEC = 5.0; // 稳态保持 5 真实秒通关
 
-    const fanBtn = document.getElementById("fan-btn");
-    const deployBtn = document.getElementById("deploy-btn");
-    const airBtn = document.getElementById("air-btn");
-    const oriSlider = document.getElementById("ori-slider");
-    const oriReadout = document.getElementById("ori-readout");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
+      const toC = (k) => k - 273.15;
 
-    const tTemp = document.getElementById("t-temp");
-    const tConv = document.getElementById("t-conv");
-    const tRad = document.getElementById("t-rad");
-    const tHold = document.getElementById("t-hold");
+      /* =========================================================
+         2. 仿真状态
+         ========================================================= */
+      const state = {
+        T: T_INIT,
+        simTimeSec: 0,
+        chipPower: 150,
+        panelDeployed: false,
+        deployProgress: 0,         // 0 → 1 平滑动画
+        targetAngleDeg: 0,
+        angleDeg: 0,               // 0° 正阳 → 90° 侧阳 → 180° 深空
+        fanOn: false,
+        airMode: false,
+        paused: false,
+        overheated: false,
+        overheatAcknowledged: false,
+        beat: 1,                   // 1 裸玩翻车 | 2 一眼破案 | 3 反着通关
+        fanTriedInVacuum: false,
+        toastTimer: 0,
+        holdTime: 0,
+        victory: false,
+        victoryDismissed: false,
+        fanSpinAngle: 0,
+        animClock: 0,
+        history: [],               // [{ tMin, tempC }]
+        events: [],                // [{ tMin, label, color }]
+        lastSampleMin: -1,
+        q: { chip: 150, sun: 0, rad: 0, conv: 0, net: 0, A: A_FOLDED, cosSun: 1 }
+      };
 
-    let state = {
-      tempC: 54.0,
-      fanOn: false,
-      fanTriedInVac: false,
-      deployed: false,
-      oriDeg: 0, // 0 = facing sun, 180 = facing deep space
-      airMode: false,
-      fanAngle: 0,
-      holdSec: 0,
-      overheated: false,
-      won: false,
-      history: [],
-      particles: [],
-      lastTs: performance.now()
-    };
+      // 预生成星点
+      const stars = Array.from({ length: 78 }, (_, i) => ({
+        rx: (Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1,
+        ry: (Math.sin(i * 269.5 + 183.3) * 43758.5453) % 1,
+        r: 0.7 + (i % 3) * 0.45,
+        phase: i * 0.9
+      })).map(s => ({
+        rx: Math.abs(s.rx),
+        ry: Math.abs(s.ry),
+        r: s.r,
+        phase: s.phase
+      }));
 
-    function oriLabel(deg) {
-      if (deg <= 20) return `${deg}°（正对太阳烘烤）`;
-      if (deg >= 155) return `${deg}°（背阳面向深空 -270℃）`;
-      return `${deg}°（斜角半晒）`;
-    }
+      // 地球空气分子池（仅在 airMode 可见）
+      const airParticles = Array.from({ length: 42 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.04,
+        vy: (Math.random() - 0.5) * 0.04,
+        r: 2 + (i % 3) * 0.7
+      }));
 
-    function updateButtons() {
-      fanBtn.textContent = state.fanOn ? "强力散热风扇运行中 (6000 RPM)" : "开启强力散热风扇 (6000 RPM)";
-      fanBtn.className = state.fanOn ? "btn btn-ghost" : "btn btn-danger";
-      deployBtn.textContent = state.deployed ? "辐射板已展开 (0.28 m²)" : "展开辐射散热板 (0.28 m²)";
-      deployBtn.classList.toggle("active", state.deployed);
-      if (state.fanTriedInVac && !state.deployed && !state.won) {
-        deployBtn.classList.add("highlight");
-      } else {
-        deployBtn.classList.remove("highlight");
-      }
-      airBtn.style.display = state.fanTriedInVac ? "inline-block" : "none";
-      airBtn.classList.toggle("active", state.airMode);
-      airBtn.textContent = state.airMode ? "切回太空真空环境" : "地球空气对照 (1 atm)";
-      oriReadout.textContent = oriLabel(state.oriDeg);
-    }
+      // 红外辐射光子动画池
+      const irPhotons = Array.from({ length: 8 }, (_, i) => ({
+        offset: i / 8
+      }));
 
-    fanBtn.addEventListener("click", () => {
-      state.fanOn = !state.fanOn;
-      if (state.fanOn && !state.airMode) {
-        state.fanTriedInVac = true;
-        if (!state.won) {
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>风扇转到 6000 RPM，对流散热却等于 0.0 W！</strong>
-            太空是真空，根本没有空气可以吹动，风扇扇了个寂寞！快点击亮起的 <strong>展开辐射散热板</strong>，并把朝向转到 <strong>180° 背阳深空</strong>！（也可以点“地球空气对照”看看在地球上同一把风扇有多猛）`;
-        }
-      }
-      updateButtons();
-    });
+      /* =========================================================
+         3. DOM 引用
+         ========================================================= */
+      const simCanvas = document.getElementById('sim-canvas');
+      const simCtx = simCanvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvas-wrap');
 
-    deployBtn.addEventListener("click", () => {
-      state.deployed = !state.deployed;
-      if (state.deployed && state.oriDeg < 90 && !state.airMode && !state.won) {
-        feedbackBox.className = "feedback-box warn";
-        feedbackBox.innerHTML = `<strong>散热板展开了，但它现在正对着太阳晒！</strong>
-          太阳热辐射正往板上狂灌热量。拖动下方 <strong>散热板朝向角度</strong> 滑块转到 <strong>180° 背阳深空</strong>，让红外辐射把热量排进宇宙！`;
-      }
-      updateButtons();
-    });
+      const chartCanvas = document.getElementById('chart-canvas');
+      const chartCtx = chartCanvas.getContext('2d');
 
-    airBtn.addEventListener("click", () => {
-      state.airMode = !state.airMode;
-      if (state.airMode) {
-        state.overheated = false;
-        feedbackBox.className = "feedback-box info";
-        feedbackBox.innerHTML = `<strong>当前处于地球空气对照模式 (1 atm)</strong>有空气存在时，风扇立刻带走上百瓦对流热量，芯片瞬间降温！验证完请切回 <strong>太空真空环境</strong> 完成挑战。`;
-      } else {
-        feedbackBox.className = "feedback-box warn";
-        feedbackBox.innerHTML = `<strong>已回到太空真空环境</strong>在真空里完成 0℃～65℃ 稳定保持 4 秒即可通关！`;
-      }
-      updateButtons();
-    });
+      const statusBadge = document.getElementById('status-badge');
+      const statusText = document.getElementById('status-text');
+      const fanToast = document.getElementById('fan-toast');
+      const overheatBanner = document.getElementById('overheat-banner');
+      const victoryBanner = document.getElementById('victory-banner');
+      const victoryTitle = document.getElementById('victory-title');
+      const victoryDesc = document.getElementById('victory-desc');
+      const coldBanner = document.getElementById('cold-banner');
+      const partialBanner = document.getElementById('partial-banner');
 
-    oriSlider.addEventListener("input", () => {
-      state.oriDeg = Number(oriSlider.value);
-      updateButtons();
-    });
+      const valTemp = document.getElementById('val-temp');
+      const tempMarker = document.getElementById('temp-marker');
+      const valNet = document.getElementById('val-net');
+      const subNet = document.getElementById('sub-net');
+      const valIn = document.getElementById('val-in');
+      const subIn = document.getElementById('sub-in');
+      const valOut = document.getElementById('val-out');
+      const subOut = document.getElementById('sub-out');
 
-    function resetSim() {
-      state.tempC = 54.0;
-      state.fanOn = false;
-      state.deployed = false;
-      state.oriDeg = 0;
-      state.airMode = false;
-      state.holdSec = 0;
-      state.overheated = false;
-      state.won = false;
-      state.history = [];
-      oriSlider.value = 0;
-      liveDot.classList.add("running");
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>芯片正在急速升温！</strong>按地面装机直觉，先点击上方红色的 <strong>开启强力散热风扇</strong> 救救这颗快烧毁的芯片吧！`;
-      updateButtons();
-    }
+      const beat1El = document.getElementById('beat-1');
+      const beat2El = document.getElementById('beat-2');
+      const beat3El = document.getElementById('beat-3');
+      const hintBox = document.getElementById('hint-box');
 
-    resetBtn.addEventListener("click", resetSim);
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "r" || e.key === "R") resetSim();
-    });
+      const btnFan = document.getElementById('btn-fan');
+      const btnFanIcon = document.getElementById('btn-fan-icon');
+      const btnFanPill = document.getElementById('btn-fan-pill');
 
-    function computeFlows() {
-      const area = state.deployed ? 0.28 : 0.045;
-      const T = state.tempC + 273.15;
-      const cosSun = Math.max(0, Math.cos((state.oriDeg * Math.PI) / 180));
-      const pSolar = state.airMode ? 0 : ALPHA_SOLAR * area * SOLAR_FLUX * cosSun;
-      const pRad = EMISSIVITY * SIGMA * area * (Math.pow(T, 4) - Math.pow(T_SPACE, 4));
-      const pConv = state.airMode && state.fanOn ? Math.max(0, (state.tempC - 22.0) * 6.5) : 0.0;
-      return { pSolar, pRad, pConv };
-    }
+      const badgeArea = document.getElementById('badge-area');
+      const btnFold = document.getElementById('btn-fold');
+      const btnDeploy = document.getElementById('btn-deploy');
 
-    function tick(now) {
-      const dt = Math.min(0.05, (now - state.lastTs) / 1000);
-      state.lastTs = now;
+      const badgeAngle = document.getElementById('badge-angle');
+      const sliderAngle = document.getElementById('slider-angle');
+      const anglePresetBtns = document.querySelectorAll('[data-angle]');
+      const btnAngle180 = document.getElementById('btn-angle-180');
 
-      if (state.fanOn) {
-        state.fanAngle += dt * 26;
-      }
+      const badgePower = document.getElementById('badge-power');
+      const sliderPower = document.getElementById('slider-power');
+      const powerPresetBtns = document.querySelectorAll('[data-power]');
 
-      const { pSolar, pRad, pConv } = computeFlows();
-      if (!state.overheated) {
-        const netW = P_CHIP + pSolar - pRad - pConv;
-        state.tempC += (netW / HEAT_CAP) * dt * 2.2;
-        state.tempC = Math.max(-40, Math.min(115, state.tempC));
+      const airGroup = document.getElementById('air-group');
+      const badgeEnv = document.getElementById('badge-env');
+      const btnEnvVac = document.getElementById('btn-env-vac');
+      const btnEnvAir = document.getElementById('btn-env-air');
 
-        if (state.tempC >= 105) {
-          state.overheated = true;
-          state.holdSec = 0;
-          liveDot.classList.remove("running");
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>芯片突破 105℃，过热死机！</strong>
-            明明周围是 -270℃ 的宇宙，芯片却活活中暑。按 <strong>R</strong> 重置，记得<strong>展开辐射散热板</strong>并将其转到 <strong>180° 背阳面</strong>！`;
-        } else if (!state.airMode && state.tempC >= 0 && state.tempC <= 65 && state.deployed) {
-          state.holdSec = Math.min(4.0, state.holdSec + dt);
-          if (state.holdSec >= 4.0 && !state.won) {
-            state.won = true;
-            LabCore.markComplete("05");
-            feedbackBox.className = "feedback-box win";
-            feedbackBox.innerHTML = `
-              <strong>热控通关！芯片稳稳停在 ${state.tempC.toFixed(1)}℃ 安全区</strong>
-              在没有空气的真空里，靠展开大面积散热板并背向太阳，纯靠红外热辐射就能稳定排走 150 W 高算力废热！
-              <div>${LabCore.nextLinkHtml("05")}</div>
-            `;
-            updateButtons();
-          }
-        } else {
-          state.holdSec = Math.max(0, state.holdSec - dt * 1.5);
-        }
+      const btnPause = document.getElementById('btn-pause');
+      const btnReset = document.getElementById('btn-reset');
+      const btnResumeCool = document.getElementById('btn-resume-cool');
+      const btnBannerReset = document.getElementById('btn-banner-reset');
+      const btnKeepExploring = document.getElementById('btn-keep-exploring');
+      const btnPlayAgain = document.getElementById('btn-play-again');
+
+      /* =========================================================
+         4. 热平衡方程与 RK4 数值积分
+         ========================================================= */
+      function computeHeatTerms(T) {
+        const A = A_FOLDED + (A_DEPLOYED - A_FOLDED) * state.deployProgress;
+        const cosSun = Math.max(0, Math.cos((state.angleDeg * Math.PI) / 180));
+        const chip = state.chipPower;
+        const sun = state.airMode ? 0 : ALPHA_S * S0 * A * cosSun;
+        const tBg = state.airMode ? T_AIR_AMB : T_SPACE;
+        const rad = EPS * SIGMA * A * (Math.pow(T, 4) - Math.pow(tBg, 4));
+        const conv = state.airMode ? (state.fanOn ? 40 : 12) * 0.25 * (T - T_AIR_AMB) : 0;
+        const net = chip + sun - rad - conv;
+        return { chip, sun, rad, conv, net, A, cosSun };
       }
 
-      state.history.push(state.tempC);
-      if (state.history.length > 220) state.history.shift();
-
-      // Update telemetry
-      tTemp.textContent = `${state.tempC.toFixed(1)} ℃`;
-      tTemp.className = "tele-val " + (state.tempC > 85 ? "danger" : state.tempC <= 65 ? "ok" : "warn");
-      tConv.textContent = `${pConv.toFixed(1)} W`;
-      tConv.className = "tele-val " + (state.fanOn && !state.airMode ? "danger" : pConv > 10 ? "ok" : "");
-      tRad.textContent = `${Math.round(pRad)} / ${Math.round(pSolar)} W`;
-      tHold.textContent = `${state.holdSec.toFixed(1)} / 4.0 s`;
-      tHold.className = "tele-val " + (state.won ? "ok" : state.holdSec > 0 ? "accent" : "");
-
-      draw(pSolar, pRad, pConv);
-      requestAnimationFrame(tick);
-    }
-
-    function draw(pSolar = 0, pRad = 0, pConv = 0) {
-      const { width: w, height: h } = view.getSize();
-      if (state.airMode) {
-        const bg = ctx.createLinearGradient(0, 0, 0, h);
-        bg.addColorStop(0, "#1e3a5f");
-        bg.addColorStop(1, "#0f172a");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        LabCore.drawStarfield(ctx, w, h, stars);
+      function dTdt(T) {
+        return computeHeatTerms(T).net / C_TH;
       }
 
-      const sceneH = Math.floor(h * 0.64);
-      const cx = w * 0.52;
-      const cy = sceneH * 0.54;
-
-      // Environment tag
-      ctx.fillStyle = "rgba(15,23,42,0.75)";
-      ctx.strokeStyle = state.airMode ? "#38bdf8" : "#334155";
-      ctx.lineWidth = 1;
-      ctx.fillRect(14, 14, 210, 26);
-      ctx.strokeRect(14, 14, 210, 26);
-      ctx.fillStyle = state.airMode ? "#7dd3fc" : "#cbd5e1";
-      ctx.font = "600 11.5px monospace";
-      ctx.fillText(state.airMode ? "环境：地球海平面 1 atm (22℃)" : "环境：太空真空 0 Pa (-270℃)", 24, 31);
-
-      // Sun on the left (in space mode)
-      if (!state.airMode) {
-        const sunX = 48, sunY = cy;
-        const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 44);
-        sg.addColorStop(0, "#fef08a");
-        sg.addColorStop(0.5, "#f59e0b");
-        sg.addColorStop(1, "rgba(245,158,11,0)");
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "700 11px sans-serif";
-        ctx.fillText("太阳辐射", 24, sunY + 38);
-
-        // Solar rays
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.25)";
-        ctx.lineWidth = 1.4;
-        for (let dy = -60; dy <= 60; dy += 24) {
-          ctx.beginPath();
-          ctx.moveTo(82, sunY + dy);
-          ctx.lineTo(cx - 86, sunY + dy);
-          ctx.stroke();
-        }
-        // Deep space label on right
-        ctx.fillStyle = "rgba(148,163,184,0.85)";
-        ctx.font = "600 11.5px sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText("深空背景 -270℃ →", w - 18, cy);
-        ctx.textAlign = "left";
+      function stepPhysicsRK4(simDt) {
+        const T = state.T;
+        const k1 = dTdt(T);
+        const k2 = dTdt(T + 0.5 * simDt * k1);
+        const k3 = dTdt(T + 0.5 * simDt * k2);
+        const k4 = dTdt(T + simDt * k3);
+        let nextT = T + (simDt / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+        if (nextT < T_SPACE) nextT = T_SPACE;
+        if (nextT > 520) nextT = 520;
+        state.T = nextT;
+        state.simTimeSec += simDt;
       }
 
-      // Satellite bus & hot chip
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 2;
-      ctx.fillRect(cx - 56, cy - 48, 112, 96);
-      ctx.strokeRect(cx - 56, cy - 48, 112, 96);
-
-      // Chip glow color based on temp
-      const tNorm = Math.max(0, Math.min(1, (state.tempC - 25) / 80));
-      const rCol = Math.round(56 + tNorm * 195);
-      const gCol = Math.round(189 - tNorm * 145);
-      const bCol = Math.round(248 - tNorm * 210);
-      ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
-      ctx.fillRect(cx - 28, cy - 24, 56, 48);
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "800 12px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("AI 芯片", cx, cy - 3);
-      ctx.fillText(`${Math.round(state.tempC)}℃`, cx, cy + 14);
-      ctx.textAlign = "left";
-
-      // Bait Fan mounted on bottom of chip housing
-      const fx = cx, fy = cy + 62;
-      ctx.save();
-      ctx.translate(fx, fy);
-      ctx.strokeStyle = state.fanOn ? (state.airMode ? "#10b981" : "#f87171") : "#475569";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 15, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.rotate(state.fanAngle);
-      ctx.fillStyle = state.fanOn ? "#e2e8f0" : "#64748b";
-      for (let i = 0; i < 4; i++) {
-        ctx.rotate(Math.PI / 2);
-        ctx.fillRect(-2, -12, 4, 10);
-      }
-      ctx.restore();
-      ctx.fillStyle = state.fanOn && !state.airMode ? "#f87171" : "#94a3b8";
-      ctx.font = "600 11px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(
-        state.fanOn ? (state.airMode ? "风扇对流散热生效！" : "风扇空转：真空无空气 (0 W)") : "散热风扇（关闭）",
-        fx, fy + 28
-      );
-      ctx.textAlign = "left";
-
-      // Air convection streaks in airMode
-      if (state.airMode && state.fanOn) {
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
-        ctx.lineWidth = 2;
-        const shift = (performance.now() * 0.12) % 36;
-        for (let k = -2; k <= 2; k++) {
-          ctx.beginPath();
-          ctx.moveTo(cx + k * 14, cy - 52 - shift);
-          ctx.lineTo(cx + k * 14, cy - 72 - shift);
-          ctx.stroke();
-        }
-      }
-
-      // Radiator Wing rotating on top mast
-      const pivotX = cx;
-      const pivotY = cy - 50;
-      const radLen = state.deployed ? 72 : 18;
-      // oriDeg=0 faces left (toward Sun), oriDeg=180 faces right (deep space)
-      const normalAng = Math.PI - (state.oriDeg * Math.PI) / 180; // pi = left, 0 = right
-      const panelAng = normalAng + Math.PI / 2;
-
-      ctx.save();
-      ctx.translate(pivotX, pivotY - 22);
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(0, 22);
-      ctx.lineTo(0, 0);
-      ctx.stroke();
-
-      // Panel plate
-      ctx.strokeStyle = state.deployed ? "#f8fafc" : "#64748b";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(-Math.cos(panelAng) * radLen * 0.5, -Math.sin(panelAng) * radLen * 0.5);
-      ctx.lineTo(Math.cos(panelAng) * radLen * 0.5, Math.sin(panelAng) * radLen * 0.5);
-      ctx.stroke();
-
-      // Infrared radiation waves emitting along normal
-      if (pRad > 25) {
-        const waveCount = state.deployed ? 3 : 1;
-        const phase = (performance.now() * 0.04) % 24;
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
-        ctx.lineWidth = 1.8;
-        for (let k = -1; k <= 1; k++) {
-          if (waveCount === 1 && k !== 0) continue;
-          const bx = Math.cos(panelAng) * k * 18;
-          const by = Math.sin(panelAng) * k * 18;
-          const nx = Math.cos(normalAng);
-          const ny = Math.sin(normalAng);
-          ctx.beginPath();
-          ctx.moveTo(bx + nx * (10 + phase), by + ny * (10 + phase));
-          ctx.lineTo(bx + nx * (26 + phase), by + ny * (26 + phase));
-          ctx.stroke();
-        }
-      }
-      ctx.restore();
-
-      // --- BOTTOM: Rolling Temperature History Graph ---
-      const gx = 46, gy = sceneH + 16, gw = w - 66, gh = h - sceneH - 36;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
-      ctx.lineWidth = 1;
-      ctx.fillRect(gx, gy, gw, gh);
-      ctx.strokeRect(gx, gy, gw, gh);
-
-      const yOfT = (tc) => gy + gh - (Math.max(0, Math.min(115, tc)) / 115) * gh;
-
-      // Safe zone band 0..65 C
-      ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
-      ctx.fillRect(gx, yOfT(65), gw, yOfT(0) - yOfT(65));
-
-      // 105 C crash line
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "#ef4444";
-      ctx.beginPath();
-      ctx.moveTo(gx, yOfT(105));
-      ctx.lineTo(gx + gw, yOfT(105));
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "10px monospace";
-      ctx.fillText("105℃", 10, yOfT(105) + 3);
-      ctx.fillStyle = "#34d399";
-      ctx.fillText("65℃", 14, yOfT(65) + 3);
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("0℃", 20, yOfT(0) - 2);
-
-      // Temperature trace
-      if (state.history.length > 1) {
-        ctx.strokeStyle = state.tempC > 85 ? "#ef4444" : state.tempC <= 65 ? "#10b981" : "#fbbf24";
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        state.history.forEach((tc, i) => {
-          const xx = gx + (i / 219) * gw;
-          const yy = yOfT(tc);
-          if (i === 0) ctx.moveTo(xx, yy);
-          else ctx.lineTo(xx, yy);
+      function logEvent(label, color) {
+        state.events.push({
+          tMin: state.simTimeSec / 60,
+          label,
+          color
         });
-        ctx.stroke();
+        if (state.events.length > 24) state.events.shift();
       }
-    }
 
-    updateButtons();
-    requestAnimationFrame(tick);
+      /* =========================================================
+         5. 状态切换与 UI 更新
+         ========================================================= */
+      function unlockBeat2() {
+        if (state.beat < 2) {
+          state.beat = 2;
+          airGroup.classList.add('revealed');
+        }
+      }
+
+      function resetExperiment() {
+        state.T = T_INIT;
+        state.simTimeSec = 0;
+        state.chipPower = 150;
+        state.panelDeployed = false;
+        state.deployProgress = 0;
+        state.targetAngleDeg = 0;
+        state.angleDeg = 0;
+        state.fanOn = false;
+        state.airMode = false;
+        state.paused = false;
+        state.overheated = false;
+        state.overheatAcknowledged = false;
+        state.beat = 1;
+        state.fanTriedInVacuum = false;
+        state.toastTimer = 0;
+        state.holdTime = 0;
+        state.victory = false;
+        state.victoryDismissed = false;
+        state.history = [{ tMin: 0, tempC: toC(T_INIT) }];
+        state.events = [];
+        state.lastSampleMin = 0;
+
+        sliderAngle.value = 0;
+        sliderPower.value = 150;
+        airGroup.classList.remove('revealed');
+        fanToast.classList.remove('show');
+        overheatBanner.classList.remove('show');
+        victoryBanner.classList.remove('show');
+        coldBanner.classList.remove('show');
+        partialBanner.classList.remove('show');
+        btnPause.textContent = '暂停';
+
+        state.q = computeHeatTerms(state.T);
+        updateControlsUI();
+        updateTelemetryUI();
+      }
+
+      function updateControlsUI() {
+        // 风扇按钮
+        btnFan.classList.remove('on-vacuum', 'on-air');
+        btnFanIcon.classList.toggle('spinning', state.fanOn);
+        if (!state.fanOn) {
+          btnFanPill.textContent = '已关闭';
+        } else if (state.airMode) {
+          btnFan.classList.add('on-air');
+          btnFanPill.textContent = '对流散热中！';
+        } else {
+          btnFan.classList.add('on-vacuum');
+          btnFanPill.textContent = '对流 = 0.0 W';
+        }
+
+        // 散热板面积按钮
+        btnFold.classList.toggle('active', !state.panelDeployed);
+        btnDeploy.classList.toggle('active', state.panelDeployed);
+        btnDeploy.classList.toggle('pulse-hint', state.beat >= 2 && !state.panelDeployed && !state.airMode && !state.victory);
+        badgeArea.textContent = `${state.q.A.toFixed(2)} m²`;
+
+        // 朝向滑块与预设
+        const ang = Math.round(state.targetAngleDeg);
+        let angLabel = `${ang}° 斜晒`;
+        if (ang <= 5) angLabel = `${ang}° 正对太阳`;
+        else if (ang >= 85 && ang <= 95) angLabel = `${ang}° 侧对太阳`;
+        else if (ang >= 170) angLabel = `${ang}° 背阳深空`;
+        badgeAngle.textContent = angLabel;
+
+        anglePresetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.angle) === ang);
+        });
+        btnAngle180.classList.toggle('pulse-hint', state.beat >= 2 && state.panelDeployed && state.targetAngleDeg < 90 && !state.airMode && !state.victory);
+
+        // 功耗滑块与预设
+        const p = state.chipPower;
+        let pTag = '中载';
+        if (p <= 50) pTag = '节能';
+        else if (p >= 140 && p <= 160) pTag = '满载';
+        else if (p >= 190) pTag = '超频';
+        badgePower.textContent = `${p} W · ${pTag}`;
+
+        powerPresetBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.power) === p);
+        });
+
+        // 环境对照
+        btnEnvVac.classList.toggle('active', !state.airMode);
+        btnEnvAir.classList.toggle('active', state.airMode);
+        badgeEnv.textContent = state.airMode ? '1 atm 空气' : '0 atm 真空';
+
+        // 三拍进度
+        beat1El.className = 'beat-item' + (state.beat === 1 ? ' active' : ' done');
+        beat2El.className = 'beat-item' + (state.beat === 2 ? ' active' : (state.beat >= 3 ? ' done' : ''));
+        beat3El.className = 'beat-item' + (state.beat === 3 ? ' done' : '');
+
+        // 动态提示词
+        const tempC = toC(state.T);
+        hintBox.className = 'hint-box';
+        if (state.victory) {
+          hintBox.classList.add('good');
+          hintBox.textContent = '新直觉到手：零下 270℃ 的太空其实是最好的保温杯，高算力上天最难的不是防冻，而是散热。';
+        } else if (state.airMode) {
+          hintBox.textContent = '现在是地球实验室空气对照：有了空气分子，风扇立刻恢复对流散热！记得切回太空真空才能完成满载通关。';
+        } else if (state.beat === 1) {
+          hintBox.textContent = '芯片正以 150 W 满载运转，温度正在飙升。试试按下面的「强力散热风扇」给它吹吹风？';
+        } else if (state.panelDeployed && state.angleDeg >= 120 && tempC >= 0 && tempC <= 65 && state.chipPower >= 150) {
+          hintBox.classList.add('good');
+          hintBox.textContent = '太对了！现在热量正以红外辐射直接排向 -270℃ 深空。稳在 0℃～65℃ 满 5 秒就能通关。';
+        } else if (state.panelDeployed && state.angleDeg >= 110 && state.q.net < 0) {
+          hintBox.classList.add('good');
+          hintBox.textContent = '散热板已经背向太阳，正在向 -270℃ 深空快速辐射降温！稳在 0℃～65℃ 保持 5 秒。';
+        } else {
+          hintBox.classList.add('warn');
+          hintBox.textContent = '看破了！太空是绝对真空，没有空气，风扇吹风散热永远是 0 W。快展开辐射散热板，并把它转到背向太阳的深空一侧！';
+        }
+      }
+
+      function updateTelemetryUI() {
+        const tempC = toC(state.T);
+        valTemp.textContent = `${tempC.toFixed(1)} ℃`;
+
+        if (tempC >= 85) valTemp.style.color = 'var(--red-dark)';
+        else if (tempC >= 65) valTemp.style.color = 'var(--amber-dark)';
+        else if (tempC >= 0) valTemp.style.color = 'var(--emerald)';
+        else valTemp.style.color = 'var(--indigo)';
+
+        const pct = Math.max(0, Math.min(100, ((tempC - (-50)) / 160) * 100));
+        tempMarker.style.left = `${pct.toFixed(2)}%`;
+
+        const net = state.q.net;
+        const sign = net >= 0 ? '+' : '';
+        valNet.textContent = `${sign}${net.toFixed(1)} W`;
+        if (Math.abs(net) < 4) {
+          valNet.style.color = 'var(--emerald)';
+          subNet.textContent = '接近热平衡';
+        } else if (net > 0) {
+          valNet.style.color = 'var(--red-dark)';
+          subNet.textContent = '持续升温中';
+        } else {
+          valNet.style.color = '#0284c7';
+          subNet.textContent = '持续降温中';
+        }
+
+        const totalIn = state.q.chip + state.q.sun;
+        valIn.textContent = `${totalIn.toFixed(1)} W`;
+        subIn.textContent = `芯片 ${state.q.chip.toFixed(0)} + 太阳 ${state.q.sun.toFixed(0)} W`;
+
+        const totalOut = state.q.rad + state.q.conv;
+        valOut.textContent = `${totalOut.toFixed(1)} W`;
+        subOut.textContent = state.airMode
+          ? `辐射 ${state.q.rad.toFixed(0)} + 对流 ${state.q.conv.toFixed(0)} W`
+          : `辐射 ${state.q.rad.toFixed(0)} W`;
+
+        // 顶部状态胶囊
+        statusBadge.className = 'status-badge';
+        if (state.victory) {
+          statusBadge.classList.add('pass');
+          statusText.textContent = '满载通关';
+        } else if (state.airMode) {
+          statusBadge.classList.add('air');
+          statusText.textContent = '地球空气对照';
+        } else if (state.holdTime > 0.05) {
+          statusBadge.classList.add('holding');
+          statusText.textContent = `稳态计时 ${state.holdTime.toFixed(1)}s / 5.0s`;
+        } else if (state.overheated) {
+          statusBadge.classList.add('heating');
+          statusText.textContent = '过热保护 · 100℃';
+        } else if (tempC <= -20) {
+          statusBadge.classList.add('cold');
+          statusText.textContent = '低温预警';
+        } else if (state.fanOn && !state.airMode && net > 0) {
+          statusBadge.classList.add('fan-fail');
+          statusText.textContent = '风扇无效！';
+        } else if (net < -1) {
+          statusBadge.classList.add('cooling');
+          statusText.textContent = '正在降温';
+        } else {
+          statusBadge.classList.add('heating');
+          statusText.textContent = '加热失控中';
+        }
+
+        // 低温 & 降频提醒
+        coldBanner.classList.toggle('show', !state.overheated && !state.victory && tempC <= -20);
+        const partialOk = !state.airMode && !state.overheated && !state.victory && !state.panelDeployed && state.chipPower <= 50 && tempC >= 0 && tempC <= 65;
+        partialBanner.classList.toggle('show', partialOk);
+      }
+
+      /* =========================================================
+         6. 事件绑定
+         ========================================================= */
+      function toggleFan() {
+        state.fanOn = !state.fanOn;
+        if (state.fanOn && !state.airMode) {
+          unlockBeat2();
+          if (!state.fanTriedInVacuum) {
+            state.fanTriedInVacuum = true;
+            state.toastTimer = 4.2;
+            fanToast.classList.add('show');
+          }
+          logEvent('风扇(无效)', '#ef4444');
+        } else if (state.fanOn && state.airMode) {
+          logEvent('空气风扇', '#0ea5e9');
+        }
+        state.q = computeHeatTerms(state.T);
+        updateControlsUI();
+        updateTelemetryUI();
+      }
+
+      function setDeployed(deployed) {
+        if (state.panelDeployed === deployed) return;
+        state.panelDeployed = deployed;
+        if (deployed) logEvent('展开散热板', '#059669');
+        state.q = computeHeatTerms(state.T);
+        updateControlsUI();
+        updateTelemetryUI();
+      }
+
+      btnFan.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        toggleFan();
+      });
+
+      btnFold.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        setDeployed(false);
+      });
+
+      btnDeploy.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        setDeployed(true);
+      });
+
+      sliderAngle.addEventListener('input', () => {
+        state.targetAngleDeg = Number(sliderAngle.value);
+        updateControlsUI();
+      });
+
+      anglePresetBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          state.targetAngleDeg = Number(btn.dataset.angle);
+          sliderAngle.value = state.targetAngleDeg;
+          updateControlsUI();
+        });
+      });
+
+      sliderPower.addEventListener('input', () => {
+        state.chipPower = Number(sliderPower.value);
+        state.q = computeHeatTerms(state.T);
+        updateControlsUI();
+        updateTelemetryUI();
+      });
+
+      powerPresetBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          state.chipPower = Number(btn.dataset.power);
+          sliderPower.value = state.chipPower;
+          state.q = computeHeatTerms(state.T);
+          updateControlsUI();
+          updateTelemetryUI();
+        });
+      });
+
+      btnEnvVac.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (!state.airMode) return;
+        state.airMode = false;
+        logEvent('切回真空', '#64748b');
+        state.q = computeHeatTerms(state.T);
+        updateControlsUI();
+        updateTelemetryUI();
+      });
+
+      btnEnvAir.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (state.airMode) return;
+        state.airMode = true;
+        logEvent('切到空气', '#2563eb');
+        state.q = computeHeatTerms(state.T);
+        updateControlsUI();
+        updateTelemetryUI();
+      });
+
+      btnPause.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (state.overheated) return;
+        state.paused = !state.paused;
+        btnPause.textContent = state.paused ? '继续' : '暂停';
+      });
+
+      btnReset.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        resetExperiment();
+      });
+
+      btnResumeCool.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        state.overheated = false;
+        state.overheatAcknowledged = true;
+        state.paused = false;
+        btnPause.textContent = '暂停';
+        overheatBanner.classList.remove('show');
+        updateTelemetryUI();
+      });
+
+      btnBannerReset.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        resetExperiment();
+      });
+
+      btnKeepExploring.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        state.victoryDismissed = true;
+        victoryBanner.classList.remove('show');
+      });
+
+      btnPlayAgain.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        resetExperiment();
+      });
+
+      // 键盘快捷键
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SUMMARY') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!state.overheated) {
+            state.paused = !state.paused;
+            btnPause.textContent = state.paused ? '继续' : '暂停';
+          }
+        } else if (e.key === 'r' || e.key === 'R') {
+          resetExperiment();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFan();
+        } else if (e.key === 'd' || e.key === 'D') {
+          setDeployed(!state.panelDeployed);
+        }
+      });
+
+      /* =========================================================
+         7. 主画布 HiDPI 矢量渲染
+         ========================================================= */
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const sRect = canvasWrap.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(sRect.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(sRect.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const cRect = chartCanvas.parentElement.getBoundingClientRect();
+        chartCanvas.width = Math.max(1, Math.floor(cRect.width * dpr));
+        chartCanvas.height = Math.max(1, Math.floor(cRect.height * dpr));
+        chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(resizeCanvases);
+        ro.observe(canvasWrap);
+        ro.observe(chartCanvas.parentElement);
+      }
+      window.addEventListener('resize', resizeCanvases);
+
+      function getChipColor(tempC) {
+        if (tempC < 20) return { core: '#38bdf8', glow: 'rgba(56, 189, 248, 0.35)' };
+        if (tempC <= 65) return { core: '#10b981', glow: 'rgba(16, 185, 129, 0.4)' };
+        if (tempC <= 85) return { core: '#f59e0b', glow: 'rgba(245, 158, 11, 0.5)' };
+        return { core: '#ef4444', glow: 'rgba(239, 68, 68, 0.65)' };
+      }
+
+      function drawSimCanvas(dt) {
+        const w = canvasWrap.clientWidth;
+        const h = canvasWrap.clientHeight;
+        const ctx = simCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. 背景：深空真空 vs 地球空气对照
+        const bgGrad = ctx.createRadialGradient(w * 0.52, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        if (state.airMode) {
+          bgGrad.addColorStop(0, '#163a5c');
+          bgGrad.addColorStop(1, '#0c2038');
+        } else {
+          bgGrad.addColorStop(0, '#0d1526');
+          bgGrad.addColorStop(1, '#070c18');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 极淡工程坐标网格
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+        ctx.lineWidth = 1;
+        const gridStep = 40;
+        for (let gx = 0; gx < w; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 星星（真空下清晰，空气模式下淡化）
+        const starAlphaScale = state.airMode ? 0.15 : 1.0;
+        stars.forEach(s => {
+          const a = (0.28 + 0.45 * Math.sin(state.animClock * 1.5 + s.phase)) * starAlphaScale;
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 卫星中心几何
+        const cx = w * 0.5;
+        const cy = h * 0.56;
+        const busW = Math.min(184, Math.max(146, w * 0.23));
+        const busH = 112;
+        const busLeft = cx - busW / 2;
+        const busTop = cy - busH / 2;
+
+        // 2. 地球空气分子动画（仅 airMode 开启时绘制）
+        if (state.airMode) {
+          airParticles.forEach(p => {
+            const ductLeft = (cx - 38) / w;
+            const ductRight = (cx + 38) / w;
+            const nearDuct = p.x > ductLeft && p.x < ductRight && p.y > (busTop + busH - 18) / h;
+
+            if (state.fanOn && nearDuct) {
+              p.y += dt * 0.42;
+              p.x += (Math.random() - 0.5) * dt * 0.05;
+            } else {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+            }
+            if (p.x < 0) p.x = 1;
+            if (p.x > 1) p.x = 0;
+            if (p.y < 0) p.y = 1;
+            if (p.y > 1) p.y = 0;
+
+            const px = p.x * w;
+            const py = p.y * h;
+            ctx.fillStyle = state.fanOn && nearDuct ? 'rgba(56, 189, 248, 0.85)' : 'rgba(125, 211, 252, 0.45)';
+            ctx.beginPath();
+            ctx.arc(px, py, p.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (state.fanOn && nearDuct) {
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(px, py - 10);
+              ctx.lineTo(px, py + 4);
+              ctx.stroke();
+            }
+          });
+        }
+
+        // 3. 左侧太阳与平行阳光射线（仅真空模式）
+        if (!state.airMode) {
+          // 卫星背阳阴影锥
+          ctx.save();
+          const shadowGrad = ctx.createLinearGradient(busLeft + busW, cy, w, cy);
+          shadowGrad.addColorStop(0, 'rgba(2, 6, 23, 0.62)');
+          shadowGrad.addColorStop(1, 'rgba(2, 6, 23, 0.12)');
+          ctx.fillStyle = shadowGrad;
+          ctx.beginPath();
+          ctx.moveTo(busLeft + busW * 0.2, busTop);
+          ctx.lineTo(w, busTop - 4);
+          ctx.lineTo(w, busTop + busH + 4);
+          ctx.lineTo(busLeft + busW * 0.2, busTop + busH);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // 太阳圆盘
+          const sunX = 12;
+          const sunY = h * 0.45;
+          const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 96);
+          sunGlow.addColorStop(0, '#fef08a');
+          sunGlow.addColorStop(0.28, '#f59e0b');
+          sunGlow.addColorStop(0.7, 'rgba(245, 158, 11, 0.15)');
+          sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = sunGlow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 96, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 平行阳光射线（遇到卫星本体左壁停止）
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.42)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([8, 10]);
+          ctx.lineDashOffset = -state.animClock * 42;
+          const rayCount = 7;
+          for (let i = 0; i < rayCount; i++) {
+            const ry = busTop - 78 + i * 36;
+            const hitsBus = ry >= busTop && ry <= busTop + busH;
+            const endX = hitsBus ? busLeft - 2 : w - 16;
+            ctx.beginPath();
+            ctx.moveTo(42, ry);
+            ctx.lineTo(endX, ry);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.font = '700 11px "Inter", sans-serif';
+          ctx.fillStyle = '#fbbf24';
+          ctx.textAlign = 'left';
+          ctx.fillText('太阳直射 1361 W/m²', 20, 26);
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.textAlign = 'right';
+          ctx.fillText('深空背景 -270℃ (2.7 K)', w - 18, 26);
+        } else {
+          ctx.font = '700 12px "Inter", sans-serif';
+          ctx.fillStyle = '#7dd3fc';
+          ctx.textAlign = 'left';
+          ctx.fillText('地球实验室环境 · 20℃ · 1 atm 空气', 20, 26);
+        }
+
+        // 4. 上半圆旋转导轨弧线 (0° 正阳 / 90° 侧阳 / 180° 深空)
+        const pivotX = cx;
+        const pivotY = busTop;
+        const boomLen = Math.min(92, Math.max(70, h * 0.19));
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, boomLen, Math.PI, Math.PI * 2, false);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'right';
+        ctx.fillText('0° 正阳', pivotX - boomLen - 8, pivotY + 2);
+        ctx.textAlign = 'center';
+        ctx.fillText('90° 侧阳', pivotX, pivotY - boomLen - 10);
+        ctx.textAlign = 'left';
+        ctx.fillText('180° 深空', pivotX + boomLen + 8, pivotY + 2);
+        ctx.restore();
+
+        // 5. 卫星金色 MLI 多层隔热衣本体
+        ctx.save();
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(busLeft, busTop, busW, busH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // 对角菱形 MLI 隔热箔纹理
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(busLeft, busTop, busW, busH, 10);
+        ctx.clip();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.16)';
+        ctx.lineWidth = 1;
+        for (let dx = -busH; dx < busW + busH; dx += 18) {
+          ctx.beginPath();
+          ctx.moveTo(busLeft + dx, busTop);
+          ctx.lineTo(busLeft + dx + busH, busTop + busH);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(busLeft + dx + busH, busTop);
+          ctx.lineTo(busLeft + dx, busTop + busH);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 迎光面琥珀高亮边框
+        if (!state.airMode) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(busLeft, busTop + 10);
+          ctx.lineTo(busLeft, busTop + busH - 10);
+          ctx.stroke();
+        }
+
+        ctx.font = '600 10px "Inter", sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.textAlign = 'left';
+        ctx.fillText('MLI 多层隔热衣', busLeft + 10, busTop + 16);
+        ctx.restore();
+
+        // 6. 卫星内部透明舱与 AI 算力芯片
+        const tempC = toC(state.T);
+        const chipColors = getChipColor(tempC);
+        const chipW = 68;
+        const chipH = 44;
+        const chipX = cx - chipW / 2;
+        const chipY = cy - chipH / 2 - 4;
+
+        // 暗色内凹核心
+        ctx.fillStyle = '#090f1d';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(chipX - 10, chipY - 8, chipW + 20, chipH + 16, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // 高温热辐射光晕
+        const chipGlow = ctx.createRadialGradient(cx, chipY + chipH / 2, 6, cx, chipY + chipH / 2, 48);
+        chipGlow.addColorStop(0, chipColors.glow);
+        chipGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = chipGlow;
+        ctx.beginPath();
+        ctx.arc(cx, chipY + chipH / 2, 48, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 芯片本体
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = chipColors.core;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(chipX, chipY, chipW, chipH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // 芯片文字与实时功耗
+        ctx.font = '700 10px "Inter", sans-serif';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.fillText('AI 算力芯片', cx, chipY + 17);
+        ctx.font = '800 12px ui-monospace, monospace';
+        ctx.fillStyle = chipColors.core;
+        ctx.fillText(`+${state.chipPower} W`, cx, chipY + 34);
+
+        // 高温波纹警示
+        if (tempC >= 80) {
+          const ringR = 30 + ((state.animClock * 26) % 24);
+          const ringA = 1 - ((state.animClock * 26) % 24) / 24;
+          ctx.strokeStyle = `rgba(239, 68, 68, ${(ringA * 0.6).toFixed(2)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, chipY + chipH / 2, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 7. 下方内置诱饵散热风扇（向下吹风，绝不与上方散热板干涉）
+        const fanX = cx;
+        const fanY = busTop + busH - 18;
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = state.fanOn ? (state.airMode ? '#38bdf8' : '#ef4444') : '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(fanX - 28, fanY - 11, 56, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // 5 片金属扇叶
+        ctx.save();
+        ctx.translate(fanX, fanY);
+        ctx.rotate(state.fanSpinAngle);
+        ctx.fillStyle = state.fanOn ? (state.airMode ? '#7dd3fc' : '#fca5a5') : '#94a3b8';
+        for (let b = 0; b < 5; b++) {
+          ctx.rotate((Math.PI * 2) / 5);
+          ctx.beginPath();
+          ctx.ellipse(0, -6, 2.2, 5.2, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 风扇状态标签
+        if (state.fanOn && !state.airMode) {
+          const pillW = 204;
+          ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
+          ctx.strokeStyle = '#ef4444';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(fanX - pillW / 2, busTop + busH + 10, pillW, 24, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '700 10.5px "Inter", sans-serif';
+          ctx.fillStyle = '#fef2f2';
+          ctx.textAlign = 'center';
+          ctx.fillText('真空 · 空气分子 0 · 吹风散热 0.0 W', fanX, busTop + busH + 26);
+        } else if (state.fanOn && state.airMode) {
+          const pillW = 156;
+          ctx.fillStyle = 'rgba(3, 105, 161, 0.92)';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(fanX - pillW / 2, busTop + busH + 10, pillW, 24, 999);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = '700 10.5px ui-monospace, monospace';
+          ctx.fillStyle = '#f0f9ff';
+          ctx.textAlign = 'center';
+          ctx.fillText(`对流散热 -${state.q.conv.toFixed(1)} W`, fanX, busTop + busH + 26);
+        }
+        ctx.restore();
+
+        // 8. 上方旋转辐射散热板（θ=0° 左面太阳，90° 顶，180° 右面深空）
+        const radAngle = (state.angleDeg * Math.PI) / 180;
+        const nx = -Math.cos(radAngle);
+        const ny = -Math.sin(radAngle);
+        const tipX = pivotX + nx * boomLen;
+        const tipY = pivotY + ny * boomLen;
+
+        // 内部热管连线（发光随温度变化）
+        ctx.strokeStyle = chipColors.core;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(pivotX, pivotY);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(pivotX, pivotY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 绘制散热板本体（垂直于法线方向）
+        const panelLen = 30 + state.deployProgress * 66;
+        const panelThick = 9;
+        ctx.save();
+        ctx.translate(tipX, tipY);
+        ctx.rotate(Math.atan2(ny, nx));
+
+        // 银白色 OSR 辐射散热板
+        ctx.fillStyle = state.deployProgress > 0.2 ? '#f8fafc' : '#94a3b8';
+        ctx.strokeStyle = state.q.sun > 10 ? '#f59e0b' : '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-panelThick / 2, -panelLen / 2, panelThick, panelLen, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // 散热肋条
+        if (state.deployProgress > 0.25) {
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1;
+          for (let py = -panelLen / 2 + 12; py < panelLen / 2 - 4; py += 14) {
+            ctx.beginPath();
+            ctx.moveTo(-panelThick / 2, py);
+            ctx.lineTo(panelThick / 2, py);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // 散热板向外发出的青色红外辐射光子箭头
+        const radIntensity = Math.min(1, Math.max(0.15, state.q.rad / 180));
+        irPhotons.forEach((ph) => {
+          const prog = (state.animClock * (0.45 + radIntensity * 0.55) + ph.offset) % 1;
+          const dist = 12 + prog * 46;
+          const lat = (ph.offset - 0.5) * (panelLen * 0.65);
+          const tx = -ny;
+          const ty = nx;
+          const px = tipX + tx * lat + nx * dist;
+          const py = tipY + ty * lat + ny * dist;
+          const alpha = (1 - prog) * radIntensity;
+          if (alpha < 0.05) return;
+
+          ctx.save();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = 1.8 + radIntensity * 1.1;
+          ctx.beginPath();
+          ctx.moveTo(px - nx * 8, py - ny * 8);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 动态瓦数标注（紧贴散热板附近）
+        const lblX = tipX + nx * 42;
+        const lblY = Math.max(44, tipY + ny * 38);
+        ctx.save();
+        ctx.font = '700 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(`辐射 -${state.q.rad.toFixed(0)} W`, lblX, lblY);
+        if (state.q.sun > 0.5) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillText(`太阳 +${state.q.sun.toFixed(0)} W`, lblX, lblY + 14);
+        }
+        ctx.restore();
+      }
+
+      /* =========================================================
+         8. 实时温度历史曲线 Canvas
+         ========================================================= */
+      function drawChartCanvas() {
+        const w = chartCanvas.parentElement.clientWidth;
+        const h = chartCanvas.parentElement.clientHeight;
+        const ctx = chartCtx;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 40;
+        const padR = 14;
+        const padT = 10;
+        const padB = 22;
+        const pw = Math.max(10, w - padL - padR);
+        const ph = Math.max(10, h - padT - padB);
+
+        const minC = -40;
+        const maxC = 115;
+        const yOf = (c) => padT + (1 - (c - minC) / (maxC - minC)) * ph;
+
+        const nowMin = state.simTimeSec / 60;
+        const windowMin = 150;
+        const startMin = Math.max(0, nowMin - windowMin);
+        const endMin = Math.max(windowMin, nowMin);
+        const xOf = (m) => padL + ((m - startMin) / Math.max(1, endMin - startMin)) * pw;
+
+        // 0–65℃ 安全绿区底带
+        const y65 = yOf(65);
+        const y0 = yOf(0);
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.09)';
+        ctx.fillRect(padL, y65, pw, y0 - y65);
+
+        // 关键参考虚线
+        const refs = [
+          { c: 100, color: '#ef4444', label: '100°' },
+          { c: 65, color: '#059669', label: '65°' },
+          { c: 0, color: '#0ea5e9', label: '0°' },
+          { c: -20, color: '#6366f1', label: '-20°' }
+        ];
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        refs.forEach(r => {
+          const y = yOf(r.c);
+          ctx.save();
+          ctx.strokeStyle = r.color;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = r.color;
+          ctx.fillText(r.label, padL - 5, y + 3.5);
+        });
+
+        // 温度曲线
+        if (state.history.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i < state.history.length; i++) {
+            const pt = state.history[i];
+            if (pt.tMin < startMin) continue;
+            const px = xOf(pt.tMin);
+            const py = yOf(Math.max(minC, Math.min(maxC, pt.tempC)));
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // 当前点
+          const last = state.history[state.history.length - 1];
+          const lx = xOf(last.tMin);
+          const ly = yOf(Math.max(minC, Math.min(maxC, last.tempC)));
+          ctx.fillStyle = getChipColor(last.tempC).core;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 操作事件竖向圆点标记
+        state.events.forEach(ev => {
+          if (ev.tMin < startMin) return;
+          const ex = xOf(ev.tMin);
+          ctx.fillStyle = ev.color;
+          ctx.beginPath();
+          ctx.arc(ex, padT + ph + 3, 3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 时间轴两端标签
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${Math.floor(startMin)} min`, padL, h - 4);
+        ctx.textAlign = 'right';
+        ctx.fillText(`${Math.floor(endMin)} min`, w - padR, h - 4);
+      }
+
+      /* =========================================================
+         9. 主动画循环
+         ========================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        state.animClock += dt;
+
+        // 平滑展开/收起散热板与角度转动
+        const targetDeploy = state.panelDeployed ? 1 : 0;
+        state.deployProgress += (targetDeploy - state.deployProgress) * Math.min(1, dt * 6);
+        state.angleDeg += (state.targetAngleDeg - state.angleDeg) * Math.min(1, dt * 8);
+
+        if (state.fanOn) {
+          state.fanSpinAngle += dt * 18;
+        }
+
+        if (state.toastTimer > 0) {
+          state.toastTimer -= dt;
+          if (state.toastTimer <= 0) {
+            fanToast.classList.remove('show');
+          }
+        }
+
+        // 物理步进（4 子步 RK4）
+        if (!state.paused && !state.overheated) {
+          const simDtTotal = dt * SIM_RATE;
+          const subSteps = 4;
+          const subDt = simDtTotal / subSteps;
+          for (let i = 0; i < subSteps; i++) {
+            stepPhysicsRK4(subDt);
+          }
+
+          // 记录历史采样
+          const curMin = state.simTimeSec / 60;
+          if (curMin - state.lastSampleMin >= 0.5) {
+            state.lastSampleMin = curMin;
+            state.history.push({ tMin: curMin, tempC: toC(state.T) });
+            if (state.history.length > 420) state.history.shift();
+          }
+
+          // 过热保护检查（100℃）
+          if (state.T >= T_TRIP && !state.overheatAcknowledged) {
+            state.T = T_TRIP;
+            state.overheated = true;
+            state.paused = true;
+            unlockBeat2();
+            overheatBanner.classList.add('show');
+            btnPause.textContent = '已保护';
+            updateControlsUI();
+          }
+
+          // 满载通关判定：!airMode && chipPower >= 150 && 0℃ <= T <= 65℃ 持续 5 秒
+          const tempC = toC(state.T);
+          const inWinState = !state.airMode && state.chipPower >= 150 && tempC >= 0 && tempC <= 65 && !state.overheated;
+          if (inWinState && !state.victory) {
+            state.holdTime += dt;
+            if (state.holdTime >= VICTORY_HOLD_SEC) {
+              state.victory = true;
+              window.LabCore?.markComplete('05');
+              state.beat = 3;
+              victoryTitle.textContent = '满载通关！';
+              victoryDesc.textContent = `平衡温度 ${tempC.toFixed(1)}℃ · 芯片 ${state.q.chip.toFixed(0)} W + 太阳 ${state.q.sun.toFixed(0)} W ≈ 辐射 ${state.q.rad.toFixed(0)} W`;
+              victoryBanner.classList.add('show');
+              updateControlsUI();
+            }
+          } else if (!state.victory) {
+            state.holdTime = Math.max(0, state.holdTime - dt * 1.5);
+          }
+        }
+
+        state.q = computeHeatTerms(state.T);
+        updateTelemetryUI();
+        drawSimCanvas(dt);
+        drawChartCanvas();
+
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvases();
+        resetExperiment();
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>

@@ -437,6 +437,9 @@
       renderHome();
     });
 
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) renderHome();
+    });
     renderHome();
   </script>
 </body>

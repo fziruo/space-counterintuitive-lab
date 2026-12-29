@@ -1,0 +1,106 @@
+/* 只统一实验页的空间布局，颜色、字体和绘图沿用各页设置。 */
+:root {
+  --lab-width: 1240px;
+  --lab-pad: 20px;
+  --lab-gap: 16px;
+}
+
+body > :is(.page, .app-shell, .page-container, .workspace) {
+  width: 100%;
+  max-width: calc(var(--lab-width) + 2 * var(--lab-pad));
+  margin: var(--lab-gap) auto 32px;
+  padding: 0 var(--lab-pad);
+  gap: var(--lab-gap);
+}
+
+body > .topbar { padding-inline: var(--lab-pad); }
+.topbar-inner { max-width: var(--lab-width); }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 36%, 440px);
+  gap: var(--lab-gap);
+  align-items: start;
+}
+.workspace > * { min-width: 0; }
+.workspace > aside {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.workspace > aside > * { min-width: 0; }
+:is(.drawer-content, .drawer-grid) { grid-template-columns: minmax(0, 1fr); }
+.kicker a { text-decoration: none; }
+.kicker a:hover { text-decoration: underline; }
+
+/* 发射角与按钮从画布底部移至右栏。 */
+.launch-panel .control-bar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.launch-panel .slider-wrap, .launch-panel .btn-launch { min-width: 0; }
+.launch-panel .btn-launch { flex: 1; }
+.launch-panel .feedback-head { flex-wrap: wrap; }
+[data-lab="01"] .canvas-wrap { aspect-ratio: 3 / 2; }
+[data-lab="02"] .top-tools { justify-content: flex-end; flex-wrap: wrap; }
+
+/* 窄屏将遮挡轨迹的读数、图例放到画布外，绘图仍按容器实际尺寸计算。 */
+.lab-plot { position: absolute; inset: 0; }
+[data-lab="03"] .canvas-card { min-height: 560px; }
+[data-lab="03"] .canvas-legend { right: 12px; }
+
+/* 给下载速率、时延、已用时间留出完整的数字和单位空间。 */
+[data-lab="08"] .tele-row { display: flex; flex-wrap: wrap; }
+[data-lab="08"] .tele-box { flex: 1 0 112px; }
+[data-lab="08"] .tele-box:last-child { flex-basis: 134px; }
+
+@media (max-width: 980px) {
+  :root { --lab-pad: 14px; --lab-gap: 14px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .workspace > .canvas-card {
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 540px;
+  }
+  [data-lab="04"] .topbar { height: auto; padding-block: 10px; }
+  [data-lab="04"] .topbar-inner, .nav-links { flex-wrap: wrap; }
+}
+
+@media (max-width: 620px) {
+  :root { --lab-pad: 12px; --lab-gap: 12px; }
+  .workspace > .canvas-card {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .lab-plot { position: relative; width: 100%; aspect-ratio: 1; }
+  .workspace > .canvas-card .canvas-legend {
+    position: static;
+    flex-flow: row wrap;
+    justify-content: center;
+    padding: 8px;
+    border: none;
+  }
+  [data-lab="02"] .hud-overlay {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+    padding: 0 8px;
+  }
+  [data-lab="03"] .canvas-legend { order: -1; }
+  [data-lab="03"] .canvas-corner {
+    position: static;
+    justify-content: center;
+    padding-bottom: 8px;
+  }
+  [data-lab="01"] .canvas-wrap { aspect-ratio: 4 / 3.6; }
+  .launch-panel .control-bar { padding: 14px; }
+  .launch-panel .btn-launch { padding-inline: 10px; }
+  .kicker, .nav-left, .nav-right { flex-wrap: wrap; }
+}

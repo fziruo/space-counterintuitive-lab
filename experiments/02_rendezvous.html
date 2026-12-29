@@ -1,475 +1,1498 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lab="02">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>实验 02 · 想追上前车，必须先踩刹车 | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css" />
+  <title>航天反直觉实验室 · 实验 02：想追上前车，必须先踩刹车</title>
+  <style>
+    /* =========================================================
+       深空航天实验台风格 (Dark Aerospace Museum / Lab)
+       ========================================================= */
+    :root {
+      --bg-space: #060b16;
+      --bg-panel: rgba(15, 23, 42, 0.72);
+      --bg-panel-solid: #0f172a;
+      --bg-subtle: rgba(30, 41, 59, 0.55);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --orange: #fb923c;
+      --orange-strong: #ea580c;
+      --orange-soft: rgba(251, 146, 60, 0.14);
+      --emerald: #34d399;
+      --emerald-strong: #059669;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --coral: #fb7185;
+      --coral-strong: #e11d48;
+      --coral-soft: rgba(251, 113, 133, 0.14);
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-space);
+      background-image:
+        radial-gradient(circle at 22% 18%, rgba(30, 64, 175, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(14, 165, 233, 0.1), transparent 45%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =========================================================
+       顶部标题栏
+       ========================================================= */
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 2px 4px;
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kicker-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-primary);
+    }
+
+    .tool-btn.active {
+      background: var(--cyan-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+
+    /* =========================================================
+       主工作区：左侧大画布 + 右侧紧凑控制面板
+       ========================================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.85fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-card {
+      position: relative;
+      background: #060b16;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 490px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    canvas#orbit-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 画布左上角实时遥测 HUD */
+    .hud-overlay {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 220px;
+    }
+
+    .hud-box {
+      background: rgba(6, 11, 22, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .hud-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .val-faster { color: var(--emerald); }
+    .val-slower { color: var(--coral); }
+    .val-equal  { color: var(--text-primary); }
+
+    /* 画布右上角图例 */
+    .canvas-legend {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(6, 11, 22, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* =========================================================
+       右侧控制与结果面板
+       ========================================================= */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dv-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dv-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .dv-value {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .dv-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .dv-tag.prograde {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+
+    .dv-tag.retrograde {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .dv-tag.neutral {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* 滑块 */
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(52, 211, 153, 0.45) 0%, rgba(148, 163, 184, 0.3) 50%, rgba(251, 113, 133, 0.45) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 3px solid var(--orange);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* 快捷芯片 */
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.85);
+      color: var(--text-primary);
+    }
+
+    .chip-btn.active {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 主点火按钮 */
+    .btn-ignite {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.32);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-ignite:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-ignite.running {
+      background: linear-gradient(135deg, #334155, #1e293b);
+      box-shadow: none;
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-ignite.success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.32);
+    }
+
+    .hint-shortcuts {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 结论反馈卡 */
+    .verdict-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.2s ease;
+      flex: 1;
+    }
+
+    .verdict-card.fail {
+      background: var(--coral-soft);
+      border-color: rgba(251, 113, 133, 0.35);
+      border-left-color: var(--coral);
+    }
+
+    .verdict-card.warn {
+      background: var(--orange-soft);
+      border-color: rgba(251, 146, 60, 0.35);
+      border-left-color: var(--orange);
+    }
+
+    .verdict-card.success {
+      background: var(--emerald-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+      border-left-color: var(--emerald);
+    }
+
+    .verdict-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .verdict-card.fail .verdict-title { color: var(--coral); }
+    .verdict-card.warn .verdict-title { color: var(--orange); }
+    .verdict-card.success .verdict-title { color: var(--emerald); }
+
+    .verdict-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .verdict-stats {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .v-stat-label {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .v-stat-val {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================
+       底部折叠科普抽屉
+       ========================================================= */
+    details.science-drawer {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    details.science-drawer summary {
+      list-style: none;
+      padding: 13px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.science-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.science-drawer summary:hover {
+      background: rgba(30, 41, 59, 0.55);
+      color: var(--text-primary);
+    }
+
+    .drawer-arrow {
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    details.science-drawer[open] .drawer-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-grid {
+      padding: 4px 18px 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .fact-card {
+      background: rgba(6, 11, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 8px;
+    }
+
+    .fact-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+
+    .fact-card p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       响应式布局
+       ========================================================= */
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .canvas-card {
+        min-height: 390px;
+        aspect-ratio: 1 / 1;
+      }
+      .drawer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hud-overlay {
+        top: 10px;
+        left: 10px;
+        gap: 6px;
+      }
+      .hud-box {
+        padding: 5px 8px;
+      }
+      .hud-val {
+        font-size: 14px;
+      }
+      .canvas-legend {
+        top: auto;
+        bottom: 10px;
+        right: 10px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./layout.css">
+  <script src="../shared.js"></script>
 </head>
 <body>
-  <header class="lab-topbar" id="lab-topbar"></header>
+  <div class="app-shell">
+    <!-- 顶部栏 -->
+    <header class="topbar">
+      <div>
+        <div class="kicker">
+          <a href="../index.html" class="kicker-badge">航天反直觉实验室 · 02</a>
+          <span>轨道交会与调相变轨</span>
+        </div>
+        <h1 class="title">想追上前车，必须先踩刹车</h1>
+        <p class="subtitle">同在 2,000 km 圆轨上，前车领先 30°。点一次火，让你的飞船绕完一圈回到 12 点钟起点时刚好追上它。</p>
+      </div>
+    </header>
 
-  <main class="lab-shell">
-    <div class="lab-grid">
-      <section class="card stage-card">
-        <div class="stage-header">
-          <div class="stage-title">
-            <span class="live-dot" id="live-dot"></span>
-            <span>2,000 km 轨道交会调相仿真（RK4 实时积分）</span>
+    <!-- 主工作区 -->
+    <main class="workspace">
+      <!-- 左侧：轨道物理画布 -->
+      <section class="canvas-card">
+        <div class="lab-plot" id="canvas-card"><canvas id="orbit-canvas"></canvas></div>
+
+        <!-- 左上角实时遥测 HUD -->
+        <div class="hud-overlay">
+          <div class="hud-box">
+            <div class="hud-label">
+              <span>你的速度</span>
+              <span class="mono" style="color:var(--cyan);">前车 6.90</span>
+            </div>
+            <div class="hud-val mono val-equal" id="hud-speed">6.90 km/s</div>
           </div>
-          <div class="stage-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background:#fbbf24"></span>目标前星（领先 30°）</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>你的追踪星</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>降轨超车</span>
-            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>升轨落后</span>
+          <div class="hud-box">
+            <div class="hud-label"><span>轨道高度</span></div>
+            <div class="hud-val mono" id="hud-alt">2000 km</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label"><span>与前车相位差</span></div>
+            <div class="hud-val mono" id="hud-gap">领先 30.0°</div>
+            <div class="hud-sub mono" id="hud-dist">直线距离 4,333 km</div>
+          </div>
+          <div class="hud-box">
+            <div class="hud-label"><span>已飞行时间</span></div>
+            <div class="hud-val mono" id="hud-time">0.0 min</div>
           </div>
         </div>
 
-        <div class="canvas-wrap">
-          <canvas id="sim-canvas"></canvas>
-        </div>
-
-        <div class="telemetry-bar">
-          <div class="tele-item">
-            <div class="tele-label">两星直线距离</div>
-            <div class="tele-val accent" id="t-dist">4,333 km</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">追踪星瞬时速度</div>
-            <div class="tele-val" id="t-vel">6.90 km/s</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">当前高度</div>
-            <div class="tele-val" id="t-alt">2,000 km</div>
-          </div>
-          <div class="tele-item">
-            <div class="tele-label">绕飞进度（一圈）</div>
-            <div class="tele-val" id="t-prog">0%</div>
-          </div>
+        <!-- 右上角极简图例 -->
+        <div class="canvas-legend">
+          <div class="legend-row"><span class="dot" style="background:var(--cyan)"></span>前车（目标飞船）</div>
+          <div class="legend-row"><span class="dot" style="background:var(--orange)"></span>你的飞船（追踪者）</div>
+          <div class="legend-row"><span class="dot" style="background:rgba(148,163,184,0.5)"></span>2,000 km 参考圆轨</div>
         </div>
       </section>
 
-      <aside class="card panel-card">
-        <div>
-          <div class="panel-kicker">展区一 · 怎么在太空「动」</div>
-          <h1 class="panel-heading">想追上前车，必须先踩刹车</h1>
-          <p class="panel-lead">
-            你和目标卫星在同一条 2,000 km 高的圆轨道上飞行，前星领先 30°（约 4,333 km）。你只能在起点沿轨道切线点火一次，让自己在绕回起点时<strong>追上前星（相距 ≤ 250 km）</strong>。
-          </p>
-        </div>
-
-        <div class="control-group">
-          <div class="control-row">
-            <div class="control-label-line">
-              <span>起点切向速度增量 Δv</span>
-              <span class="control-num" id="dv-readout">+210 m/s（加速追击）</span>
+      <!-- 右侧：极简控制与反馈 -->
+      <aside class="side-panel">
+        <div class="panel-card">
+          <div class="top-tools">
+            <button id="speed-btn" class="tool-btn mono" type="button">播放速度: 1×</button>
+            <button id="clear-trails-btn" class="tool-btn" type="button">清空残影</button>
+          </div>
+          <div class="dv-header">
+            <div>
+              <div class="dv-title">起点瞬时变轨 Δv</div>
+              <span id="dv-tag" class="dv-tag prograde">踩油门 · 向前加速</span>
             </div>
-            <input type="range" id="dv-slider" min="-500" max="350" step="10" value="210" />
-            <div class="range-ticks">
-              <span>-500 猛刹车</span>
-              <span>0 保持原速</span>
-              <span>+350 猛加速</span>
+            <div id="dv-value" class="dv-value mono" style="color:var(--coral);">+210 m/s</div>
+          </div>
+
+          <div class="slider-block">
+            <input id="dv-slider" type="range" min="-500" max="500" step="5" value="210" aria-label="起点变轨速度增量" />
+            <div class="slider-scale mono">
+              <span>-500 (急刹)</span>
+              <span>0</span>
+              <span>+500 (加速)</span>
             </div>
           </div>
 
-          <div class="preset-row">
-            <button class="preset-btn active" data-dv="210">加速 +210 m/s</button>
-            <button class="preset-btn" data-dv="0">保持原速</button>
-            <button class="preset-btn" id="hint-preset" data-dv="-210">减速 -210 m/s</button>
-            <button class="preset-btn" data-dv="-480">极限 -480 m/s</button>
+          <div class="chip-row">
+            <button class="chip-btn active" data-dv="210" type="button">加速 +210</button>
+            <button class="chip-btn" data-dv="0" type="button">保持 0</button>
+            <button class="chip-btn" data-dv="-210" type="button">减速 -210</button>
           </div>
 
-          <div class="btn-row">
-            <button class="btn btn-primary" id="launch-btn" type="button">
-              起点点火 <span class="kbd-hint">Space</span>
-            </button>
-            <button class="btn btn-ghost" id="reset-btn" type="button">
-              清空重置 <span class="kbd-hint">R</span>
-            </button>
+          <button id="ignite-btn" class="btn-ignite" type="button">
+            <span>点火追赶 (空格)</span>
+          </button>
+
+          <div class="hint-shortcuts">快捷键：Space 点火/重试 · ← / → 微调 Δv</div>
+        </div>
+
+        <!-- 三拍结论卡 -->
+        <div class="verdict-card" id="verdict-card">
+          <div class="verdict-title" id="verdict-title">按你的直觉试一次？</div>
+          <div class="verdict-body" id="verdict-body">
+            前车就在前方 30°。默认已设好 <strong>+210 m/s 踩油门加速</strong>，直接按下点火看看能不能追上！
+          </div>
+          <div class="verdict-stats" id="verdict-stats" style="display:none;">
+            <div>
+              <div class="v-stat-label">你的轨道周期</div>
+              <div class="v-stat-val mono" id="stat-period">--</div>
+            </div>
+            <div>
+              <div class="v-stat-label">回归时与前车距离</div>
+              <div class="v-stat-val mono" id="stat-miss">--</div>
+            </div>
           </div>
         </div>
 
-        <div class="feedback-box info" id="feedback-box">
-          <strong>先按开车直觉试一次</strong>
-          默认设为 <strong>加速 +210 m/s</strong>。直接按 <strong>Space</strong> 踩油门追上去，看看绕一圈后你离前星是更近了还是更远了。
-        </div>
-
-        <details class="principle-box">
-          <summary>背后物理原理与真实航天案例</summary>
-          <div class="principle-body">
-            <p><strong>1. 加速反变慢，减速反变快。</strong>在开普勒轨道上，踩油门加速会增加机械能，把卫星甩进半长轴更大的外圈高轨。外圈不仅路更长，重力势能转化还让速度变慢、轨道周期变长，结果越追越远。</p>
-            <p><strong>2. 操场跑内道效应。</strong>主动踩刹车（-210 m/s）虽然在点火瞬间让你慢了一点，却把你送进半长轴更小的内圈椭圆轨道。下落过程中重力势能转化为动能，近地点速度反而飙升到 <strong>7.54 km/s</strong>，整圈周期缩短约 1/12，刚好在一圈后与领先 30° 的前星会合！</p>
-            <div class="formula-chip">T = 2π √(a³ / μ)　⇒　a 越小，周期 T 越短</div>
-            <p><strong>真实航天案例：</strong>神舟飞船追赶中国空间站、龙飞船对接国际空间站时，绝不会直接朝着空间站猛喷推进剂，而是先停在更低的<strong>调相轨道</strong>里靠更短周期快速“抄内道追赶”，等相位差缩到规定范围再霍曼转移抬轨对接。</p>
+        <details class="science-drawer">
+          <summary>
+            <span>想看背后的物理原理和真实航天案例？</span>
+            <span class="drawer-arrow">▼</span>
+          </summary>
+          <div class="drawer-grid">
+            <div class="fact-card">
+              <h4>1. 开普勒第三定律：跑外道更慢</h4>
+              <p>轨道周期满足 <span class="mono">T ∝ a^(3/2)</span>。加速会增加轨道机械能，把飞船推入半长轴 <span class="mono">a</span> 更大的椭圆外圈；路程变长且平均速度变慢，绕完一圈要 ~140 分钟（前车仅 127 分钟），反而越追越远。</p>
+            </div>
+            <div class="fact-card">
+              <h4>2. 降轨加速：重力势能换动能</h4>
+              <p>逆向踩刹车（Δv = -210 m/s）后，飞船虽然瞬间慢了一点，但随即向地球内侧坠落，重力势能疯狂转化为动能——抵达近地点时速度飙升至 <span class="mono">7.54 km/s</span>，比前车快得多，116.4 分钟就抄近道追平前车。</p>
+            </div>
+            <div class="fact-card">
+              <h4>3. 神舟与龙飞船的“调相变轨”</h4>
+              <p>真实太空交会对接（如神舟飞船追赶中国空间站、SpaceX 龙飞船对接 ISS）都在使用这套「调相轨道」：追踪船故意停在更低的圆轨或内椭圆轨快速拉近相位，抵达交会点后再正向点火 +210 m/s 匹配速度完成对接。</p>
+            </div>
           </div>
         </details>
       </aside>
-    </div>
-  </main>
+    </main>
+  </div>
 
-  <script src="../shared.js"></script>
   <script>
-    LabCore.renderTopbar("02");
+    (function () {
+      'use strict';
 
-    const RE = 6371.0;
-    const MU = 398600.4418;
-    const R0 = RE + 2000.0;
-    const V0 = Math.sqrt(MU / R0); // ~6.9002 km/s
-    const T0 = 2 * Math.PI * Math.sqrt(R0 * R0 * R0 / MU); // ~7621 s
-    const LEAD_RAD = (30 * Math.PI) / 180;
+      /* =========================================================
+         1. 精确二体牛顿引力物理常数 (km, s)
+         ========================================================= */
+      const MU = 398600.4418;          // 地球引力常数 (km^3/s^2)
+      const R_E = 6371.0;              // 地球半径 (km)
+      const R_ATM = 6491.0;            // 大气层烧毁界限 (120 km 高度)
+      const H0 = 2000.0;               // 初始圆轨高度 (km)
+      const R0 = R_E + H0;             // 8371 km
+      const V0 = Math.sqrt(MU / R0);   // 6.900516 km/s
+      const OMEGA0 = V0 / R0;          // rad/s
+      const T0 = (2 * Math.PI) / OMEGA0; // 7622.3 s (~127.04 min)
+      const TARGET_LEAD_RAD = (30 * Math.PI) / 180; // 前车领先 30°
+      const RENDEZVOUS_TOL_KM = 450;   // 通关判定距离
 
-    const canvas = document.getElementById("sim-canvas");
-    const ctx = canvas.getContext("2d");
-    const stars = LabCore.makeStarfield(130, 202);
-    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+      // RK4 单步积分（顺时针绕地球：12 点钟为 (0, R0)，顺时针切向速度为 (+V, 0)）
+      function accel(x, y) {
+        const r2 = x * x + y * y;
+        const r = Math.sqrt(r2);
+        const factor = -MU / (r2 * r);
+        return { ax: factor * x, ay: factor * y };
+      }
 
-    const dvSlider = document.getElementById("dv-slider");
-    const dvReadout = document.getElementById("dv-readout");
-    const launchBtn = document.getElementById("launch-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const feedbackBox = document.getElementById("feedback-box");
-    const liveDot = document.getElementById("live-dot");
-    const hintPreset = document.getElementById("hint-preset");
-    const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+      function rk4Step(s, dt) {
+        const a1 = accel(s.x, s.y);
+        const x2 = s.x + 0.5 * dt * s.vx;
+        const y2 = s.y + 0.5 * dt * s.vy;
+        const vx2 = s.vx + 0.5 * dt * a1.ax;
+        const vy2 = s.vy + 0.5 * dt * a1.ay;
 
-    const tDist = document.getElementById("t-dist");
-    const tVel = document.getElementById("t-vel");
-    const tAlt = document.getElementById("t-alt");
-    const tProg = document.getElementById("t-prog");
+        const a2 = accel(x2, y2);
+        const x3 = s.x + 0.5 * dt * vx2;
+        const y3 = s.y + 0.5 * dt * vy2;
+        const vx3 = s.vx + 0.5 * dt * a2.ax;
+        const vy3 = s.vy + 0.5 * dt * a2.ay;
 
-    let state = {
-      phase: "idle", // idle, running, done, burned
-      dv: 210, // m/s
-      lastDv: 210,
-      simT: 0,
-      // chaser starts at angle 0 (right side (R0, 0)), moving CCW (0, +V0)
-      x: R0,
-      y: 0,
-      vx: 0,
-      vy: V0,
-      targetAng: LEAD_RAD,
-      swept: 0,
-      prevAng: 0,
-      minDist: 99999,
-      maxVel: V0,
-      trail: [],
-      ghosts: [],
-      rafId: null
-    };
+        const a3 = accel(x3, y3);
+        const x4 = s.x + dt * vx3;
+        const y4 = s.y + dt * vy3;
+        const vx4 = s.vx + dt * a3.ax;
+        const vy4 = s.vy + dt * a3.ay;
 
-    function dvLabel(v) {
-      if (v > 0) return `+${v} m/s（加速升轨）`;
-      if (v < 0) return `${v} m/s（减速降轨）`;
-      return `0 m/s（保持原速）`;
-    }
+        const a4 = accel(x4, y4);
+        return {
+          x: s.x + (dt / 6) * (s.vx + 2 * vx2 + 2 * vx3 + vx4),
+          y: s.y + (dt / 6) * (s.vy + 2 * vy2 + 2 * vy3 + vy4),
+          vx: s.vx + (dt / 6) * (a1.ax + 2 * a2.ax + 2 * a3.ax + a4.ax),
+          vy: s.vy + (dt / 6) * (a1.ay + 2 * a2.ay + 2 * a3.ay + a4.ay),
+          t: s.t + dt
+        };
+      }
 
-    function setDv(val) {
-      state.dv = Math.max(-500, Math.min(350, Number(val)));
-      dvSlider.value = state.dv;
-      dvReadout.textContent = dvLabel(state.dv);
-      presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.dv) === state.dv));
-      if (state.phase === "idle") draw();
-    }
+      // 前车解析位置（顺时针匀速圆周）
+      function getTargetState(t) {
+        const phi = TARGET_LEAD_RAD + OMEGA0 * t; // 从 12 点钟顺时针起算的角度
+        return {
+          x: R0 * Math.sin(phi),
+          y: R0 * Math.cos(phi),
+          phi
+        };
+      }
 
-    dvSlider.addEventListener("input", () => setDv(dvSlider.value));
-    presetBtns.forEach((b) => {
-      b.addEventListener("click", () => {
-        setDv(Number(b.dataset.dv));
-        if (state.phase !== "idle") startRun();
-      });
-    });
+      // 任意 (x, y) 对应从 12 点钟顺时针起算的角度 [0, 2π)
+      function getClockwiseAngle(x, y) {
+        let a = Math.atan2(x, y);
+        if (a < 0) a += 2 * Math.PI;
+        return a;
+      }
 
-    function rk4Step(dt) {
-      const acc = (px, py) => {
-        const rr = Math.hypot(px, py);
-        const g = -MU / (rr * rr * rr);
-        return [g * px, g * py];
+      // 计算前车相对追踪者的相位差（度），范围 (-180, +180]，正值表示前车领先
+      function getPhaseDiffDeg(chaserX, chaserY, targetPhi) {
+        const cPhi = getClockwiseAngle(chaserX, chaserY);
+        let diff = ((targetPhi - cPhi) * 180) / Math.PI;
+        diff = ((diff + 540) % 360) - 180;
+        return diff;
+      }
+
+      // 理论轨道参数（用于估算动画速率与展示）
+      function getOrbitPeriod(dvMs) {
+        const vInit = V0 + dvMs / 1000;
+        const eps = 0.5 * vInit * vInit - MU / R0;
+        if (eps >= 0) return T0 * 2.5;
+        const a = -MU / (2 * eps);
+        return 2 * Math.PI * Math.sqrt((a * a * a) / MU);
+      }
+
+      /* =========================================================
+         2. DOM 与应用状态
+         ========================================================= */
+      const canvasCard = document.getElementById('canvas-card');
+      const canvas = document.getElementById('orbit-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const dvSlider = document.getElementById('dv-slider');
+      const dvValueEl = document.getElementById('dv-value');
+      const dvTagEl = document.getElementById('dv-tag');
+      const chipBtns = document.querySelectorAll('.chip-btn');
+      const igniteBtn = document.getElementById('ignite-btn');
+      const speedBtn = document.getElementById('speed-btn');
+      const clearTrailsBtn = document.getElementById('clear-trails-btn');
+
+      const hudSpeed = document.getElementById('hud-speed');
+      const hudAlt = document.getElementById('hud-alt');
+      const hudGap = document.getElementById('hud-gap');
+      const hudDist = document.getElementById('hud-dist');
+      const hudTime = document.getElementById('hud-time');
+
+      const verdictCard = document.getElementById('verdict-card');
+      const verdictTitle = document.getElementById('verdict-title');
+      const verdictBody = document.getElementById('verdict-body');
+      const verdictStats = document.getElementById('verdict-stats');
+      const statPeriod = document.getElementById('stat-period');
+      const statMiss = document.getElementById('stat-miss');
+
+      // 生成固定星场
+      const stars = Array.from({ length: 110 }, (_, i) => ({
+        rx: ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1,
+        ry: ((Math.sin(i * 78.233) * 24634.6345) % 1 + 1) % 1,
+        r: 0.5 + (i % 3) * 0.45,
+        phase: i * 0.7
+      }));
+
+      const sim = {
+        phase: 'idle', // idle | running | done | crashed
+        dvMs: 210,     // 默认 +210 m/s 诱导地面直觉
+        speedMult: 1,  // 1x 或 2x
+        state: { x: 0, y: R0, vx: V0, vy: 0, t: 0 },
+        trail: [],
+        ghosts: [],    // [{ dvMs, color, points }]
+        maxSpeed: V0,
+        minAlt: H0,
+        burnFlash: 0,  // 点火瞬间尾焰计时 (0..1)
+        lockPulse: 0,  // 成功交会锁定光环
+        crashFlash: 0,
+        simRate: T0 / 6.5, // 每秒推进的仿真秒数，使一圈约 6.5 秒
+        clock: 0
       };
-      const { x, y, vx, vy } = state;
-      const [a1x, a1y] = acc(x, y);
-      const [a2x, a2y] = acc(x + 0.5 * dt * vx, y + 0.5 * dt * vy);
-      const k2vx = vx + 0.5 * dt * a1x, k2vy = vy + 0.5 * dt * a1y;
-      const [a3x, a3y] = acc(x + 0.5 * dt * k2vx, y + 0.5 * dt * k2vy);
-      const k3vx = vx + 0.5 * dt * a2x, k3vy = vy + 0.5 * dt * a2y;
-      const [a4x, a4y] = acc(x + dt * k3vx, y + dt * k3vy);
-      const k4vx = vx + dt * a3x, k4vy = vy + dt * a3y;
 
-      state.x += (dt / 6) * (vx + 2 * k2vx + 2 * k3vx + k4vx);
-      state.y += (dt / 6) * (vy + 2 * k2vy + 2 * k3vy + k4vy);
-      state.vx += (dt / 6) * (a1x + 2 * a2x + 2 * a3x + a4x);
-      state.vy += (dt / 6) * (a1y + 2 * a2y + 2 * a3y + a4y);
-    }
+      /* =========================================================
+         3. UI 同步与控制逻辑
+         ========================================================= */
+      function setDv(val) {
+        const clamped = Math.max(-500, Math.min(500, Math.round(val / 5) * 5));
+        sim.dvMs = clamped;
+        dvSlider.value = clamped;
 
-    function currentDist() {
-      const tx = R0 * Math.cos(state.targetAng);
-      const ty = R0 * Math.sin(state.targetAng);
-      return Math.hypot(state.x - tx, state.y - ty);
-    }
+        const sign = clamped > 0 ? '+' : '';
+        dvValueEl.textContent = `${sign}${clamped} m/s`;
 
-    function updateTelemetry() {
-      const dist = currentDist();
-      const spd = Math.hypot(state.vx, state.vy);
-      const alt = Math.max(0, Math.hypot(state.x, state.y) - RE);
-      const pct = Math.min(100, (state.swept / (Math.PI * 2)) * 100);
-
-      tDist.textContent = `${Math.round(dist).toLocaleString()} km`;
-      tDist.className = "tele-val " + (dist <= 250 ? "ok" : dist > 5000 ? "danger" : "accent");
-      tVel.textContent = `${spd.toFixed(2)} km/s`;
-      tVel.className = "tele-val " + (spd > V0 + 0.05 ? "ok" : spd < V0 - 0.05 ? "danger" : "");
-      tAlt.textContent = `${Math.round(alt).toLocaleString()} km`;
-      tProg.textContent = `${Math.round(pct)}%`;
-    }
-
-    function startRun() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      if (state.trail.length > 10) {
-        state.ghosts.push({
-          pts: state.trail.slice(),
-          color: state.lastDv < 0 ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.32)"
-        });
-        if (state.ghosts.length > 4) state.ghosts.shift();
-      }
-      state.lastDv = state.dv;
-      state.phase = "running";
-      state.simT = 0;
-      state.x = R0;
-      state.y = 0;
-      state.vx = 0;
-      state.vy = V0 + state.dv / 1000.0;
-      state.targetAng = LEAD_RAD;
-      state.swept = 0;
-      state.prevAng = 0;
-      state.minDist = currentDist();
-      state.maxVel = state.vy;
-      state.trail = [{ x: state.x, y: state.y }];
-      liveDot.classList.add("running");
-      launchBtn.textContent = "重新点火";
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>已施加 Δv = ${state.dv >= 0 ? "+" : ""}${state.dv} m/s</strong>观察轨道半径与瞬时速度变化，等飞船绕完一圈回到起点位置……`;
-      loop();
-    }
-
-    function resetAll() {
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.phase = "idle";
-      state.x = R0;
-      state.y = 0;
-      state.vx = 0;
-      state.vy = V0;
-      state.targetAng = LEAD_RAD;
-      state.swept = 0;
-      state.trail = [];
-      state.ghosts = [];
-      liveDot.classList.remove("running");
-      hintPreset.classList.remove("highlight");
-      setDv(210);
-      feedbackBox.className = "feedback-box info";
-      feedbackBox.innerHTML = `<strong>先按开车直觉试一次</strong>默认设为 <strong>加速 +210 m/s</strong>。直接按 <strong>Space</strong> 踩油门追上去，看看绕一圈后你离前星是更近了还是更远了。`;
-      updateTelemetry();
-      draw();
-    }
-
-    function finishRun(outcome) {
-      liveDot.classList.remove("running");
-      const dist = Math.round(currentDist());
-      if (outcome === "burned") {
-        state.phase = "burned";
-        feedbackBox.className = "feedback-box fail";
-        feedbackBox.innerHTML = `<strong>刹车过猛，坠入大气层烧毁！</strong>减速 ${state.lastDv} m/s 让轨道近地点掉进了 130 km 以下稠密大气层。温和刹车到 <strong>-210 m/s</strong> 左右即可精准追上。`;
-      } else if (dist <= 250) {
-        state.phase = "done";
-        LabCore.markComplete("02");
-        hintPreset.classList.remove("highlight");
-        feedbackBox.className = "feedback-box win";
-        feedbackBox.innerHTML = `
-          <strong>完美会合！绕完一圈仅相距 ${dist} km</strong>
-          踩刹车反而把你送进更短周期的内圈轨道，近地点速度飙升到 <strong>${state.maxVel.toFixed(2)} km/s</strong>，像操场跑内道一样一圈反超锁定前星！
-          <div>${LabCore.nextLinkHtml("02")}</div>
-        `;
-      } else {
-        state.phase = "done";
-        hintPreset.classList.add("highlight");
-        if (state.lastDv > 0) {
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>越踩油门，离前星越远！绕完一圈被甩开 ${dist.toLocaleString()} km</strong>
-            加速把你抬进了更慢、更长的外圈轨道，结果眼睁睁看着前星溜走。现在反直觉操作：点击 <strong>减速 -210 m/s</strong> 试试！`;
-        } else if (state.lastDv === 0) {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>原速飞行，两星距离丝毫未变（${dist.toLocaleString()} km）</strong>试着踩一脚刹车 <strong>-210 m/s</strong>，借重力掉进内圈加速追赶！`;
+        if (clamped > 0) {
+          dvValueEl.style.color = 'var(--coral)';
+          dvTagEl.className = 'dv-tag prograde';
+          dvTagEl.textContent = '踩油门 · 向前加速';
+        } else if (clamped < 0) {
+          dvValueEl.style.color = 'var(--emerald)';
+          dvTagEl.className = 'dv-tag retrograde';
+          dvTagEl.textContent = '踩刹车 · 逆向减速';
         } else {
-          feedbackBox.className = "feedback-box warn";
-          feedbackBox.innerHTML = `<strong>方向对了，但火候差一点！一圈后相距 ${dist.toLocaleString()} km</strong>
-            ${state.lastDv < -210 ? "刹车略猛、提前冲过头了，调到 -210 m/s 左右即可刚好会合。" : "刹车还不够，调到 -210 m/s 左右就能一圈追上。"}`;
+          dvValueEl.style.color = 'var(--text-primary)';
+          dvTagEl.className = 'dv-tag neutral';
+          dvTagEl.textContent = '保持原速 · 不点火';
         }
-      }
-      updateTelemetry();
-      draw();
-    }
 
-    function loop() {
-      const subSteps = 10;
-      const dt = 3.2; // ~32s per frame -> ~4 sec per full orbit
-      for (let i = 0; i < subSteps; i++) {
-        rk4Step(dt);
-        state.simT += dt;
-        state.targetAng = LEAD_RAD + (2 * Math.PI * state.simT) / T0;
-        const r = Math.hypot(state.x, state.y);
-        const spd = Math.hypot(state.vx, state.vy);
-        if (spd > state.maxVel) state.maxVel = spd;
-        if (r - RE <= 130) {
-          state.trail.push({ x: state.x, y: state.y });
-          finishRun("burned");
-          return;
-        }
-        const ang = Math.atan2(state.y, state.x);
-        let da = ang - state.prevAng;
-        if (da < -Math.PI) da += Math.PI * 2;
-        if (da > Math.PI) da -= Math.PI * 2;
-        state.swept += da;
-        state.prevAng = ang;
-        if (state.swept >= Math.PI * 2) {
-          state.trail.push({ x: state.x, y: state.y });
-          finishRun("orbit");
-          return;
-        }
-      }
-      state.trail.push({ x: state.x, y: state.y });
-      updateTelemetry();
-      draw();
-      state.rafId = requestAnimationFrame(loop);
-    }
-
-    function draw() {
-      const { width: w, height: h } = view.getSize();
-      LabCore.drawStarfield(ctx, w, h, stars);
-
-      const maxR = R0 * 1.48;
-      const scale = (Math.min(w, h) * 0.45) / maxR;
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const toScreen = (px, py) => [cx + px * scale, cy - py * scale];
-
-      // Earth + atmosphere
-      const earthR = RE * scale;
-      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, (RE + 140) * scale, 0, Math.PI * 2);
-      ctx.fill();
-
-      const eGrad = ctx.createRadialGradient(cx - earthR * 0.25, cy - earthR * 0.25, earthR * 0.1, cx, cy, earthR);
-      eGrad.addColorStop(0, "#3b82f6");
-      eGrad.addColorStop(0.7, "#1e3a8a");
-      eGrad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = eGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.font = "600 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("地球", cx, cy + 4);
-      ctx.textAlign = "left";
-
-      // Reference 2000 km circular orbit
-      ctx.save();
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R0 * scale, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-
-      // Start marker
-      const [sx0, sy0] = toScreen(R0, 0);
-      ctx.fillStyle = "rgba(148, 163, 184, 0.8)";
-      ctx.beginPath();
-      ctx.arc(sx0, sy0, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "11px sans-serif";
-      ctx.fillText("点火起点", sx0 + 8, sy0 + 4);
-
-      // Ghost orbits
-      state.ghosts.forEach((g) => {
-        ctx.save();
-        ctx.strokeStyle = g.color;
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        g.pts.forEach((p, idx) => {
-          const [px, py] = toScreen(p.x, p.y);
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        chipBtns.forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.dv) === clamped);
         });
-        ctx.stroke();
-        ctx.restore();
+      }
+
+      function setVerdict(type, title, body, periodMin = null, missKm = null) {
+        verdictCard.className = 'verdict-card';
+        if (type) verdictCard.classList.add(type);
+        verdictTitle.textContent = title;
+        verdictBody.innerHTML = body;
+        if (periodMin !== null && missKm !== null) {
+          verdictStats.style.display = 'grid';
+          statPeriod.textContent = `${periodMin.toFixed(1)} min (前车 127.0)`;
+          statMiss.textContent = `${Math.round(missKm).toLocaleString()} km`;
+        } else {
+          verdictStats.style.display = 'none';
+        }
+      }
+
+      function updateHUD() {
+        const { x, y, vx, vy, t } = sim.state;
+        const r = Math.hypot(x, y);
+        const alt = Math.max(0, r - R_E);
+        const spd = Math.hypot(vx, vy);
+        const tgt = getTargetState(t);
+        const dist = Math.hypot(x - tgt.x, y - tgt.y);
+        const diffDeg = getPhaseDiffDeg(x, y, tgt.phi);
+
+        hudSpeed.textContent = `${spd.toFixed(2)} km/s`;
+        if (spd > V0 + 0.03) {
+          hudSpeed.className = 'hud-val mono val-faster';
+        } else if (spd < V0 - 0.03) {
+          hudSpeed.className = 'hud-val mono val-slower';
+        } else {
+          hudSpeed.className = 'hud-val mono val-equal';
+        }
+
+        hudAlt.textContent = `${Math.round(alt).toLocaleString()} km`;
+
+        if (Math.abs(diffDeg) < 0.25) {
+          hudGap.textContent = '已重合 (0.0°)';
+        } else if (diffDeg > 0) {
+          hudGap.textContent = `前车领先 ${diffDeg.toFixed(1)}°`;
+        } else {
+          hudGap.textContent = `你反超 ${Math.abs(diffDeg).toFixed(1)}°`;
+        }
+
+        hudDist.textContent = `直线距离 ${Math.round(dist).toLocaleString()} km`;
+        hudTime.textContent = `${(t / 60).toFixed(1)} min`;
+      }
+
+      function saveGhostTrail() {
+        if (sim.trail.length < 10) return;
+        const step = Math.max(1, Math.floor(sim.trail.length / 180));
+        const pts = [];
+        for (let i = 0; i < sim.trail.length; i += step) {
+          pts.push(sim.trail[i]);
+        }
+        pts.push(sim.trail[sim.trail.length - 1]);
+
+        let color = 'rgba(148, 163, 184, 0.4)';
+        if (sim.dvMs > 0) color = 'rgba(251, 113, 133, 0.45)';
+        else if (sim.dvMs < 0) color = 'rgba(52, 211, 153, 0.48)';
+
+        sim.ghosts.push({ dvMs: sim.dvMs, color, points: pts });
+        if (sim.ghosts.length > 4) sim.ghosts.shift();
+      }
+
+      function resetIdle() {
+        sim.phase = 'idle';
+        sim.state = { x: 0, y: R0, vx: V0, vy: 0, t: 0 };
+        sim.trail = [];
+        sim.burnFlash = 0;
+        sim.lockPulse = 0;
+        sim.crashFlash = 0;
+        dvSlider.disabled = false;
+        chipBtns.forEach(b => (b.disabled = false));
+        igniteBtn.className = 'btn-ignite';
+        igniteBtn.innerHTML = '<span>点火追赶 (空格)</span>';
+        updateHUD();
+      }
+
+      function startBurn() {
+        if (sim.phase === 'running') {
+          resetIdle();
+          setVerdict('', '已重置', '调整下方 Δv 滑块，再按点火重新测试。');
+          return;
+        }
+        if (sim.phase === 'done' || sim.phase === 'crashed') {
+          saveGhostTrail();
+        }
+
+        const vInit = V0 + sim.dvMs / 1000;
+        sim.phase = 'running';
+        sim.state = { x: 0, y: R0, vx: vInit, vy: 0, t: 0 };
+        sim.trail = [{ x: 0, y: R0 }];
+        sim.maxSpeed = vInit;
+        sim.minAlt = H0;
+        sim.burnFlash = sim.dvMs !== 0 ? 1.0 : 0;
+        sim.lockPulse = 0;
+        sim.crashFlash = 0;
+
+        // 让一圈动画大约耗时 6.5 秒（1x）
+        const estT = Math.min(T0 * 1.6, Math.max(T0 * 0.65, getOrbitPeriod(sim.dvMs)));
+        sim.simRate = estT / 6.5;
+
+        dvSlider.disabled = true;
+        chipBtns.forEach(b => (b.disabled = true));
+        igniteBtn.className = 'btn-ignite running';
+        igniteBtn.innerHTML = '<span>飞行中… 点击重置</span>';
+
+        const sign = sim.dvMs > 0 ? '+' : '';
+        setVerdict('', `已执行 ${sign}${sim.dvMs} m/s 变轨点火`, '注意观察左上角「你的速度」颜色变化，以及你相对参考圆轨的轨迹！');
+        updateHUD();
+      }
+
+      function finishOrbit() {
+        sim.phase = 'done';
+        dvSlider.disabled = false;
+        chipBtns.forEach(b => (b.disabled = false));
+
+        const tgt = getTargetState(sim.state.t);
+        const dist = Math.hypot(sim.state.x - tgt.x, sim.state.y - tgt.y);
+        const diffDeg = getPhaseDiffDeg(sim.state.x, sim.state.y, tgt.phi);
+        const periodMin = sim.state.t / 60;
+
+        if (sim.dvMs > 0) {
+          igniteBtn.className = 'btn-ignite';
+          igniteBtn.innerHTML = '<span>调整 Δv 再试 (空格)</span>';
+          setVerdict(
+            'fail',
+            '直觉翻车！加速反而越追越远。',
+            `加速把你甩进了更高、更慢的外圈轨道（一圈耗时 ${periodMin.toFixed(1)} 分钟，比前车慢了 ${(periodMin - 127.0).toFixed(1)} 分钟），现在落后 ${diffDeg.toFixed(1)}°。试试把滑块拉到左侧<strong>踩刹车</strong>！`,
+            periodMin,
+            dist
+          );
+        } else if (sim.dvMs === 0) {
+          igniteBtn.className = 'btn-ignite';
+          igniteBtn.innerHTML = '<span>调整 Δv 再试 (空格)</span>';
+          setVerdict(
+            'warn',
+            '原地踏步！一圈过去，还是差那么远。',
+            '不点火时你和前车处于同一条圆轨，周期完全相同（127.0 分钟），永远保持 30° 距离。试试<strong>踩刹车减速</strong>抄内道！',
+            periodMin,
+            dist
+          );
+        } else if (dist <= RENDEZVOUS_TOL_KM) {
+          sim.lockPulse = 1.0;
+          igniteBtn.className = 'btn-ignite success';
+          window.LabCore?.markComplete('02');
+          igniteBtn.innerHTML = '<span>交会成功！再试一次 (空格)</span>';
+          setVerdict(
+            'success',
+            '反常识通关！先踩刹车，反而先追上。',
+            `刹车让你落入更短、更快的椭圆内道，近地点速度飙升到 <strong>${sim.maxSpeed.toFixed(2)} km/s</strong>，仅用 ${periodMin.toFixed(1)} 分钟就追平前车！（真实对接此时会再加速 +${Math.abs(sim.dvMs)} m/s 匹配速度）`,
+            periodMin,
+            dist
+          );
+        } else if (diffDeg > 0) {
+          igniteBtn.className = 'btn-ignite';
+          igniteBtn.innerHTML = '<span>再多刹一点 (空格)</span>';
+          setVerdict(
+            'warn',
+            '方向对了，但刹车还不够！',
+            `你已经成功缩小了差距，但回到起点时前车仍领先 ${diffDeg.toFixed(1)}°。把 Δv 再往左调一点（例如 -210 m/s）就能精准追上。`,
+            periodMin,
+            dist
+          );
+        } else {
+          igniteBtn.className = 'btn-ignite';
+          igniteBtn.innerHTML = '<span>少刹一点再试 (空格)</span>';
+          setVerdict(
+            'warn',
+            '刹车过头了，跑太快冲到前车前面去了！',
+            `内圈轨道太短太快，你提前回到起点，反超前车 ${Math.abs(diffDeg).toFixed(1)}°。把 Δv 稍微往右收一点（例如 -210 m/s）即可精准交会。`,
+            periodMin,
+            dist
+          );
+        }
+      }
+
+      function handleAtmosphereCrash() {
+        sim.phase = 'crashed';
+        sim.crashFlash = 1.0;
+        dvSlider.disabled = false;
+        chipBtns.forEach(b => (b.disabled = false));
+        igniteBtn.className = 'btn-ignite';
+        igniteBtn.innerHTML = '<span>轻踩刹车再试 (空格)</span>';
+        setVerdict(
+          'fail',
+          '刹车踩太猛，直接坠入大气层烧毁了！',
+          '逆向减速过多导致近地点掉进 120 km 稠密大气层。调相变轨需要“适度刹车”，试试在 -210 m/s 附近点火！'
+        );
+      }
+
+      /* =========================================================
+         4. 事件绑定
+         ========================================================= */
+      dvSlider.addEventListener('input', () => {
+        setDv(Number(dvSlider.value));
+        if (sim.phase !== 'idle') {
+          saveGhostTrail();
+          resetIdle();
+        }
       });
 
-      // Active chaser trail
-      if (state.trail.length > 1) {
-        ctx.save();
-        ctx.strokeStyle = state.lastDv < 0 ? "#10b981" : state.lastDv > 0 ? "#ef4444" : "#38bdf8";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        state.trail.forEach((p, idx) => {
-          const [px, py] = toScreen(p.x, p.y);
-          if (idx === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+      chipBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setDv(Number(btn.dataset.dv));
+          if (sim.phase !== 'idle') {
+            saveGhostTrail();
+            resetIdle();
+          }
         });
+      });
+
+      igniteBtn.addEventListener('click', startBurn);
+
+      speedBtn.addEventListener('click', () => {
+        sim.speedMult = sim.speedMult === 1 ? 2 : 1;
+        speedBtn.textContent = `播放速度: ${sim.speedMult}×`;
+        speedBtn.classList.toggle('active', sim.speedMult === 2);
+      });
+
+      clearTrailsBtn.addEventListener('click', () => {
+        sim.ghosts = [];
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          startBurn();
+        } else if (e.code === 'ArrowLeft' && !dvSlider.disabled) {
+          e.preventDefault();
+          setDv(sim.dvMs - 5);
+          if (sim.phase !== 'idle') {
+            saveGhostTrail();
+            resetIdle();
+          }
+        } else if (e.code === 'ArrowRight' && !dvSlider.disabled) {
+          e.preventDefault();
+          setDv(sim.dvMs + 5);
+          if (sim.phase !== 'idle') {
+            saveGhostTrail();
+            resetIdle();
+          }
+        }
+      });
+
+      /* =========================================================
+         5. 仿真步进（精确插值过 12 点钟终点）
+         ========================================================= */
+      function stepSim(realDt) {
+        sim.clock += realDt;
+        if (sim.burnFlash > 0) sim.burnFlash = Math.max(0, sim.burnFlash - realDt * 1.4);
+        if (sim.crashFlash > 0) sim.crashFlash = Math.max(0, sim.crashFlash - realDt * 1.3);
+
+        if (sim.phase !== 'running') return;
+
+        const simDtTotal = realDt * sim.simRate * sim.speedMult;
+        const subSteps = 16;
+        const dt = simDtTotal / subSteps;
+
+        for (let i = 0; i < subSteps; i++) {
+          const prev = sim.state;
+          const next = rk4Step(prev, dt);
+
+          const r = Math.hypot(next.x, next.y);
+          const spd = Math.hypot(next.vx, next.vy);
+          if (spd > sim.maxSpeed) sim.maxSpeed = spd;
+          if (r - R_E < sim.minAlt) sim.minAlt = r - R_E;
+
+          // 大气层烧毁判定
+          if (r <= R_ATM) {
+            sim.state = next;
+            sim.trail.push({ x: next.x, y: next.y });
+            handleAtmosphereCrash();
+            updateHUD();
+            return;
+          }
+
+          // 精确检测完成 1 整圈回到 12 点钟起点（x 从负跨越到正且 y > 0）
+          if (prev.t > 500 && prev.x < 0 && next.x >= 0 && next.y > 0) {
+            const frac = -prev.x / (next.x - prev.x);
+            sim.state = {
+              x: 0,
+              y: prev.y + frac * (next.y - prev.y),
+              vx: prev.vx + frac * (next.vx - prev.vx),
+              vy: prev.vy + frac * (next.vy - prev.vy),
+              t: prev.t + frac * (next.t - prev.t)
+            };
+            sim.trail.push({ x: sim.state.x, y: sim.state.y });
+            finishOrbit();
+            updateHUD();
+            return;
+          }
+
+          sim.state = next;
+        }
+
+        sim.trail.push({ x: sim.state.x, y: sim.state.y });
+        updateHUD();
+      }
+
+      /* =========================================================
+         6. Canvas 渲染（真尺度比例轨道）
+         ========================================================= */
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvasCard.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawArrow(x1, y1, x2, y2, color, width = 2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ang = Math.atan2(dy, dx);
+        const head = 7;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
         ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
 
-      // Target satellite
-      const tx = R0 * Math.cos(state.targetAng);
-      const ty = R0 * Math.sin(state.targetAng);
-      const [stx, sty] = toScreen(tx, ty);
-      const [scx, scy] = toScreen(state.x, state.y);
+      function drawScene() {
+        const w = canvasCard.clientWidth;
+        const h = canvasCard.clientHeight;
+        ctx.clearRect(0, 0, w, h);
 
-      // Distance line
-      ctx.save();
-      ctx.setLineDash([3, 3]);
-      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
-      ctx.beginPath();
-      ctx.moveTo(scx, scy);
-      ctx.lineTo(stx, sty);
-      ctx.stroke();
-      ctx.restore();
+        // 1. 深空星场
+        stars.forEach(s => {
+          const alpha = 0.25 + 0.35 * Math.sin(sim.clock * 1.4 + s.phase);
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
 
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.arc(stx, sty, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = "700 11.5px sans-serif";
-      ctx.fillText("前星", stx + 9, sty - 4);
+        // 真尺度比例：画面半径至少容纳最大加速椭圆 (~11,500 km)
+        const cx = w * 0.52;
+        const cy = h * 0.52;
+        const maxOrbitRadiusKm = 11400;
+        const scale = (Math.min(w, h) * 0.45) / maxOrbitRadiusKm;
 
-      // Chaser satellite
-      ctx.fillStyle = state.phase === "burned" ? "#ef4444" : "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(scx, scy, 6.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillText("你的飞船", scx + 10, scy + 14);
-    }
+        const toPx = (xKm, yKm) => ({
+          px: cx + xKm * scale,
+          py: cy - yKm * scale
+        });
 
-    launchBtn.addEventListener("click", startRun);
-    resetBtn.addEventListener("click", resetAll);
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && e.target.tagName !== "INPUT") {
-        e.preventDefault();
-        startRun();
-      } else if (e.key === "r" || e.key === "R") {
-        resetAll();
+        const rEarthPx = R_E * scale;
+        const rAtmPx = R_ATM * scale;
+        const rRefPx = R0 * scale;
+
+        // 2. 2,000 km 参考圆轨（虚线）
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rRefPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. 12 点钟起跑/交会门标记
+        const gate = toPx(0, R0);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(gate.px, gate.py - 11);
+        ctx.lineTo(gate.px, gate.py + 11);
+        ctx.stroke();
+        ctx.font = '600 10px "Inter", sans-serif';
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.7)';
+        ctx.textAlign = 'center';
+        ctx.fillText('12点 起点/交会门', gate.px, gate.py - 16);
+        ctx.restore();
+
+        // 4. 地球大气层光晕 + 地球本体
+        const atmGrad = ctx.createRadialGradient(cx, cy, rEarthPx * 0.92, cx, cy, rAtmPx + 14);
+        atmGrad.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+        atmGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.14)');
+        atmGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = atmGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rAtmPx + 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        const earthGrad = ctx.createRadialGradient(cx - rEarthPx * 0.3, cy - rEarthPx * 0.3, rEarthPx * 0.1, cx, cy, rEarthPx);
+        earthGrad.addColorStop(0, '#2563eb');
+        earthGrad.addColorStop(0.65, '#1d4ed8');
+        earthGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = earthGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarthPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rEarthPx, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 5. 历史残影轨迹
+        sim.ghosts.forEach(g => {
+          if (g.points.length < 2) return;
+          ctx.save();
+          ctx.strokeStyle = g.color;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          g.points.forEach((pt, idx) => {
+            const p = toPx(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(p.px, p.py);
+            else ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 6. 当前轨迹
+        if (sim.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = sim.dvMs < 0 ? '#34d399' : (sim.dvMs > 0 ? '#fb7185' : '#fb923c');
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          sim.trail.forEach((pt, idx) => {
+            const p = toPx(pt.x, pt.y);
+            if (idx === 0) ctx.moveTo(p.px, p.py);
+            else ctx.lineTo(p.px, p.py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. 相位差圆弧指示（沿参考圆轨绘制）
+        const tgt = getTargetState(sim.state.t);
+        const cPhi = getClockwiseAngle(sim.state.x, sim.state.y);
+        const diffDeg = getPhaseDiffDeg(sim.state.x, sim.state.y, tgt.phi);
+        if (Math.abs(diffDeg) > 0.5 && sim.phase !== 'crashed') {
+          const aStart = cPhi - Math.PI / 2;
+          const aEnd = aStart + (diffDeg * Math.PI) / 180;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rRefPx, aStart, aEnd, diffDeg < 0);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 8. 绘制前车（青色）
+        const tPx = toPx(tgt.x, tgt.y);
+        ctx.save();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.beginPath();
+        ctx.arc(tPx.px, tPx.py, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(tPx.px, tPx.py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 9. 绘制追踪者（橙色）与速度矢量箭头
+        const cPx = toPx(sim.state.x, sim.state.y);
+        const spd = Math.hypot(sim.state.vx, sim.state.vy);
+        if (sim.phase !== 'crashed') {
+          const vLen = (spd / V0) * 34;
+          const ux = sim.state.vx / spd;
+          const uy = sim.state.vy / spd;
+          const vColor = spd > V0 + 0.03 ? '#34d399' : (spd < V0 - 0.03 ? '#fb7185' : '#fb923c');
+          drawArrow(cPx.px, cPx.py, cPx.px + ux * vLen, cPx.py - uy * vLen, vColor, 2.2);
+        }
+
+        // 点火尾焰（加速向后喷，减速向前喷）
+        if (sim.burnFlash > 0 && sim.dvMs !== 0) {
+          const flameDir = sim.dvMs > 0 ? -1 : 1; // 12点钟向右飞，向后是 -x，向前是 +x
+          const flameLen = (18 + Math.abs(sim.dvMs) * 0.05) * sim.burnFlash;
+          ctx.save();
+          ctx.fillStyle = sim.dvMs > 0 ? `rgba(251, 113, 133, ${sim.burnFlash})` : `rgba(52, 211, 153, ${sim.burnFlash})`;
+          ctx.beginPath();
+          ctx.moveTo(cPx.px, cPx.py - 5);
+          ctx.lineTo(cPx.px + flameDir * flameLen, cPx.py);
+          ctx.lineTo(cPx.px, cPx.py + 5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 追踪者主体
+        ctx.save();
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.25)';
+        ctx.beginPath();
+        ctx.arc(cPx.px, cPx.py, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(cPx.px, cPx.py, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 10. 成功交会锁定光环
+        if (sim.lockPulse > 0) {
+          const pulseR = 14 + 10 * Math.sin(sim.clock * 5);
+          ctx.save();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cPx.px, cPx.py, pulseR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.font = '700 11px "Inter", sans-serif';
+          ctx.fillStyle = '#34d399';
+          ctx.textAlign = 'left';
+          ctx.fillText('✓ 交会锁定', cPx.px + 18, cPx.py - 10);
+          ctx.restore();
+        }
+
+        // 11. 大气层再入烧毁闪光
+        if (sim.crashFlash > 0) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(251, 113, 133, ${sim.crashFlash.toFixed(2)})`;
+          ctx.fillStyle = `rgba(251, 113, 133, ${(sim.crashFlash * 0.35).toFixed(2)})`;
+          ctx.lineWidth = 2.5;
+          const rBoom = 10 + (1 - sim.crashFlash) * 28;
+          ctx.beginPath();
+          ctx.arc(cPx.px, cPx.py, rBoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
       }
-    });
 
-    setDv(210);
-    updateTelemetry();
-    draw();
+      /* =========================================================
+         7. 主动画循环
+         ========================================================= */
+      let lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        stepSim(dt);
+        drawScene();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        setDv(210);
+        updateHUD();
+        requestAnimationFrame(loop);
+      };
+    })();
   </script>
 </body>
 </html>
