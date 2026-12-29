@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 06 · 一圈发电够用，卫星还会断电吗？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
   <style>
     .slot-grid {
       display: grid;
@@ -136,7 +136,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("06");
 
@@ -175,6 +175,7 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishRun,
       hz: 48, step: loop, start: startRun,
       canStart: () => selectedCount() === 4,
       render: () => { updateTelemetry(); draw(); },
@@ -196,6 +197,11 @@
         btn.innerHTML = `<span class="s-num">第 ${i + 1} 段</span><span class="s-env">${isSun ? "☀ 日照" : "☾ 地影"}${state.selected[i] ? " · 算" : ""}</span>`;
         btn.addEventListener("click", () => {
           if (state.phase === "running") return;
+          if (playback.mode === "ended") {
+            playback.reset();
+            feedbackBox.className = "feedback-box info";
+            feedbackBox.textContent = "排班已修改。选好 4 段后再运行一次。";
+          }
           state.selected[i] = !state.selected[i];
           presetTrap.classList.remove("active"); presetSun.classList.remove("active");
           renderSlotButtons();
@@ -273,7 +279,6 @@
     }
 
     function finishRun(won) {
-      playback.end();
       if (won) {
         state.phase = "won";
         LabCore.markComplete("06");
@@ -315,8 +320,7 @@
         state.soc = 0;
         state.blackoutMin = state.curMin;
         state.curve.push({ min: state.curMin, soc: 0 });
-        finishRun(false);
-        return;
+        return false;
       }
 
       if (state.soc + dE > CAP_WH) {
@@ -329,7 +333,7 @@
       state.curve.push({ min: state.curMin, soc: state.soc });
 
       if (state.curMin >= 96.0) {
-        finishRun(true);
+        return true;
       }
     }
 

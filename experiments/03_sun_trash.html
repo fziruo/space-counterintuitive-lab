@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 03 · 朝太阳发射，为什么会擦肩而过？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -108,7 +108,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("03");
 
@@ -154,6 +154,8 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishRun,
+      onRestore: () => setAng(state.angDeg),
       hz: 48, step: loop, start: startRun,
       render: () => { updateTelemetry(); draw(); },
       summary: "1× · 1 秒约合 25 天",
@@ -280,7 +282,6 @@
     }
 
     function finishRun(escaped) {
-      playback.end();
       if (escaped) {
         state.phase = "escaped";
         LabCore.markComplete("03");
@@ -324,13 +325,11 @@
         const specificE = 0.5 * (state.vx * state.vx + state.vy * state.vy) - GM / r;
         if (specificE > 0 && r > 2.35) {
           state.trail.push({ x: state.x, y: state.y });
-          finishRun(true);
-          return;
+          return true;
         }
         if (state.tYr > 1.35) {
           state.trail.push({ x: state.x, y: state.y });
-          finishRun(false);
-          return;
+          return false;
         }
       }
       state.trail.push({ x: state.x, y: state.y });

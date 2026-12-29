@@ -47,6 +47,65 @@ async function main() {
           if (!ok) throw new Error(note);
           checks.push(note);
         }
+        // Scrubbing from a fresh page must not require playing to the end first.
+        const seek = document.querySelector(".play-seek");
+        const go = fraction => input(".play-seek", Math.round(fraction * Number(seek.max)));
+        const frame = () => JSON.stringify([
+          state, document.querySelector(".telemetry-bar").textContent,
+          document.querySelector(".play-caption").textContent
+        ]);
+        const complete = LabCore.isComplete(String(i).padStart(2, "0"));
+        go(0.4);
+        check(playback.mode === "paused", "preview while ready");
+        const middle = frame();
+        advance();
+        check(frame() === middle, "seek pauses the clock");
+        go(0.8);
+        check(frame() !== middle, "forward seek");
+        go(0.4);
+        check(frame() === middle, "restore same data and trajectory");
+        check(LabCore.isComplete(String(i).padStart(2, "0")) === complete, "no award on preview");
+        go(1);
+        const final = frame();
+        check(playback.mode === "ended", "seek to end");
+        go(0.4);
+        check(frame() === middle && !document.querySelector("#feedback-box .next-cta"), "back from end");
+        click(".play-toggle");
+        advance();
+        check(playback.mode === "ended" && frame() === final, "resume to original result");
+        click(".play-toggle");
+        advance(10);
+        check(playback.mode === "playing" && Number(seek.value) < Number(seek.max), "replay");
+        click("#reset-btn");
+        if (i === 7) {
+          click("#action-btn"); advance(497, 1000 / 60); click("#action-btn"); advance();
+          const end = frame();
+          go(0.4);
+          check(state.phase === "driving" && !document.querySelector("#action-btn").disabled, "rewind before brake");
+          go(0.7);
+          check(state.phase === "braking" && state.cmdArriveT > state.t, "recorded command in flight");
+          go(0.2); click(".play-toggle"); advance();
+          check(frame() === end, "brake replayed on original tick");
+          input(".play-seek", 341); click("#action-btn"); click(".play-toggle"); advance();
+          check(Math.abs(state.finalX - 7.96) < 0.01, "new brake replaces old one");
+          click("#reset-btn");
+        }
+        if (i === 5) {
+          click(".play-toggle"); advance(100, 10); click("#fan-btn");
+          advance(100, 10); click("#deploy-btn"); input("#ori-slider", 180);
+          advance(500, 10); click(".play-toggle");
+          const safe = frame();
+          check(state.won && !state.overheated, "stabilised");
+          input(".play-seek", 30);
+          check(!state.fanOn && !state.deployed && !state.won, "rewind before fan");
+          input(".play-seek", 90);
+          check(state.fanOn && !state.deployed, "fan event");
+          click(".play-toggle"); advance(550, 10); click(".play-toggle");
+          check(frame() === safe, "temperature history and deployment replayed");
+          go(1); click(".play-toggle"); advance(10);
+          check(Number(seek.max) > 30 * 60, "continuous run extends its timeline");
+          click("#reset-btn");
+        }
         // Every control must operate the same model, independent of frame rate.
         const sample = () => [
           state.ascentT, state.simT, state.tYr, state.burnProg,
@@ -142,7 +201,7 @@ async function main() {
           for (const [at, target] of [[7,10.56],[4.4,7.96]]) {
             click("#action-btn");
             // Start with a ground display reading of "at" metres, at 1 m/s.
-            state.t = at + DELAY;
+            advance(Math.round((at + DELAY) * 60), 1000 / 60);
             click("#action-btn"); advance();
             check(Math.abs(state.finalX - target) < 0.01, String(at));
           }

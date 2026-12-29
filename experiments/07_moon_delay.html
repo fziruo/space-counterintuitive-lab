@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 07 · 在地球按下刹车，月球车还会走多远？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
   <style>
     .breakdown-bar {
       display: flex;
@@ -136,7 +136,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("07");
 
@@ -178,6 +178,8 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishRun,
+      onRestore: restoreDrive,
       hz: 60, step: loop, start: startDriving,
       render: () => { updateTelemetry(); draw(); },
       summary: "1× · 实时，信号单程 1.28 秒",
@@ -268,13 +270,21 @@
       state.stopT = state.cmdArriveT + V0 / DECEL;
       state.moonStartBrakeX = roverPosAt(state.cmdArriveT);
       state.finalX = Math.min(MAX_X, state.moonStartBrakeX + 1.0);
-      playback.refresh();
       updateTelemetry();
       actionBtn.disabled = true;
       actionBtn.className = "btn btn-ghost";
       actionBtn.innerHTML = `刹车指令正以光速飞往月球…`;
       feedbackBox.className = "feedback-box warn";
       feedbackBox.innerHTML = `<strong>按键时屏幕显示 ${state.earthPressX.toFixed(2)} 米。</strong>按键时真车在 ${(V0*state.brakePressT).toFixed(2)} 米。刹车指令还要约 1.28 秒才能到达。`;
+      playback.record();
+    }
+
+    function restoreDrive() {
+      bdWrap.style.display = "none";
+      const manual = state.mode === "earth" && state.phase === "driving";
+      actionBtn.disabled = !manual;
+      actionBtn.className = manual ? "btn btn-danger" : state.mode === "auto" ? "btn btn-ok" : "btn btn-ghost";
+      actionBtn.textContent = manual ? "立刻踩刹车！" : state.mode === "auto" ? "车载电脑接管监控中…" : "刹车指令正以光速飞往月球…";
     }
 
     function renderBreakdown() {
@@ -302,7 +312,6 @@
 
     function finishRun() {
       state.phase = "stopped";
-      playback.end();
 
       actionBtn.disabled = false;
       actionBtn.className = "btn btn-primary";
@@ -348,6 +357,7 @@
     }
 
     function updateTelemetry() {
+      if (state.phase === "braking" && state.t >= state.cmdArriveT) actionBtn.textContent = state.t < state.stopT ? "真车正在减速" : "真车已停，等待画面传回";
       const ex = roverPosAt(state.t - DELAY);
       const mx = roverPosAt(state.t);
       tEarth.textContent = `${ex.toFixed(2)} m`;
@@ -368,20 +378,18 @@
 
     function loop(dt) {
       state.t += dt;
-      if (state.phase === "braking" && state.t >= state.cmdArriveT) actionBtn.textContent = state.t < state.stopT ? "真车正在减速" : "真车已停，等待画面传回";
+
 
       // If user never brakes and hits end of track
       const mx = roverPosAt(state.t);
       if (state.mode === "earth" && state.phase === "driving" && mx >= MAX_X) {
         state.finalX = MAX_X;
-        finishRun();
-        return;
+        return true;
       }
 
       // Wait until Earth sees the stopped frame (stopT + DELAY)
       if (state.stopT !== null && state.t >= state.stopT + DELAY) {
-        finishRun();
-        return;
+        return true;
       }
 
     }

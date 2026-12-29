@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 05 · 真空里，为什么风扇救不了芯片？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -110,7 +110,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("05");
 
@@ -151,11 +151,14 @@
       holdSec: 0,
       overheated: false,
       won: false,
+      winTemp: null,
       history: [],
       elapsed: 0,
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishHeat,
+      onRestore: () => { oriSlider.value = state.oriDeg; updateButtons(); },
       hz: 60, step: tick, start: startHeat,
       render: renderHeat,
       summary: "1× · 实时，开始后升温",
@@ -242,7 +245,10 @@
 
     function adjustHeat() {
       if (playback.mode === "ready") startHeat();
-      else if (playback.mode === "paused") renderHeat();
+      else if (playback.mode !== "ended") {
+        playback.record();
+        renderHeat();
+      }
     }
 
     function resetSim() {
@@ -257,6 +263,7 @@
       state.holdSec = 0;
       state.overheated = false;
       state.won = false;
+      state.winTemp = null;
       state.history = [];
       oriSlider.value = 0;
       feedbackBox.className = "feedback-box info";
@@ -297,21 +304,11 @@
         if (state.tempC >= 105) {
           state.overheated = true;
           state.holdSec = 0;
-          feedbackBox.className = "feedback-box fail";
-          feedbackBox.innerHTML = `<strong>达到 105 ℃，触发过热保护。</strong>
-            请重置后再试。展开散热板，再让它避开阳光直射。`;
         } else if (!state.airMode && state.tempC >= 0 && state.tempC <= 65 && state.deployed) {
           state.holdSec = Math.min(4.0, state.holdSec + dt);
           if (state.holdSec >= 4.0 - 1e-9 && !state.won) {
             state.won = true;
-            LabCore.markComplete("05");
-            feedbackBox.className = "feedback-box win";
-            feedbackBox.innerHTML = `
-              <strong>已连续 4 秒处于安全区，达标时为 ${state.tempC.toFixed(1)} ℃。</strong>
-              观察更长时间的温度变化。将散热板转向背阳面能减少吸收的太阳辐射。
-              <div>${LabCore.nextLinkHtml("05")}</div>
-            `;
-            updateButtons();
+            state.winTemp = state.tempC;
           }
         } else {
           state.holdSec = 0;
@@ -321,13 +318,24 @@
       state.history.push(state.tempC);
       if (state.history.length > 220) state.history.shift();
 
-      if (state.overheated) {
-        playback.end();
-        renderHeat();
-      }
+      if (state.overheated) return true;
+    }
+
+    function finishHeat() {
+      feedbackBox.className = "feedback-box fail";
+      feedbackBox.innerHTML = "<strong>达到 105 ℃，触发过热保护。</strong>可拖回升温前，展开散热板并避开阳光直射，或重置后再试。";
+      renderHeat();
     }
 
     function renderHeat() {
+      if (state.won && !state.overheated && !feedbackBox.classList.contains("win")) {
+        LabCore.markComplete("05");
+        feedbackBox.className = "feedback-box win";
+        feedbackBox.innerHTML = `<strong>已连续 4 秒处于安全区，达标时为 ${state.winTemp.toFixed(1)} ℃。</strong>
+          观察更长时间的温度变化。将散热板转向背阳面能减少吸收的太阳辐射。
+          <div>${LabCore.nextLinkHtml("05")}</div>`;
+        updateButtons();
+      }
       const { pSolar, pRad, pConv } = computeFlows();
       // Update telemetry
       tTemp.textContent = `${state.tempC.toFixed(1)} ℃`;

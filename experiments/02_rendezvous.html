@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 02 · 追前面的卫星，先加速还是先减速？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -109,7 +109,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("02");
 
@@ -158,6 +158,8 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishRun,
+      onRestore: () => setDv(state.dv),
       hz: 60, step: loop, start: startRun,
       render: () => { updateTelemetry(); draw(); },
       summary: "1× · 绕行一圈约 12～16 秒",
@@ -276,7 +278,6 @@
     }
 
     function finishRun(outcome) {
-      playback.end();
       const dist = Math.round(currentDist());
       if (outcome === "burned") {
         state.phase = "burned";
@@ -324,8 +325,7 @@
         if (spd > state.maxVel) state.maxVel = spd;
         if (r - RE <= 130) {
           state.trail.push({ x: state.x, y: state.y });
-          finishRun("burned");
-          return;
+          return "burned";
         }
         const ang = Math.atan2(state.y, state.x);
         let da = ang - state.prevAng;
@@ -335,8 +335,7 @@
         state.prevAng = ang;
         if (state.swept >= Math.PI * 2) {
           state.trail.push({ x: state.x, y: state.y });
-          finishRun("orbit");
-          return;
+          return "orbit";
         }
       }
       state.trail.push({ x: state.x, y: state.y });

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 04 · 推进剂翻倍，速度增量也会翻倍吗？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -109,7 +109,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("04");
 
@@ -150,6 +150,7 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishBurn,
       hz: 60, step: loop, start: startBurn,
       render: () => { updateStaticReadouts(); draw(); },
       summary: "1× · 全程 12 秒",
@@ -190,6 +191,12 @@
     }
 
     function setFuel(f) {
+      if (playback.mode !== "ready") {
+        playback.reset();
+        state.phase = "idle";
+        feedbackBox.className = "feedback-box info";
+        feedbackBox.textContent = "推进剂质量已改变。点击点火，用新参数开始。";
+      }
       state.fuel = Math.max(20, Math.min(640, Math.round(f / 10) * 10));
       fuelSlider.value = state.fuel;
       if (state.phase === "done") state.phase = "idle";
@@ -243,7 +250,6 @@
     }
 
     function finishBurn() {
-      playback.end();
       state.phase = "done";
       const res = calcBreakdown(state.fuel, state.stages);
       state.curDv = res.totalDv;
@@ -296,7 +302,7 @@
       state.curDv = accDv;
 
       if (state.burnProg >= 1) {
-        finishBurn();
+        return true;
       }
     }
 

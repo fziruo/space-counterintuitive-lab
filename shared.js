@@ -257,13 +257,20 @@
   }
 
   // Simulation ticks are fixed. The browser clock decides how many to run before painting.
-  function createPlayback({ hz, step, render, start, summary, caption, canStart = () => true }) {
+  function createPlayback({ state, hz, step, finish, render, start, summary, caption,
+                            canStart = () => true, onRestore = () => {} }) {
     const canvas = document.querySelector(".canvas-wrap");
     const controls = document.createElement("div");
     controls.className = "playback";
     controls.setAttribute("role", "group");
     controls.setAttribute("aria-label", "播放控制");
     controls.innerHTML = `
+      <label class="play-timeline">
+        <span class="time-label">演示进度</span>
+        <input type="range" class="play-seek" min="0" max="1000" step="1" value="0"
+               aria-label="演示进度" title="拖动回看或快进，松开后点击继续">
+        <span class="time-readout"></span>
+      </label>
       <div class="play-actions">
         <button type="button" class="play-toggle"></button>
         <button type="button" class="play-step" title="暂停后前进约 0.25 秒的演示时间">单步</button>
@@ -274,6 +281,9 @@
         ${[0.25, 0.5, 1, 2].map(n => `<button type="button" data-rate="${n}" aria-pressed="${n === 1}">${n}×</button>`).join("")}
       </div>`;
     canvas.after(controls);
+    const seek = controls.querySelector(".play-seek");
+    const readout = controls.querySelector(".time-readout");
+    const feedback = document.getElementById("feedback-box");
     const toggle = controls.querySelector(".play-toggle");
     const single = controls.querySelector(".play-step");
     const label = controls.querySelector(".play-caption");
@@ -281,13 +291,73 @@
     const dot = document.getElementById("live-dot");
     let mode = "ready", speed = 1, frame = null, last = 0, fraction = 0, ticks = 0;
 
+    // Only store the start and the actions that change a run. A seek restores
+    // the nearest checkpoint and replays the same fixed model steps, never video.
+    const checkpoints = new Map();
+    let limit = 0, openEnded = false;
+
+    function savePoint() {
+      checkpoints.set(ticks, {
+        model: structuredClone(state),
+        message: feedback.innerHTML,
+        style: feedback.className
+      });
+    }
+
+    function restorePoint(tick) {
+      const point = checkpoints.get(tick);
+      Object.assign(state, structuredClone(point.model));
+      feedback.className = point.style;
+      feedback.innerHTML = point.message;
+      controls.closest(".lab-grid").querySelectorAll(".highlight").forEach(el => el.classList.remove("highlight"));
+      onRestore();
+    }
+
+    // step() mutates only model data. It returns undefined until a terminal
+    // tick, so measuring the length never awards a badge or paints a result.
+    // The thermal model can run indefinitely. Extend it in 30-second sections.
+    function measure() {
+      const original = structuredClone(state);
+      const boundary = (Math.floor(ticks / (30 * hz)) + 1) * 30 * hz;
+      openEnded = true;
+      limit = boundary;
+      try {
+        for (let n = ticks + 1; n <= boundary; n++) {
+          if (step(1 / hz, n) !== undefined) {
+            limit = n;
+            openEnded = false;
+            break;
+          }
+        }
+      } finally {
+        Object.assign(state, original);
+      }
+    }
+
+    function record() {
+      // An edit in the past replaces subsequent actions, not the earlier run.
+      for (const n of checkpoints.keys()) if (n > ticks) checkpoints.delete(n);
+      savePoint();
+      measure();
+      describe();
+    }
+
     function describe() {
       const message = mode === "ready" ? summary : caption(ticks / hz);
       if (label.textContent !== message) label.textContent = message;
+      const max = limit || 1000;
+      if (seek.max !== String(max)) seek.max = String(max);
+      seek.value = String(ticks);
+      seek.style.setProperty("--played", (100 * ticks / max) + "%");
+      const time = (ticks / hz).toFixed(2);
+      const duration = (limit / hz).toFixed(2) + (openEnded ? "+" : "");
+      readout.textContent = limit ? time + " / " + duration + " 秒" : "拖动预览";
+      seek.setAttribute("aria-valuetext", limit ? time + " 秒，共 " + duration + " 秒" : "拖动预览");
     }
 
     function refresh() {
       toggle.disabled = (mode === "ready" || mode === "ended") && !canStart();
+      seek.disabled = mode === "ready" && !canStart();
       describe();
     }
 
@@ -296,7 +366,7 @@
       frame = null;
       mode = next;
       controls.dataset.mode = mode;
-      toggle.textContent = { ready: "开始", playing: "暂停", paused: "继续", ended: "再试" }[mode];
+      toggle.textContent = { ready: "开始", playing: "暂停", paused: "继续", ended: "重播" }[mode];
       single.disabled = mode !== "paused";
       dot.classList.toggle("running", mode === "playing");
       dot.classList.toggle("paused", mode === "paused");
@@ -309,9 +379,23 @@
 
     function run(count) {
       for (let i = 0; i < count; i++) {
+        if (ticks === limit && openEnded) {
+          savePoint();
+          measure();
+        }
         ticks++;
-        step(1 / hz, ticks);
-        if (mode === "ended") return; // Finish handlers paint the final result.
+        if (checkpoints.has(ticks)) {
+          restorePoint(ticks);
+          continue;
+        }
+        const outcome = step(1 / hz, ticks);
+        if (outcome !== undefined) {
+          limit = ticks;
+          openEnded = false;
+          finish(outcome);
+          change("ended");
+          return;
+        }
       }
       render();
       describe();
@@ -329,9 +413,29 @@
       if (mode === "playing") frame = requestAnimationFrame(advance);
     }
 
+    function jump(target) {
+      change("paused");
+      fraction = 0;
+      let from = 0;
+      for (const t of checkpoints.keys()) if (t <= target && t > from) from = t;
+      ticks = from;
+      restorePoint(from);
+      run(target - from);
+    }
+
+    seek.addEventListener("pointerdown", () => {
+      if (mode === "playing") change("paused");
+    });
+    seek.addEventListener("input", () => {
+      const ratio = Number(seek.value) / Number(seek.max);
+      if (mode === "ready" && canStart()) start();
+      if (limit) jump(Math.round(ratio * limit));
+    });
+
     toggle.addEventListener("click", () => {
       if (mode === "playing") change("paused");
       else if (mode === "paused") change("playing");
+      else if (mode === "ended") { jump(0); change("playing"); }
       else start();
     });
     single.addEventListener("click", () => {
@@ -362,6 +466,8 @@
       get mode() { return mode; },
       begin() {
         ticks = fraction = 0;
+        checkpoints.clear();
+        record();
         change("playing");
         render();
         if (window.innerWidth <= 980 && canvas.getBoundingClientRect().top < 52) {
@@ -369,8 +475,12 @@
         }
       },
       refresh,
-      reset() { ticks = fraction = 0; change("ready"); },
-      end() { change("ended"); }
+      record,
+      reset() {
+        ticks = fraction = limit = 0;
+        checkpoints.clear();
+        change("ready");
+      }
     };
   }
 

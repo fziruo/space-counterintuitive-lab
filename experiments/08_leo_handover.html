@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 08 · 卫星离得近，为什么信号很快就断了？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -120,7 +120,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("08");
 
@@ -170,8 +170,9 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishRun,
       hz: 48, step: loop, start: startRun,
-      render: draw,
+      render: () => { updateLinkReadings(); draw(); },
       summary: "1× · 10 分钟压缩至约 15 秒",
       caption: () => `${state.tMin.toFixed(1)} 分 · ${state.activeSatIdx < 0 ? "未连接" : "卫星 " + (state.activeSatIdx + 1)}`
     });
@@ -296,8 +297,23 @@
       return startOffset + op.wRel * tMin + (i * 2 * Math.PI) / state.satCount;
     }
 
+    function updateLinkReadings() {
+      const pct = (state.downloadedGB / TARGET_GB) * 100;
+      const op = orbitParams(state.altKm);
+      tDl.textContent = `${state.downloadedGB.toFixed(2)} GB (${Math.round(pct)}%)`;
+      tDl.className = "tele-val " + (state.downloadedGB >= TARGET_GB ? "ok" : "accent");
+      tRate.textContent = (state.activeSatIdx >= 0) ? `${state.curRateMbps.toFixed(1)} Mbps` : "0.0 Mbps (断联)";
+      tRate.className = "tele-val " + (state.curRateMbps > 50 ? "ok" : (state.activeSatIdx >= 0) ? "warn" : "danger");
+      tRtt.textContent = (state.activeSatIdx >= 0) ? `${state.curRttMs.toFixed(1)} ms` : "无信号";
+      tVis.textContent = `${!Number.isFinite(op.visMin) ? "常驻" : op.visMin.toFixed(1) + " min"} · ${state.handovers} 次`;
+      if (state.tMin === 0) {
+        tRate.textContent = "—";
+        tRtt.textContent = "—";
+      }
+    }
+
     function finishRun(won) {
-      playback.end();
+      updateLinkReadings();
       const gap = state.rateHist.some(sample => sample.mbps === 0);
       const pct = Math.min(100, (state.downloadedGB / TARGET_GB) * 100);
       if (won) {
@@ -358,19 +374,10 @@
       state.downloadedGB = Math.min(TARGET_GB, state.downloadedGB + dGB);
       state.rateHist.push({ t: state.tMin, mbps: bestM.mbps });
 
-      const pct = (state.downloadedGB / TARGET_GB) * 100;
-      const op = orbitParams(state.altKm);
-      tDl.textContent = `${state.downloadedGB.toFixed(2)} GB (${Math.round(pct)}%)`;
-      tDl.className = "tele-val " + (state.downloadedGB >= TARGET_GB ? "ok" : "accent");
-      tRate.textContent = bestM.visible ? `${bestM.mbps.toFixed(1)} Mbps` : "0.0 Mbps (断联)";
-      tRate.className = "tele-val " + (bestM.mbps > 50 ? "ok" : bestM.visible ? "warn" : "danger");
-      tRtt.textContent = bestM.visible ? `${bestM.rttMs.toFixed(1)} ms` : "无信号";
-      tVis.textContent = `${!Number.isFinite(op.visMin) ? "常驻" : op.visMin.toFixed(1) + " min"} · ${state.handovers} 次`;
-
       if (state.downloadedGB >= TARGET_GB) {
-        finishRun(true);
+        return true;
       } else if (state.tMin >= WINDOW_MIN) {
-        finishRun(false);
+        return false;
       }
     }
 

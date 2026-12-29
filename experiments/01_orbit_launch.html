@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>实验 01 · 飞到 600 公里高，为什么还会掉下来？ | 航天反直觉实验室</title>
-  <link rel="stylesheet" href="../shared.css?v=0.2.0" />
+  <link rel="stylesheet" href="../shared.css?v=0.3.0" />
 </head>
 <body>
   <header class="lab-topbar" id="lab-topbar"></header>
@@ -108,7 +108,7 @@
     </div>
   </main>
 
-  <script src="../shared.js?v=0.2.0"></script>
+  <script src="../shared.js?v=0.3.0"></script>
   <script>
     LabCore.renderTopbar("01");
 
@@ -153,6 +153,8 @@
     };
 
     const playback = LabCore.createPlayback({
+      state, finish: finishRun,
+      onRestore: () => setPitch(state.pitchDeg),
       hz: 50, step: loop, start: startLaunch,
       render: () => { updateTelemetry(); draw(); },
       summary: "1× · 上升 2 秒，再演示轨迹",
@@ -267,7 +269,6 @@
     }
 
     function finishRun(won) {
-      playback.end();
       if (won) {
         state.phase = "orbit";
         LabCore.markComplete("01");
@@ -327,13 +328,11 @@
 
           if (alt <= 125) {
             state.trail.push({ x: state.x, y: state.y });
-            finishRun(false);
-            return;
+            return false;
           }
           if (state.sweptRad >= Math.PI * 2) {
             state.trail.push({ x: state.x, y: state.y });
-            finishRun(true);
-            return;
+            return true;
           }
         }
         state.trail.push({ x: state.x, y: state.y });
