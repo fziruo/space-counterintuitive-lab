@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实验 08 · 卫星离得近，为什么信号很快就断了？ | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
+</head>
+<body>
+  <header class="lab-topbar" id="lab-topbar"></header>
+
+  <main class="lab-shell">
+    <div class="lab-grid">
+      <section class="card stage-card">
+        <div class="stage-header">
+          <div class="stage-title">
+            <span class="live-dot" id="live-dot"></span>
+            <span>卫星过境可视锥 & 10 分钟大文件下载仿真（目标 6.00 GB）</span>
+          </div>
+          <div class="stage-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>20° 可视通信锥</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>当前下载速率</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>上次速率曲线</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="sim-canvas"></canvas>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="tele-item">
+            <div class="tele-label">已下载进度 (目标 6.00 GB)</div>
+            <div class="tele-val accent" id="t-dl">0.00 GB (0%)</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">当前链路速率</div>
+            <div class="tele-val" id="t-rate">0.0 Mbps</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">地星往返传播时间</div>
+            <div class="tele-val" id="t-rtt">3.7 ms</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">单次过境时长 / 切换次数</div>
+            <div class="tele-val warn" id="t-vis">5.7 min · 0 次</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card panel-card">
+        <div>
+          <div class="panel-kicker">04 · 通信与自主决策</div>
+          <h1 class="panel-heading">卫星离得近，为什么信号很快就断了？</h1>
+          <p class="panel-lead">
+            要在 <strong>10 分钟</strong>内下载 <strong>6 GB</strong> 数据，允许中途断线后续传。改变高度或同轨卫星数量，看看哪种配置能按时完成。
+          </p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <div class="control-label-line">
+              <span>卫星轨道高度</span>
+              <span class="control-num" id="alt-readout">550 km（近地低轨）</span>
+            </div>
+            <input type="range" id="alt-slider" min="0" max="100" step="1" value="0" />
+            <div class="range-ticks">
+              <span>550 km 低轨</span>
+              <span>5,000 km 中轨</span>
+              <span>35,786 km 静止轨道</span>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="control-label-line">
+              <span>同轨道接力卫星数量</span>
+              <span class="control-num" id="cnt-readout">1 颗（单星）</span>
+            </div>
+            <input type="range" id="cnt-slider" min="1" max="24" step="1" value="1" />
+            <div class="range-ticks">
+              <span>1 颗单星</span>
+              <span>12 颗</span>
+              <span>24 颗星座</span>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-btn active" id="p-leo1" type="button">550km · 单星</button>
+            <button class="preset-btn" id="p-geo" type="button">35,786km · 静止轨道</button>
+            <button class="preset-btn" id="p-leo18" type="button">550km · 18星接力</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="run-btn" type="button">
+              开始下载 <span class="kbd-hint">Space</span>
+            </button>
+            <button class="btn btn-ghost" id="reset-btn" type="button">
+              重置 <span class="kbd-hint">R</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback-box info" id="feedback-box">
+          <strong>先试一颗 550 km 低轨卫星</strong>
+          开始下载，观察速率什么时候降为零。再试试同一高度的 18 颗卫星。
+        </div>
+
+        <details class="principle-box">
+          <summary>原理、假设与资料</summary>
+          <div class="principle-body">
+            <p><strong>下载快和一直有信号，是一回事吗？</strong></p>
+            <p>低轨卫星离地面近，在这条示例链路上峰值速率高，但很快就会飞出可见范围。接收站只使用仰角不低于 20° 的卫星。试着增加同轨卫星，让下一颗星在前一颗离开前接手。</p>
+            <p>地球静止轨道示例把一颗卫星放在赤道站正上方。它能长时间保持可见，地面到卫星再返回的传播时间约 239 毫秒。真实网速还取决于发射功率、频带、天线和调制编码。</p>
+            <div class="formula-chip">每段下载量（GB）= 速率（Mbps）× 时长（秒）÷ 8000</div>
+            <p><strong>模型边界</strong>　采用赤道顺行圆轨道，卫星等间隔分布。非静止轨道从首星刚进入可见范围后开始计时，面板显示完整过境窗口。每约 3.3 秒选择一次示例速率最高的可见卫星，忽略切换开销。只判定 10 分钟内是否收齐 6 GB，允许断点续传。一次下载不能证明全球连续覆盖。</p>
+            <p class="sources"><a href="https://www.esa.int/Enabling_Support/Space_Transportation/Types_of_orbits" target="_blank" rel="noopener noreferrer">ESA · 轨道类型 ↗</a>　<a href="https://www.nasa.gov/smallsat-institute/sst-soa/soa-communications/" target="_blank" rel="noopener noreferrer">NASA · 卫星通信 ↗</a></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../shared.js"></script>
+  <script>
+    LabCore.renderTopbar("08");
+
+    const RE = 6371.0;
+    const MU = 398600.4418;
+    const C_KMS = 299792.458;
+    const EL_MIN = (20 * Math.PI) / 180;
+    const EARTH_W = (2 * Math.PI) / 1436.07; // rad/min
+    const TARGET_GB = 6.0;
+    const WINDOW_MIN = 10.0;
+
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+    const stars = LabCore.makeStarfield(110, 808);
+    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+
+    const altSlider = document.getElementById("alt-slider");
+    const altReadout = document.getElementById("alt-readout");
+    const cntSlider = document.getElementById("cnt-slider");
+    const cntReadout = document.getElementById("cnt-readout");
+    const pLeo1 = document.getElementById("p-leo1");
+    const pGeo = document.getElementById("p-geo");
+    const pLeo18 = document.getElementById("p-leo18");
+    const runBtn = document.getElementById("run-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
+
+    const tDl = document.getElementById("t-dl");
+    const tRate = document.getElementById("t-rate");
+    const tRtt = document.getElementById("t-rtt");
+    const tVis = document.getElementById("t-vis");
+
+    let state = {
+      altKm: 550,
+      satCount: 1,
+      phase: "idle", // idle, running, won, failed
+      tMin: 0,
+      downloadedGB: 0,
+      curRateMbps: 0,
+      curRttMs: 3.7,
+      activeSatIdx: -1,
+      handovers: 0,
+      handoverFlash: 0,
+      rateHist: [], // { t, mbps }
+      ghostHist: null,
+      rafId: null
+    };
+
+    // Logarithmic slider 0..100 -> 550..35786 km
+    function sliderToAlt(v) {
+      const a = Math.log(550);
+      const b = Math.log(35786);
+      return Math.round(Math.exp(a + (v / 100) * (b - a)));
+    }
+    function altToSlider(alt) {
+      const a = Math.log(550);
+      const b = Math.log(35786);
+      return Math.round(((Math.log(Math.max(550, Math.min(35786, alt))) - a) / (b - a)) * 100);
+    }
+
+    function orbitParams(altKm) {
+      const r = RE + altKm;
+      const Tmin = (2 * Math.PI * Math.sqrt((r * r * r) / MU)) / 60.0;
+      const wSat = (2 * Math.PI) / Tmin;
+      // 35,786 km is the rounded geostationary preset for this equatorial model.
+      const wRel = altKm === 35786 ? 0 : Math.abs(wSat - EARTH_W);
+      const psiMax = Math.acos((RE / r) * Math.cos(EL_MIN)) - EL_MIN; // half central visibility angle
+      const visMin = wRel === 0 ? Infinity : (2 * psiMax) / wRel;
+      return { r, Tmin, wRel, psiMax, visMin };
+    }
+
+    function linkMetrics(altKm, centralAngle) {
+      const { r, psiMax } = orbitParams(altKm);
+      // Wrap centralAngle to [-pi, pi]
+      let a = ((centralAngle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      if (Math.abs(a) > psiMax) return { visible: false, mbps: 0, rttMs: 0, slant: 0 };
+      const slant = Math.sqrt(RE * RE + r * r - 2 * RE * r * Math.cos(a));
+      const rttMs = (2 * slant / C_KMS) * 1000.0;
+      // Elevation weighting + distance path loss (550km zenith ~ 142 Mbps, GEO ~ 3.2 Mbps)
+      const elevFactor = 0.65 + 0.35 * Math.cos((Math.abs(a) / psiMax) * (Math.PI / 2));
+      const baseRate = 2.8 + 140.0 / (1.0 + Math.pow(Math.max(0, (slant - 550.0) / 1100.0), 1.6));
+      return { visible: true, mbps: baseRate * elevFactor, rttMs, slant };
+    }
+
+    function setConfig(altKm, count) {
+      if (state.phase !== "idle") {
+        cancelAnimationFrame(state.rafId);
+        if (state.rateHist.length > 8) state.ghostHist = state.rateHist.slice();
+        state.rateHist = []; state.handovers = 0; state.activeSatIdx = -1;
+        state.tMin = state.downloadedGB = state.curRateMbps = state.handoverFlash = 0;
+        tRate.textContent = "—"; tDl.textContent = "0.00 GB (0%)";
+        feedbackBox.className = "feedback-box info";
+        state.phase = "idle"; liveDot.classList.remove("running");
+        feedbackBox.textContent = "参数已更改，请重新开始下载。";
+      }
+      state.altKm = Math.max(550, Math.min(35786, altKm));
+      state.satCount = Math.max(1, Math.min(24, count));
+      altSlider.value = altToSlider(state.altKm);
+      cntSlider.value = state.satCount;
+      altReadout.textContent = state.altKm < 2000
+        ? `${state.altKm.toLocaleString()} km（近地低轨）`
+        : state.altKm === 35786
+        ? `${state.altKm.toLocaleString()} km（地球静止轨道）`
+        : `${state.altKm.toLocaleString()} km（中轨道）`;
+      cntReadout.textContent = `${state.satCount} 颗${state.satCount === 1 ? "（单星）" : "（星座接力）"}`;
+      pLeo1.classList.toggle("active", state.altKm === 550 && state.satCount === 1);
+      pGeo.classList.toggle("active", state.altKm === 35786 && state.satCount === 1);
+      pLeo18.classList.toggle("active", state.altKm === 550 && state.satCount === 18);
+
+      const op = orbitParams(state.altKm);
+      const zenith = linkMetrics(state.altKm, 0);
+      tRtt.textContent = `${zenith.rttMs.toFixed(1)} ms（天顶）`;
+      tVis.textContent = !Number.isFinite(op.visMin) ? "常驻头顶 · 0 次" : `${op.visMin.toFixed(1)} min · 0 次`;
+      if (state.phase === "idle") draw();
+    }
+
+    altSlider.addEventListener("input", () => setConfig(sliderToAlt(Number(altSlider.value)), state.satCount));
+    cntSlider.addEventListener("input", () => setConfig(state.altKm, Number(cntSlider.value)));
+    pLeo1.addEventListener("click", () => { setConfig(550, 1); startRun(); });
+    pGeo.addEventListener("click", () => { setConfig(35786, 1); startRun(); });
+    pLeo18.addEventListener("click", () => { setConfig(550, 18); startRun(); });
+
+    function startRun() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      if (state.rateHist.length > 8) {
+        state.ghostHist = state.rateHist.slice();
+      }
+      state.phase = "running";
+      state.tMin = 0;
+      state.downloadedGB = 0;
+      state.curRateMbps = 0;
+      state.activeSatIdx = -1;
+      state.handovers = 0;
+      state.handoverFlash = 0;
+      state.rateHist = [];
+      liveDot.classList.add("running");
+      runBtn.textContent = "重新测试下载";
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>正在下载 6 GB 数据</strong>比较峰值速率、断联时段和累计下载量。`;
+      loop();
+    }
+
+    function resetAll() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.phase = "idle";
+      state.tMin = 0;
+      state.downloadedGB = 0;
+      state.curRateMbps = 0;
+      state.activeSatIdx = -1;
+      state.handovers = 0;
+      state.rateHist = [];
+      state.ghostHist = null;
+      liveDot.classList.remove("running");
+      pLeo18.classList.remove("highlight");
+      setConfig(550, 1);
+      tDl.textContent = "0.00 GB (0%)";
+      tRate.textContent = "0.0 Mbps";
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>先试一颗 550 km 低轨卫星</strong>开始下载，观察速率什么时候降为零。`;
+      draw();
+    }
+
+    function satAngleAt(i, tMin) {
+      const op = orbitParams(state.altKm);
+      // Place satellite 0 right at the entering edge of the cone (or zenith if GEO)
+      const startOffset = !Number.isFinite(op.visMin) ? 0 : -op.psiMax * 0.92;
+      return startOffset + op.wRel * tMin + (i * 2 * Math.PI) / state.satCount;
+    }
+
+    function finishRun(won) {
+      const gap = state.rateHist.some(sample => sample.mbps === 0);
+      liveDot.classList.remove("running");
+      const pct = Math.min(100, (state.downloadedGB / TARGET_GB) * 100);
+      if (won) {
+        state.phase = "won";
+        LabCore.markComplete("08");
+        pLeo18.classList.remove("highlight");
+        feedbackBox.className = "feedback-box win";
+        feedbackBox.innerHTML = `
+          <strong>下载完成！仅用 ${state.tMin.toFixed(1)} 分钟下完 6.00 GB（${gap ? "中途有断联" : "采样期间未断联"}，连续切换 ${state.handovers} 次）</strong>
+          ${gap ? "总量达标了，但速率曲线有一段降到了零。试试增加卫星数量，比较曲线。" : "在这段下载时间内，每次采样都有卫星可用。可以减少卫星数量，再观察覆盖是否连续。"}
+          <div>${LabCore.nextLinkHtml("08")}</div>
+        `;
+      } else {
+        state.phase = "failed";
+        pLeo18.classList.add("highlight");
+        if (!gap) {
+          feedbackBox.className = "feedback-box warn";
+          feedbackBox.innerHTML = `<strong>10 分钟内未观察到断联，但只下载了 ${state.downloadedGB.toFixed(2)} GB（${pct.toFixed(0)}%）。</strong>
+            这组参数下，链路可用但累计传输量不足。试试 550 km、18 颗星，再比较速率和可见时间。`;
+        } else {
+          feedbackBox.className = "feedback-box fail";
+          feedbackBox.innerHTML = `<strong>出现了覆盖空隙。10 分钟仅下完 ${state.downloadedGB.toFixed(2)} GB（${pct.toFixed(0)}%）</strong>
+            观察速率降为零的时段。保持高度不变，增加卫星数量，再比较覆盖时间。`;
+        }
+      }
+      draw();
+    }
+
+    function loop() {
+      const dtMin = Math.min(0.055, WINDOW_MIN - state.tMin); // 10 min in ~3.0 seconds
+      state.tMin = Math.min(WINDOW_MIN, state.tMin + dtMin);
+      if (state.handoverFlash > 0) state.handoverFlash = Math.max(0, state.handoverFlash - 0.04);
+
+      // Pick best visible satellite
+      let bestIdx = -1;
+      let bestM = { visible: false, mbps: 0, rttMs: 0 };
+      for (let i = 0; i < state.satCount; i++) {
+        const m = linkMetrics(state.altKm, satAngleAt(i, state.tMin));
+        if (m.visible && m.mbps > bestM.mbps) {
+          bestM = m;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx !== -1 && state.activeSatIdx !== -1 && bestIdx !== state.activeSatIdx) {
+        state.handovers += 1;
+        state.handoverFlash = 1.0;
+      }
+      state.activeSatIdx = bestIdx;
+      state.curRateMbps = bestM.mbps;
+      state.curRttMs = bestM.visible ? bestM.rttMs : 0;
+
+      // Mbps -> GB in dtMin minutes: (mbps / 8) MB/s * 60 s/min / 1000 MB/GB
+      const dGB = (bestM.mbps * 60.0 * dtMin) / (8.0 * 1000.0);
+      state.downloadedGB = Math.min(TARGET_GB, state.downloadedGB + dGB);
+      state.rateHist.push({ t: state.tMin, mbps: bestM.mbps });
+
+      const pct = (state.downloadedGB / TARGET_GB) * 100;
+      const op = orbitParams(state.altKm);
+      tDl.textContent = `${state.downloadedGB.toFixed(2)} GB (${Math.round(pct)}%)`;
+      tDl.className = "tele-val " + (state.downloadedGB >= TARGET_GB ? "ok" : "accent");
+      tRate.textContent = bestM.visible ? `${bestM.mbps.toFixed(1)} Mbps` : "0.0 Mbps (断联)";
+      tRate.className = "tele-val " + (bestM.mbps > 50 ? "ok" : bestM.visible ? "warn" : "danger");
+      tRtt.textContent = bestM.visible ? `${bestM.rttMs.toFixed(1)} ms` : "无信号";
+      tVis.textContent = `${!Number.isFinite(op.visMin) ? "常驻" : op.visMin.toFixed(1) + " min"} · ${state.handovers} 次`;
+
+      draw();
+
+      if (state.downloadedGB >= TARGET_GB) {
+        finishRun(true);
+      } else if (state.tMin >= WINDOW_MIN) {
+        finishRun(false);
+      } else {
+        state.rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function draw() {
+      const { width: w, height: h } = view.getSize();
+      LabCore.drawStarfield(ctx, w, h, stars);
+
+      const topH = Math.floor(h * 0.62);
+      const cx = w * 0.5;
+      const cy = topH * 0.58;
+
+      // Visual non-linear radius mapping so both LEO (550 km) and GEO (35786 km) look crystal clear
+      const earthR = Math.min(w, topH) * 0.25;
+      const altNorm = altToSlider(state.altKm) / 100; // 0..1
+      const orbitR = earthR * (1.28 + altNorm * 1.45);
+      const op = orbitParams(state.altKm);
+
+      // Visibility cone from top of Earth (ground station at -pi/2)
+      const gsX = cx, gsY = cy - earthR;
+      const coneHalfVisual = op.psiMax;
+      // Draw green shaded cone sector from ground station up to orbitR
+      ctx.save();
+      ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+      ctx.beginPath();
+      ctx.moveTo(gsX, gsY);
+      const leftConeAng = -Math.PI / 2 - coneHalfVisual;
+      const rightConeAng = -Math.PI / 2 + coneHalfVisual;
+      ctx.lineTo(cx + Math.cos(leftConeAng) * orbitR, cy + Math.sin(leftConeAng) * orbitR);
+      ctx.arc(cx, cy, orbitR, leftConeAng, rightConeAng);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.45)";
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Orbit circle
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Earth body
+      const eGrad = ctx.createRadialGradient(cx - earthR * 0.25, cy - earthR * 0.25, earthR * 0.1, cx, cy, earthR);
+      eGrad.addColorStop(0, "#3b82f6");
+      eGrad.addColorStop(0.7, "#1e3a8a");
+      eGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = eGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ground station pin
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(gsX, gsY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("地面接收站", cx, cy + 5);
+      ctx.textAlign = "left";
+
+      // Satellites + active RF link beam
+      for (let i = 0; i < state.satCount; i++) {
+        const a = satAngleAt(i, state.tMin);
+        const screenAng = -Math.PI / 2 + a;
+        const sx = cx + Math.cos(screenAng) * orbitR;
+        const sy = cy + Math.sin(screenAng) * orbitR;
+        const isActive = i === state.activeSatIdx;
+
+        if (isActive) {
+          ctx.save();
+          ctx.strokeStyle = state.handoverFlash > 0.2 ? "#fbbf24" : "#34d399";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(gsX, gsY);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.fillStyle = isActive ? "#34d399" : "#94a3b8";
+        ctx.beginPath();
+        ctx.arc(sx, sy, isActive ? 5.5 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        if (isActive) {
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      // Handover badge flash
+      if (state.handoverFlash > 0.05) {
+        ctx.save();
+        ctx.globalAlpha = state.handoverFlash;
+        ctx.fillStyle = "rgba(245, 158, 11, 0.92)";
+        ctx.fillRect(w - 178, 14, 164, 26);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 12px monospace";
+        ctx.fillText("⚡ 接力切换 HANDOVER", w - 168, 31);
+        ctx.restore();
+      }
+
+      // --- BOTTOM: Throughput Curve (0..10 min) + Progress Bar ---
+      const gx = 48, gy = topH + 14, gw = w - 68, gh = h - topH - 40;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
+      ctx.lineWidth = 1;
+      ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeRect(gx, gy, gw, gh);
+
+      const xOfT = (t) => gx + (t / WINDOW_MIN) * gw;
+      const yOfR = (r) => gy + gh - (Math.min(155, r) / 155) * gh;
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px monospace";
+      ctx.fillText("150M", 10, yOfR(150) + 4);
+      ctx.fillText("75M", 16, yOfR(75) + 4);
+      ctx.fillText("0", 28, yOfR(0) + 3);
+      ctx.fillText("0 min", gx, gy + gh + 15);
+      ctx.fillText("5 min", gx + gw / 2 - 14, gy + gh + 15);
+      ctx.fillText("10 min", gx + gw - 34, gy + gh + 15);
+
+      // Ghost trace
+      if (state.ghostHist && state.ghostHist.length > 1) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        state.ghostHist.forEach((pt, idx) => {
+          const xx = xOfT(pt.t), yy = yOfR(pt.mbps);
+          if (idx === 0) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Active throughput trace
+      if (state.rateHist.length > 1) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        state.rateHist.forEach((pt, idx) => {
+          const xx = xOfT(pt.t), yy = yOfR(pt.mbps);
+          if (idx === 0) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        });
+        ctx.stroke();
+      }
+    }
+
+    runBtn.addEventListener("click", startRun);
+    resetBtn.addEventListener("click", resetAll);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+        e.preventDefault();
+        startRun();
+      } else if (e.key === "r" || e.key === "R") {
+        resetAll();
+      }
+    });
+
+    setConfig(550, 1);
+    draw();
+  </script>
+</body>
+</html>

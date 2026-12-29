@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实验 06 · 一圈发电够用，卫星还会断电吗？ | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
+  <style>
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .slot-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .slot-btn .s-num {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .slot-btn .s-env {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .slot-btn.sun { border-top: 3px solid #f59e0b; }
+    .slot-btn.dark { border-top: 3px solid #334155; background: #f8fafc; }
+    .slot-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+    .slot-btn.selected .s-num { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="lab-topbar" id="lab-topbar"></header>
+
+  <main class="lab-shell">
+    <div class="lab-grid">
+      <section class="card stage-card">
+        <div class="stage-header">
+          <div class="stage-title">
+            <span class="live-dot" id="live-dot"></span>
+            <span>96 分钟低轨光照周期 & 电池实时余量监控（上限 32 Wh）</span>
+          </div>
+          <div class="stage-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>日照区 (1–5段)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#334155"></span>地影区 (6–8段)</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>安全存活</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>断电黑屏残影</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="sim-canvas"></canvas>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="tele-item">
+            <div class="tele-label">当前轨道时间</div>
+            <div class="tele-val" id="t-time">0.0 / 96.0 min</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">电池当前电量</div>
+            <div class="tele-val ok" id="t-soc">32.0 / 32 Wh</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">满电时未利用的电能</div>
+            <div class="tele-val warn" id="t-waste">0.0 Wh</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">可发电量 / 计划用电</div>
+            <div class="tele-val accent" id="t-balance">135 / 120 Wh</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card panel-card">
+        <div>
+          <div class="panel-kicker">03 · 在轨生存</div>
+          <h1 class="panel-heading">一圈发电够用，卫星还会断电吗？</h1>
+          <p class="panel-lead">
+            卫星满电出发，电池最多能存 <strong>32 Wh</strong>。一圈能发 135 Wh，按计划要用 120 Wh。选 4 段安排计算，让卫星全程不断电。
+          </p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-line">
+            <span>点击选择 4 段计算排班（每段 12 分钟）</span>
+            <span class="control-num" id="slot-count">已选 4 / 4 段</span>
+          </div>
+          <div class="slot-grid" id="slot-grid"></div>
+
+          <div class="preset-row">
+            <button class="preset-btn active" id="preset-trap" type="button">原排班 (2,4,6,7)</button>
+            <button class="preset-btn" id="preset-sun" type="button">全部移到日照区</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="run-btn" type="button">
+              按当前排班飞行 <span class="kbd-hint">Space</span>
+            </button>
+            <button class="btn btn-ghost" id="reset-btn" type="button">
+              重置 <span class="kbd-hint">R</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback-box info" id="feedback-box">
+          <strong>一圈能多发 15 Wh，够了吗？</strong>
+          先按原排班飞一圈。进入地影后，留意电量在哪个时段降到零。
+        </div>
+
+        <details class="principle-box">
+          <summary>原理、假设与资料</summary>
+          <div class="principle-body">
+            <p><strong>多发的 15 Wh 去了哪里？</strong></p>
+            <p>每段 12 分钟，前五段各能发 27 Wh，后三段进入地影，发电为零。平台始终消耗 40 W，每段用 8 Wh。计算再增加 70 W，每次用 14 Wh。一圈计划用电为 8 × 8 + 4 × 14 = 120 Wh。</p>
+            <p>电池只有 32 Wh，满电后多余的发电能力无法留到夜里。地影中仅平台就要 24 Wh。只要再安排一段计算，总需求就达到 38 Wh。把这一段移回日照区，再观察电池曲线。</p>
+            <div class="formula-chip">电量变化（Wh）= 净功率（W）× 时长（小时）</div>
+            <p><strong>模型边界</strong>　满电出发，电量为零即失败。假设充放电无损耗，忽略功率上限和电池衰减。真实任务是否适合移到白天，还取决于时限和热控条件。</p>
+            <p class="sources"><a href="https://www.nasa.gov/smallsat-institute/sst-soa/power-subsystems/" target="_blank" rel="noopener noreferrer">NASA · 航天器供电 ↗</a></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../shared.js"></script>
+  <script>
+    LabCore.renderTopbar("06");
+
+    const SLOT_MIN = 12.0; // 8 slots * 12 min = 96 min
+    const CAP_WH = 32.0;
+    const GEN_SUN_WH = 27.0; // 135 W * 0.2 h = 27 Wh per sunlit slot (5 * 27 = 135 Wh)
+    const BUS_WH = 8.0;      // 40 W * 0.2 h = 8 Wh per slot (8 * 8 = 64 Wh)
+    const COMP_WH = 14.0;    // 70 W * 0.2 h = 14 Wh per compute slot (4 * 14 = 56 Wh)
+
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+    const stars = LabCore.makeStarfield(95, 606);
+    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+
+    const slotGrid = document.getElementById("slot-grid");
+    const slotCount = document.getElementById("slot-count");
+    const presetTrap = document.getElementById("preset-trap");
+    const presetSun = document.getElementById("preset-sun");
+    const runBtn = document.getElementById("run-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
+
+    const tTime = document.getElementById("t-time");
+    const tSoc = document.getElementById("t-soc");
+    const tWaste = document.getElementById("t-waste");
+
+    let state = {
+      selected: [false, true, false, true, false, true, true, false], // 2,4,6,7 (1-indexed)
+      phase: "idle", // idle, running, failed, won
+      curMin: 0,
+      soc: CAP_WH,
+      waste: 0,
+      blackoutMin: null,
+      curve: [], // { min, soc }
+      ghostCurve: null,
+      rafId: null
+    };
+
+    function selectedCount() {
+      return state.selected.filter(Boolean).length;
+    }
+
+    function renderSlotButtons() {
+      slotGrid.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const isSun = i < 5;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `slot-btn ${isSun ? "sun" : "dark"} ${state.selected[i] ? "selected" : ""}`;
+        btn.innerHTML = `<span class="s-num">第 ${i + 1} 段</span><span class="s-env">${isSun ? "☀ 日照" : "☾ 地影"}${state.selected[i] ? " · 算" : ""}</span>`;
+        btn.addEventListener("click", () => {
+          if (state.phase === "running") return;
+          state.selected[i] = !state.selected[i];
+          presetTrap.classList.remove("active"); presetSun.classList.remove("active");
+          renderSlotButtons();
+          draw();
+        });
+        slotGrid.appendChild(btn);
+      }
+      const cnt = selectedCount();
+      document.getElementById("t-balance").textContent = `135 / ${8 * BUS_WH + cnt * COMP_WH} Wh`;
+      slotCount.textContent = `已选 ${cnt} / 4 段`;
+      slotCount.style.color = cnt === 4 ? "var(--accent)" : "var(--danger)";
+      runBtn.disabled = cnt !== 4;
+    }
+
+    presetTrap.addEventListener("click", () => {
+      if (state.phase === "running") return;
+      state.selected = [false, true, false, true, false, true, true, false];
+      presetTrap.classList.add("active");
+      presetSun.classList.remove("active");
+      renderSlotButtons();
+      startRun();
+    });
+
+    presetSun.addEventListener("click", () => {
+      if (state.phase === "running") return;
+      state.selected = [true, true, true, true, false, false, false, false];
+      presetSun.classList.add("active");
+      presetTrap.classList.remove("active");
+      renderSlotButtons();
+      startRun();
+    });
+
+    function startRun() {
+      if (selectedCount() !== 4) return;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      if (state.curve.length > 5 && state.phase === "failed") {
+        state.ghostCurve = state.curve.slice();
+      }
+      state.phase = "running";
+      state.curMin = 0;
+      state.soc = CAP_WH;
+      state.waste = 0;
+      state.blackoutMin = null;
+      state.curve = [{ min: 0, soc: CAP_WH }];
+      liveDot.classList.add("running");
+      runBtn.textContent = "重新按排班飞行";
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>模拟运行中</strong>看电池何时充满，何时开始放电。`;
+      loop();
+    }
+
+    function resetAll() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.phase = "idle";
+      state.curMin = 0;
+      state.soc = CAP_WH;
+      state.waste = 0;
+      state.blackoutMin = null;
+      state.curve = [];
+      state.ghostCurve = null;
+      state.selected = [false, true, false, true, false, true, true, false];
+      liveDot.classList.remove("running");
+      presetSun.classList.remove("highlight");
+      renderSlotButtons();
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>一圈能多发 15 Wh，够了吗？</strong>先按原排班飞一圈，观察进入地影后的电池余量。`;
+      updateTelemetry();
+      draw();
+    }
+
+    function updateTelemetry() {
+      tTime.textContent = `${state.curMin.toFixed(1)} / 96.0 min`;
+      tSoc.textContent = `${state.soc.toFixed(1)} / 32 Wh`;
+      tSoc.className = "tele-val " + (state.soc <= 0.05 ? "danger" : state.soc < 10 ? "warn" : "ok");
+      tWaste.textContent = `${state.waste.toFixed(1)} Wh`;
+    }
+
+    function finishRun(won) {
+      liveDot.classList.remove("running");
+      if (won) {
+        state.phase = "won";
+        LabCore.markComplete("06");
+        presetSun.classList.remove("highlight");
+        feedbackBox.className = "feedback-box win";
+        feedbackBox.innerHTML = `
+          <strong>完成了 4 段计算，还剩 ${state.soc.toFixed(1)} Wh。</strong>
+          四段计算都在日照区。进入地影时电池满电，平台运行 36 分钟消耗 24 Wh，刚好还剩 8 Wh。
+          <div>${LabCore.nextLinkHtml("06")}</div>
+        `;
+      } else {
+        state.phase = "failed";
+        presetSun.classList.add("highlight");
+        feedbackBox.className = "feedback-box fail";
+        feedbackBox.innerHTML = `<strong>第 ${state.blackoutMin.toFixed(1)} 分钟电量耗尽，卫星黑屏！</strong>
+          日照期间有 ${state.waste.toFixed(1)} Wh 的发电潜力因电池充满而未能利用。地影中仅平台就要 24 Wh，再开一次计算就超过了 32 Wh 的储量。试试把四次计算都放到日照区。`;
+      }
+      updateTelemetry();
+      draw();
+    }
+
+    function loop() {
+      const stepMin = 0.75;
+      const slotIdx = Math.min(7, Math.floor(state.curMin / SLOT_MIN));
+      const isSun = slotIdx < 5;
+      const isComp = state.selected[slotIdx];
+      const genRate = isSun ? GEN_SUN_WH / SLOT_MIN : 0;
+      const loadRate = (BUS_WH + (isComp ? COMP_WH : 0)) / SLOT_MIN;
+      const netRate = genRate - loadRate; // Wh per min
+
+      const nextMin = Math.min(96.0, state.curMin + stepMin);
+      const dtMin = nextMin - state.curMin;
+      const dE = netRate * dtMin;
+
+      if (state.soc + dE <= 0) {
+        // Exact blackout time
+        const frac = state.soc / Math.abs(dE);
+        state.curMin += dtMin * frac;
+        state.soc = 0;
+        state.blackoutMin = state.curMin;
+        state.curve.push({ min: state.curMin, soc: 0 });
+        finishRun(false);
+        return;
+      }
+
+      if (state.soc + dE > CAP_WH) {
+        state.waste += state.soc + dE - CAP_WH;
+        state.soc = CAP_WH;
+      } else {
+        state.soc += dE;
+      }
+      state.curMin = nextMin;
+      state.curve.push({ min: state.curMin, soc: state.soc });
+
+      updateTelemetry();
+      draw();
+
+      if (state.curMin >= 96.0) {
+        finishRun(true);
+      } else {
+        state.rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function draw() {
+      const { width: w, height: h } = view.getSize();
+      LabCore.drawStarfield(ctx, w, h, stars);
+
+      // --- TOP: Orbital Sunlit/Eclipse Diagram ---
+      const topH = Math.floor(h * 0.48);
+      const cx = w * 0.5;
+      const cy = topH * 0.52;
+      const orbR = Math.min(w * 0.34, topH * 0.38);
+      const earthR = orbR * 0.46;
+
+      // Sun rays from left
+      ctx.fillStyle = "rgba(251, 191, 36, 0.08)";
+      ctx.fillRect(0, 0, cx, topH);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.fillRect(cx, cy - earthR, w - cx, earthR * 2);
+
+      // Labels
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "700 11.5px sans-serif";
+      ctx.fillText("☀ 太阳光照方向 →", 16, 26);
+      ctx.fillStyle = "#94a3b8";
+      ctx.textAlign = "right";
+      ctx.fillText("☾ 地球阴影区（0 W 发电）", w - 16, 26);
+      ctx.textAlign = "left";
+
+      // Orbit ring colored by sunlit (5/8) and eclipse (3/8)
+      // Let angle go from -112.5 deg (sunlit start) clockwise 360 deg:
+      // 0..60 min = 225 deg sunlit (left/top/bottom), 60..96 min = 135 deg eclipse (right)
+      const startAng = -Math.PI * 0.625;
+      const eclipseStart = startAng + Math.PI * 1.25;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.6)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbR, startAng, eclipseStart);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.8)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbR, eclipseStart, startAng + Math.PI * 2);
+      ctx.stroke();
+
+      // Earth disc
+      const eGrad = ctx.createLinearGradient(cx - earthR, cy, cx + earthR, cy);
+      eGrad.addColorStop(0, "#38bdf8");
+      eGrad.addColorStop(0.5, "#1d4ed8");
+      eGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = eGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Satellite position
+      const satAng = startAng + (state.curMin / 96.0) * Math.PI * 2;
+      const sx = cx + Math.cos(satAng) * orbR;
+      const sy = cy + Math.sin(satAng) * orbR;
+      const slotIdx = Math.min(7, Math.floor(state.curMin / SLOT_MIN));
+      const inSun = slotIdx < 5;
+      const isOverflow = state.phase === "running" && inSun && state.soc >= CAP_WH - 0.05;
+
+      // Overflow sparks when full in sunlight
+      if (isOverflow) {
+        ctx.fillStyle = "#fde047";
+        ctx.font = "700 11px sans-serif";
+        ctx.fillText("满电 · 余量未储存", sx + 12, sy - 10);
+      }
+
+      // Satellite icon
+      ctx.fillStyle = state.phase === "failed" ? "#ef4444" : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = inSun ? "#fbbf24" : "#64748b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // --- BOTTOM: 8-Slot Battery SoC Graph ---
+      const gx = 48, gy = topH + 14, gw = w - 68, gh = h - topH - 42;
+      const slotW = gw / 8;
+
+      for (let i = 0; i < 8; i++) {
+        const bx = gx + i * slotW;
+        ctx.fillStyle = i < 5 ? "rgba(251, 191, 36, 0.08)" : "rgba(30, 41, 59, 0.72)";
+        ctx.fillRect(bx, gy, slotW, gh);
+        if (state.selected[i]) {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+          ctx.fillRect(bx + 2, gy + gh - 18, slotW - 4, 16);
+          ctx.fillStyle = "#7dd3fc";
+          ctx.font = "700 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("计算", bx + slotW / 2, gy + gh - 6);
+        }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.strokeRect(bx, gy, slotW, gh);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10.5px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`S${i + 1}`, bx + slotW / 2, gy + gh + 15);
+      }
+      ctx.textAlign = "left";
+
+      const xOfM = (m) => gx + (m / 96.0) * gw;
+      const yOfE = (e) => gy + gh - (e / CAP_WH) * gh;
+
+      // Y-axis ticks
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "10px monospace";
+      ctx.fillText("32Wh", 8, yOfE(32) + 4);
+      ctx.fillText("16Wh", 8, yOfE(16) + 4);
+      ctx.fillText("0 Wh", 8, yOfE(0) + 3);
+
+      // Ghost blackout curve
+      if (state.ghostCurve && state.ghostCurve.length > 1) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        state.ghostCurve.forEach((pt, idx) => {
+          const xx = xOfM(pt.min), yy = yOfE(pt.soc);
+          if (idx === 0) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Active curve
+      if (state.curve.length > 1) {
+        ctx.strokeStyle = state.phase === "failed" ? "#ef4444" : "#10b981";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        state.curve.forEach((pt, idx) => {
+          const xx = xOfM(pt.min), yy = yOfE(pt.soc);
+          if (idx === 0) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        });
+        ctx.stroke();
+
+        const last = state.curve[state.curve.length - 1];
+        ctx.fillStyle = state.phase === "failed" ? "#ef4444" : "#34d399";
+        ctx.beginPath();
+        ctx.arc(xOfM(last.min), yOfE(last.soc), 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    runBtn.addEventListener("click", startRun);
+    resetBtn.addEventListener("click", resetAll);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+        e.preventDefault();
+        startRun();
+      } else if (e.key === "r" || e.key === "R") {
+        resetAll();
+      }
+    });
+
+    renderSlotButtons();
+    updateTelemetry();
+    draw();
+  </script>
+</body>
+</html>

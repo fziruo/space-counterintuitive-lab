@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实验 01 · 飞到 600 公里高，为什么还会掉下来？ | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
+</head>
+<body>
+  <header class="lab-topbar" id="lab-topbar"></header>
+
+  <main class="lab-shell">
+    <div class="lab-grid">
+      <section class="card stage-card">
+        <div class="stage-header">
+          <div class="stage-title">
+            <span class="live-dot" id="live-dot"></span>
+            <span>飞行方向与绕地轨迹</span>
+          </div>
+          <div class="stage-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>当前轨迹</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>地球引力矢量</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>横向速度</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#64748b"></span>历史残影</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="sim-canvas"></canvas>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="tele-item">
+            <div class="tele-label">当前高度</div>
+            <div class="tele-val" id="t-alt">0 km</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">横向速度 v⊥</div>
+            <div class="tele-val accent" id="t-vt">0.00 km/s</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">当地重力加速度</div>
+            <div class="tele-val warn" id="t-grav">100% g₀</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">最高点 / 绕飞角度</div>
+            <div class="tele-val" id="t-sweep">0°</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card panel-card">
+        <div>
+          <div class="panel-kicker">01 · 绕地飞行</div>
+          <h1 class="panel-heading">飞到 600 公里高，为什么还会掉下来？</h1>
+          <p class="panel-lead">
+            假设飞船已到达 <strong>600 km</strong> 高度，点火后速度固定为 <strong>8.02 km/s</strong>。只改变速度方向，怎样才能绕地球一整圈？
+          </p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <div class="control-label-line">
+              <span>初始仰角（相对当地水平面）</span>
+              <span class="control-num" id="pitch-readout">90°（垂直向上）</span>
+            </div>
+            <input type="range" id="pitch-slider" min="0" max="90" step="1" value="90" />
+            <div class="range-ticks">
+              <span>0° 贴地平线横飞</span>
+              <span>45° 斜上</span>
+              <span>90° 垂直冲天</span>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-btn active" data-pitch="90">90° 垂直冲天</button>
+            <button class="preset-btn" data-pitch="45">45° 斜向上飞</button>
+            <button class="preset-btn" id="hint-preset" data-pitch="5">5° 几乎横着飞</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="launch-btn" type="button">
+              发射火箭 <span class="kbd-hint">Space</span>
+            </button>
+            <button class="btn btn-ghost" id="reset-btn" type="button">
+              清空重置 <span class="kbd-hint">R</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback-box info" id="feedback-box">
+          <strong>先按地面直觉试一次</strong>
+          默认设为 90° 垂直向上发射。别调参数，直接按 <strong>Space</strong> 看看飞船飞到几千公里高空后会发生什么。
+        </div>
+
+        <details class="principle-box">
+          <summary>原理、假设与资料</summary>
+          <div class="principle-body">
+            <p><strong>为什么横着飞能一直下落？</strong></p>
+            <p>飞船到达 600 km 高度时，引力仍约为地面的 84%。本关固定点火后的速度为 8.02 km/s。仰角越大，留给水平方向的速度越小。竖直抛出时，速度低于当地逃逸速度，飞船升到最高点后落回。</p>
+            <p>横向速度足够时，地球表面也在飞船下方弯去，飞船在下落中不断绕过地球。舱内的人和飞船一起自由落体，因而体验到失重。这里的 8.02 km/s 大于当地圆轨道速度，即使水平出发也会走椭圆。</p>
+            <div class="formula-chip">横向分量 = 8.02 × cos(仰角) km/s · 当地圆轨道速度约 7.56 km/s</div>
+            <p><strong>模型边界</strong>　上升过程仅为示意。点火后只考虑球形地球的引力，绕完一圈前高度降到 125 km 就判失败。这个阈值不预测烧蚀或坠毁。</p>
+            <p class="sources"><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA · 开普勒定律 ↗</a></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../shared.js"></script>
+  <script>
+    LabCore.renderTopbar("01");
+
+    const RE = 6371.0;
+    const MU = 398600.4418;
+    const PAD_ALT = 600.0;
+    const STAGE2_DV = 8.02; // km/s
+
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+    const stars = LabCore.makeStarfield(130, 101);
+    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+
+    const pitchSlider = document.getElementById("pitch-slider");
+    const pitchReadout = document.getElementById("pitch-readout");
+    const launchBtn = document.getElementById("launch-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
+    const hintPreset = document.getElementById("hint-preset");
+    const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+
+    const tAlt = document.getElementById("t-alt");
+    const tVt = document.getElementById("t-vt");
+    const tGrav = document.getElementById("t-grav");
+    const tSweep = document.getElementById("t-sweep");
+
+    let state = {
+      phase: "idle", // idle, ascent, coast, crashed, orbit
+      pitchDeg: 90,
+      ascentT: 0,
+      x: 0,
+      y: RE,
+      vx: 0,
+      vy: 0,
+      maxAlt: 0,
+      minAlt: 99999,
+      sweptRad: 0,
+      prevAng: 0,
+      trail: [],
+      ghosts: [],
+      attempts: 0,
+      rafId: null
+    };
+
+    function pitchLabel(deg) {
+      if (deg === 90) return "90°（垂直向上）";
+      if (deg <= 15) return `${deg}°（贴地平线横飞）`;
+      return `${deg}°（斜向上）`;
+    }
+
+    function setPitch(deg) {
+      state.pitchDeg = Math.max(0, Math.min(90, Number(deg)));
+      pitchSlider.value = state.pitchDeg;
+      pitchReadout.textContent = pitchLabel(state.pitchDeg);
+      presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.pitch) === state.pitchDeg));
+      if (state.phase === "idle") draw();
+    }
+
+    pitchSlider.addEventListener("input", () => setPitch(pitchSlider.value));
+    presetBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        setPitch(Number(b.dataset.pitch));
+        if (state.phase !== "idle") startLaunch();
+      });
+    });
+
+    function rk4Step(dt) {
+      const acc = (px, py) => {
+        const rr = Math.hypot(px, py);
+        const g = -MU / (rr * rr * rr);
+        return [g * px, g * py];
+      };
+      const { x, y, vx, vy } = state;
+      const [a1x, a1y] = acc(x, y);
+      const [a2x, a2y] = acc(x + 0.5 * dt * vx, y + 0.5 * dt * vy);
+      const k2vx = vx + 0.5 * dt * a1x, k2vy = vy + 0.5 * dt * a1y;
+      const [a3x, a3y] = acc(x + 0.5 * dt * k2vx, y + 0.5 * dt * k2vy);
+      const k3vx = vx + 0.5 * dt * a2x, k3vy = vy + 0.5 * dt * a2y;
+      const [a4x, a4y] = acc(x + dt * k3vx, y + dt * k3vy);
+      const k4vx = vx + dt * a3x, k4vy = vy + dt * a3y;
+
+      state.x += (dt / 6) * (vx + 2 * k2vx + 2 * k3vx + k4vx);
+      state.y += (dt / 6) * (vy + 2 * k2vy + 2 * k3vy + k4vy);
+      state.vx += (dt / 6) * (a1x + 2 * a2x + 2 * a3x + a4x);
+      state.vy += (dt / 6) * (a1y + 2 * a2y + 2 * a3y + a4y);
+    }
+
+    function updateTelemetry() {
+      const r = Math.hypot(state.x, state.y);
+      const alt = Math.max(0, r - RE);
+      const ux = state.x / r, uy = state.y / r;
+      const ex = uy, ey = -ux;
+      const vt = Math.abs(state.vx * ex + state.vy * ey);
+      const gRatio = (RE * RE) / (r * r) * 100;
+
+      tAlt.textContent = `${Math.round(alt).toLocaleString()} km`;
+      tVt.textContent = `${vt.toFixed(2)} km/s`;
+      tVt.className = "tele-val " + (vt >= 7.3 ? "ok" : vt >= 4.0 ? "accent" : "danger");
+      tGrav.textContent = `${gRatio.toFixed(1)}% g₀`;
+      tSweep.textContent = `${Math.round(state.maxAlt).toLocaleString()} km / ${Math.round(state.sweptRad * 180 / Math.PI)}°`;
+    }
+
+    function startLaunch() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      if (state.trail.length > 8) {
+        state.ghosts.push({
+          pts: state.trail.slice(),
+          won: state.phase === "orbit",
+          pitch: state.lastPitch
+        });
+        if (state.ghosts.length > 4) state.ghosts.shift();
+      }
+      state.lastPitch = state.pitchDeg;
+      state.phase = "ascent";
+      state.ascentT = 0;
+      state.x = 0;
+      state.y = RE;
+      state.vx = 0;
+      state.vy = 0;
+      state.maxAlt = 0;
+      state.minAlt = 99999;
+      state.sweptRad = 0;
+      state.prevAng = 0;
+      state.trail = [{ x: 0, y: RE }];
+      state.attempts += 1;
+      liveDot.classList.add("running");
+      launchBtn.textContent = "重新发射";
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>点火仰角 ${state.lastPitch}°</strong>上升段仅为示意。到达 600 km 后，观察轨迹能否绕过地球。`;
+      loop();
+    }
+
+    function resetAll() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.phase = "idle";
+      state.x = 0;
+      state.y = RE;
+      state.vx = 0;
+      state.vy = 0;
+      state.maxAlt = 0;
+      state.sweptRad = 0;
+      state.trail = [];
+      state.ghosts = [];
+      liveDot.classList.remove("running");
+      hintPreset.classList.remove("highlight");
+      setPitch(90);
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>先按地面直觉试一次</strong>默认设为 90° 垂直向上发射。别调参数，直接按 <strong>Space</strong> 看看飞船飞到几千公里高空后会发生什么。`;
+      updateTelemetry();
+      draw();
+    }
+
+    function finishRun(won) {
+      liveDot.classList.remove("running");
+      if (won) {
+        state.phase = "orbit";
+        LabCore.markComplete("01");
+        hintPreset.classList.remove("highlight");
+        feedbackBox.className = "feedback-box win";
+        feedbackBox.innerHTML = `
+          <strong>完成一圈！飞船一直在自由落体。</strong>
+          点火仰角 ${state.lastPitch}°，飞船在地球引力作用下不断下落，同时有足够的横向速度绕过地球。试着增大仰角，观察轨迹的最低点。
+          <div>${LabCore.nextLinkHtml("01")}</div>
+        `;
+      } else {
+        state.phase = "crashed";
+        hintPreset.classList.add("highlight");
+        const isVert = state.lastPitch >= 75;
+        feedbackBox.className = "feedback-box fail";
+        feedbackBox.innerHTML = isVert
+          ? `<strong>最高到了 ${Math.round(state.maxAlt).toLocaleString()} km，仍落回了高度下限。</strong>
+             600 km 处的引力仍约为地面的 84%。这次横向速度太小，无法绕行一圈。试试 <strong>5°</strong>。`
+          : `<strong>飞船降到了 125 km 的判定线。</strong>
+             仰角 ${state.lastPitch}° 时，速度更多地分给了向上的方向。把仰角调到 <strong>5°</strong>，比较两条轨迹。`;
+      }
+      updateTelemetry();
+      draw();
+    }
+
+    function loop() {
+      if (state.phase === "ascent") {
+        state.ascentT += 0.045;
+        const ease = 1 - Math.pow(1 - Math.min(1, state.ascentT), 2);
+        state.x = 0;
+        state.y = RE + PAD_ALT * ease;
+        state.vy = 2.6 * (1 - ease);
+        state.maxAlt = Math.max(state.maxAlt, state.y - RE);
+        state.trail.push({ x: state.x, y: state.y });
+        if (state.ascentT >= 1) {
+          const p = (state.lastPitch * Math.PI) / 180;
+          state.vx = STAGE2_DV * Math.cos(p);
+          state.vy = STAGE2_DV * Math.sin(p);
+          state.phase = "coast";
+          state.prevAng = Math.atan2(state.x, state.y);
+        }
+      } else if (state.phase === "coast") {
+        const subSteps = 12;
+        const dt = 3.6; // ~43s sim per frame -> 95min orbit in ~4 seconds!
+        for (let i = 0; i < subSteps; i++) {
+          rk4Step(dt);
+          const r = Math.hypot(state.x, state.y);
+          const alt = r - RE;
+          if (alt > state.maxAlt) state.maxAlt = alt;
+          if (alt < state.minAlt) state.minAlt = alt;
+          const ang = Math.atan2(state.x, state.y);
+          let da = ang - state.prevAng;
+          if (da < -Math.PI) da += Math.PI * 2;
+          if (da > Math.PI) da -= Math.PI * 2;
+          state.sweptRad += da;
+          state.prevAng = ang;
+
+          if (alt <= 125) {
+            state.trail.push({ x: state.x, y: state.y });
+            finishRun(false);
+            return;
+          }
+          if (state.sweptRad >= Math.PI * 2) {
+            state.trail.push({ x: state.x, y: state.y });
+            finishRun(true);
+            return;
+          }
+        }
+        state.trail.push({ x: state.x, y: state.y });
+        if (state.trail.length > 900) state.trail.shift();
+      }
+
+      updateTelemetry();
+      draw();
+      if (state.phase === "ascent" || state.phase === "coast") {
+        state.rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, label) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 6) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const ang = Math.atan2(dy, dx);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 8 * Math.cos(ang - 0.42), y2 - 8 * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - 8 * Math.cos(ang + 0.42), y2 - 8 * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      if (label) {
+        ctx.font = "600 11px sans-serif";
+        ctx.fillText(label, x2 + 6, y2 + 4);
+      }
+      ctx.restore();
+    }
+
+    function draw() {
+      const { width: w, height: h } = view.getSize();
+      LabCore.drawStarfield(ctx, w, h, stars);
+
+      // Fit earth + up to ~16000 km radius comfortably
+      const maxExtent = 16500;
+      const scale = Math.min(w, h) * 0.46 / maxExtent;
+      const cx = w * 0.5;
+      const cy = h * 0.58;
+
+      const toScreen = (px, py) => [cx + px * scale, cy - py * scale];
+
+      // Atmosphere glow
+      const earthR = RE * scale;
+      const atmoGrad = ctx.createRadialGradient(cx, cy, earthR * 0.96, cx, cy, earthR * 1.16);
+      atmoGrad.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+      atmoGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = atmoGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR * 1.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Target 600 km reference ring
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, (RE + PAD_ALT) * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Earth body
+      const eGrad = ctx.createRadialGradient(cx - earthR * 0.3, cy - earthR * 0.3, earthR * 0.1, cx, cy, earthR);
+      eGrad.addColorStop(0, "#3b82f6");
+      eGrad.addColorStop(0.65, "#1d4ed8");
+      eGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = eGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = "600 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("地球", cx, cy + 4);
+      ctx.font = "11px monospace";
+      ctx.fillStyle = "rgba(148, 163, 184, 0.85)";
+      ctx.fillText("600 km 高度", cx, cy - (RE + PAD_ALT) * scale - 10);
+      ctx.textAlign = "left";
+
+      // Ghost trails
+      state.ghosts.forEach((g) => {
+        ctx.save();
+        ctx.strokeStyle = g.won ? "rgba(16, 185, 129, 0.32)" : "rgba(248, 113, 113, 0.28)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        g.pts.forEach((pt, idx) => {
+          const [sx, sy] = toScreen(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Aim preview arrow when idle
+      if (state.phase === "idle") {
+        const [sx, sy] = toScreen(0, RE + PAD_ALT);
+        const p = (state.pitchDeg * Math.PI) / 180;
+        const len = 56;
+        drawArrow(sx, sy, sx + len * Math.cos(p), sy - len * Math.sin(p), "#fbbf24", `初始方向 ${state.pitchDeg}°`);
+      }
+
+      // Active trail
+      if (state.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = state.phase === "orbit" ? "#10b981" : state.phase === "crashed" ? "#ef4444" : "#38bdf8";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        state.trail.forEach((pt, idx) => {
+          const [sx, sy] = toScreen(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rocket + live vectors
+      const [rx, ry] = toScreen(state.x, state.y);
+      if (state.phase === "coast" || state.phase === "orbit") {
+        const r = Math.hypot(state.x, state.y);
+        const ux = state.x / r, uy = state.y / r;
+        const gScale = 44 * (RE * RE) / (r * r);
+        drawArrow(rx, ry, rx - ux * gScale, ry + uy * gScale, "#ef4444", "引力");
+        const ex = uy, ey = -ux;
+        const vt = state.vx * ex + state.vy * ey;
+        const vScale = vt * 6.0;
+        if (Math.abs(vScale) > 5) {
+          drawArrow(rx, ry, rx + ex * vScale, ry - ey * vScale, "#10b981", "v⊥");
+        }
+      }
+
+      ctx.fillStyle = state.phase === "crashed" ? "#ef4444" : "#ffffff";
+      ctx.beginPath();
+      ctx.arc(rx, ry, 5, 0, Math.PI * 2);
+      ctx.fill();
+      if (state.phase === "crashed") {
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    launchBtn.addEventListener("click", startLaunch);
+    resetBtn.addEventListener("click", resetAll);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+        e.preventDefault();
+        startLaunch();
+      } else if (e.key === "r" || e.key === "R") {
+        resetAll();
+      }
+    });
+
+    setPitch(90);
+    updateTelemetry();
+    draw();
+  </script>
+</body>
+</html>

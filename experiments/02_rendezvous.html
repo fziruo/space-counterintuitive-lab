@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>实验 02 · 追前面的卫星，先加速还是先减速？ | 航天反直觉实验室</title>
+  <link rel="stylesheet" href="../shared.css" />
+</head>
+<body>
+  <header class="lab-topbar" id="lab-topbar"></header>
+
+  <main class="lab-shell">
+    <div class="lab-grid">
+      <section class="card stage-card">
+        <div class="stage-header">
+          <div class="stage-title">
+            <span class="live-dot" id="live-dot"></span>
+            <span>两星相距多远 · 初始轨道高度 2,000 km</span>
+          </div>
+          <div class="stage-legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:#fbbf24"></span>目标前星（领先 30°）</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8"></span>你的追踪星</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>减速降轨</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:#ef4444"></span>升轨落后</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="sim-canvas"></canvas>
+        </div>
+
+        <div class="telemetry-bar">
+          <div class="tele-item">
+            <div class="tele-label">两星直线距离</div>
+            <div class="tele-val accent" id="t-dist">4,333 km</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">追踪星瞬时速度</div>
+            <div class="tele-val" id="t-vel">6.90 km/s</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">当前高度</div>
+            <div class="tele-val" id="t-alt">2,000 km</div>
+          </div>
+          <div class="tele-item">
+            <div class="tele-label">绕飞进度（一圈）</div>
+            <div class="tele-val" id="t-prog">0%</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card panel-card">
+        <div>
+          <div class="panel-kicker">01 · 绕地飞行</div>
+          <h1 class="panel-heading">追前面的卫星，先加速还是先减速？</h1>
+          <p class="panel-lead">
+            两颗卫星在同一条 2,000 km 高的圆轨道上，前星领先 30°。你只能沿切线点火一次。等你的卫星绕回起点时，能让两星<strong>相距不超过 250 km</strong>吗？
+          </p>
+        </div>
+
+        <div class="control-group">
+          <div class="control-row">
+            <div class="control-label-line">
+              <span>起点切向速度增量 Δv</span>
+              <span class="control-num" id="dv-readout">+210 m/s（加速追击）</span>
+            </div>
+            <input type="range" id="dv-slider" min="-500" max="350" step="10" value="210" />
+            <div class="range-ticks">
+              <span>-500 猛刹车</span>
+              <span>0 保持原速</span>
+              <span>+350 猛加速</span>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <button class="preset-btn active" data-dv="210">加速 +210 m/s</button>
+            <button class="preset-btn" data-dv="0">保持原速</button>
+            <button class="preset-btn" id="hint-preset" data-dv="-210">减速 -210 m/s</button>
+            <button class="preset-btn" data-dv="-480">极限 -480 m/s</button>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="launch-btn" type="button">
+              起点点火 <span class="kbd-hint">Space</span>
+            </button>
+            <button class="btn btn-ghost" id="reset-btn" type="button">
+              清空重置 <span class="kbd-hint">R</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback-box info" id="feedback-box">
+          <strong>先按开车直觉试一次</strong>
+          默认设为 <strong>加速 +210 m/s</strong>。直接按 <strong>Space</strong> 踩油门追上去，看看绕一圈后你离前星是更近了还是更远了。
+        </div>
+
+        <details class="principle-box">
+          <summary>原理、假设与资料</summary>
+          <div class="principle-body">
+            <p><strong>减速以后，为什么能更早绕回来？</strong></p>
+            <p>你和前星最初都在 2,000 km 高的圆轨道上，相差 30°。保持速度时，两星周期相同，间距不变。向前加速会抬高远地点，拉长周期。</p>
+            <p>反向点火会让你暂时更落后，却降低了近地点、缩短了周期。若你绕一圈时前星恰好飞了 330°，两星就会同时回到你的出发点。减得过多会错过目标，甚至触及高度下限。</p>
+            <div class="formula-chip">周期 T = 2π√(a³/μ) · a 为半长轴，μ 为地球引力参数</div>
+            <p><strong>模型边界</strong>　简化为同一平面内的一次瞬时变速。高度降至 130 km 即判失败。成功只要求你绕完一圈时两星相距不超过 250 km，实际交会还要控制相对速度。</p>
+            <p class="sources"><a href="https://science.nasa.gov/solar-system/orbits-and-keplers-laws/" target="_blank" rel="noopener noreferrer">NASA · 开普勒定律 ↗</a></p>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../shared.js"></script>
+  <script>
+    LabCore.renderTopbar("02");
+
+    const RE = 6371.0;
+    const MU = 398600.4418;
+    const R0 = RE + 2000.0;
+    const V0 = Math.sqrt(MU / R0); // ~6.9002 km/s
+    const T0 = 2 * Math.PI * Math.sqrt(R0 * R0 * R0 / MU); // ~7621 s
+    const LEAD_RAD = (30 * Math.PI) / 180;
+
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+    const stars = LabCore.makeStarfield(130, 202);
+    const view = LabCore.bindHiDPICanvas(canvas, () => draw());
+
+    const dvSlider = document.getElementById("dv-slider");
+    const dvReadout = document.getElementById("dv-readout");
+    const launchBtn = document.getElementById("launch-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const feedbackBox = document.getElementById("feedback-box");
+    const liveDot = document.getElementById("live-dot");
+    const hintPreset = document.getElementById("hint-preset");
+    const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+
+    const tDist = document.getElementById("t-dist");
+    const tVel = document.getElementById("t-vel");
+    const tAlt = document.getElementById("t-alt");
+    const tProg = document.getElementById("t-prog");
+
+    let state = {
+      phase: "idle", // idle, running, done, burned
+      dv: 210, // m/s
+      lastDv: 210,
+      simT: 0,
+      // chaser starts at angle 0 (right side (R0, 0)), moving CCW (0, +V0)
+      x: R0,
+      y: 0,
+      vx: 0,
+      vy: V0,
+      targetAng: LEAD_RAD,
+      swept: 0,
+      prevAng: 0,
+      minDist: 99999,
+      maxVel: V0,
+      trail: [],
+      ghosts: [],
+      rafId: null
+    };
+
+    function dvLabel(v) {
+      if (v > 0) return `+${v} m/s（加速升轨）`;
+      if (v < 0) return `${v} m/s（减速降轨）`;
+      return `0 m/s（保持原速）`;
+    }
+
+    function setDv(val) {
+      state.dv = Math.max(-500, Math.min(350, Number(val)));
+      dvSlider.value = state.dv;
+      dvReadout.textContent = dvLabel(state.dv);
+      presetBtns.forEach((b) => b.classList.toggle("active", Number(b.dataset.dv) === state.dv));
+      if (state.phase === "idle") draw();
+    }
+
+    dvSlider.addEventListener("input", () => setDv(dvSlider.value));
+    presetBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        setDv(Number(b.dataset.dv));
+        if (state.phase !== "idle") startRun();
+      });
+    });
+
+    function rk4Step(dt) {
+      const acc = (px, py) => {
+        const rr = Math.hypot(px, py);
+        const g = -MU / (rr * rr * rr);
+        return [g * px, g * py];
+      };
+      const { x, y, vx, vy } = state;
+      const [a1x, a1y] = acc(x, y);
+      const [a2x, a2y] = acc(x + 0.5 * dt * vx, y + 0.5 * dt * vy);
+      const k2vx = vx + 0.5 * dt * a1x, k2vy = vy + 0.5 * dt * a1y;
+      const [a3x, a3y] = acc(x + 0.5 * dt * k2vx, y + 0.5 * dt * k2vy);
+      const k3vx = vx + 0.5 * dt * a2x, k3vy = vy + 0.5 * dt * a2y;
+      const [a4x, a4y] = acc(x + dt * k3vx, y + dt * k3vy);
+      const k4vx = vx + dt * a3x, k4vy = vy + dt * a3y;
+
+      state.x += (dt / 6) * (vx + 2 * k2vx + 2 * k3vx + k4vx);
+      state.y += (dt / 6) * (vy + 2 * k2vy + 2 * k3vy + k4vy);
+      state.vx += (dt / 6) * (a1x + 2 * a2x + 2 * a3x + a4x);
+      state.vy += (dt / 6) * (a1y + 2 * a2y + 2 * a3y + a4y);
+    }
+
+    function currentDist() {
+      const tx = R0 * Math.cos(state.targetAng);
+      const ty = R0 * Math.sin(state.targetAng);
+      return Math.hypot(state.x - tx, state.y - ty);
+    }
+
+    function updateTelemetry() {
+      const dist = currentDist();
+      const spd = Math.hypot(state.vx, state.vy);
+      const alt = Math.max(0, Math.hypot(state.x, state.y) - RE);
+      const pct = Math.min(100, (state.swept / (Math.PI * 2)) * 100);
+
+      tDist.textContent = `${Math.round(dist).toLocaleString()} km`;
+      tDist.className = "tele-val " + (dist <= 250 ? "ok" : dist > 5000 ? "danger" : "accent");
+      tVel.textContent = `${spd.toFixed(2)} km/s`;
+      tVel.className = "tele-val " + (spd > V0 + 0.05 ? "ok" : spd < V0 - 0.05 ? "danger" : "");
+      tAlt.textContent = `${Math.round(alt).toLocaleString()} km`;
+      tProg.textContent = `${Math.round(pct)}%`;
+    }
+
+    function startRun() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      if (state.trail.length > 10) {
+        state.ghosts.push({
+          pts: state.trail.slice(),
+          color: state.lastDv < 0 ? "rgba(16, 185, 129, 0.35)" : "rgba(239, 68, 68, 0.32)"
+        });
+        if (state.ghosts.length > 4) state.ghosts.shift();
+      }
+      state.lastDv = state.dv;
+      state.phase = "running";
+      state.simT = 0;
+      state.x = R0;
+      state.y = 0;
+      state.vx = 0;
+      state.vy = V0 + state.dv / 1000.0;
+      state.targetAng = LEAD_RAD;
+      state.swept = 0;
+      state.prevAng = 0;
+      state.minDist = currentDist();
+      state.maxVel = state.vy;
+      state.trail = [{ x: state.x, y: state.y }];
+      liveDot.classList.add("running");
+      launchBtn.textContent = "重新点火";
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>已施加 Δv = ${state.dv >= 0 ? "+" : ""}${state.dv} m/s</strong>观察轨道半径与瞬时速度变化，等飞船绕完一圈回到起点位置……`;
+      loop();
+    }
+
+    function resetAll() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.phase = "idle";
+      state.x = R0;
+      state.y = 0;
+      state.vx = 0;
+      state.vy = V0;
+      state.targetAng = LEAD_RAD;
+      state.swept = 0;
+      state.trail = [];
+      state.ghosts = [];
+      liveDot.classList.remove("running");
+      hintPreset.classList.remove("highlight");
+      setDv(210);
+      feedbackBox.className = "feedback-box info";
+      feedbackBox.innerHTML = `<strong>先按开车直觉试一次</strong>默认设为 <strong>加速 +210 m/s</strong>。直接按 <strong>Space</strong> 踩油门追上去，看看绕一圈后你离前星是更近了还是更远了。`;
+      updateTelemetry();
+      draw();
+    }
+
+    function finishRun(outcome) {
+      liveDot.classList.remove("running");
+      const dist = Math.round(currentDist());
+      if (outcome === "burned") {
+        state.phase = "burned";
+        feedbackBox.className = "feedback-box fail";
+        feedbackBox.innerHTML = `<strong>降得太低，触及 130 km 高度下限。</strong>这次减速了 ${Math.abs(state.lastDv)} m/s。把减速量调小到 210 m/s，比较两次的近地点。`;
+      } else if (currentDist() <= 250) {
+        state.phase = "done";
+        LabCore.markComplete("02");
+        hintPreset.classList.remove("highlight");
+        feedbackBox.className = "feedback-box win";
+        feedbackBox.innerHTML = `
+          <strong>达到距离目标！绕完一圈相距 ${dist} km</strong>
+          你的轨道周期缩短，近地点速度达到 ${state.maxVel.toFixed(2)} km/s。两星在位置上接近了，但速度仍有差别。
+          <div>${LabCore.nextLinkHtml("02")}</div>
+        `;
+      } else {
+        state.phase = "done";
+        hintPreset.classList.add("highlight");
+        if (state.lastDv > 0) {
+          feedbackBox.className = "feedback-box fail";
+          feedbackBox.innerHTML = `<strong>飞完一圈后相距 ${dist.toLocaleString()} km，比出发时更远。</strong>
+            加速抬高了远地点，也延长了绕行周期。试试 <strong>减速 210 m/s</strong>，观察前星在这段时间里飞了多远。`;
+        } else if (state.lastDv === 0) {
+          feedbackBox.className = "feedback-box warn";
+          feedbackBox.innerHTML = `<strong>相距 ${dist.toLocaleString()} km，基本不变。</strong>两星周期相同，夹角保持在 30°。试试减速 210 m/s。`;
+        } else {
+          feedbackBox.className = "feedback-box warn";
+          feedbackBox.innerHTML = `<strong>方向对了，但火候差一点！一圈后相距 ${dist.toLocaleString()} km</strong>
+            ${state.lastDv < -210 ? "刹车略猛、提前冲过头了，调到 -210 m/s 左右可进一步缩小距离。" : "刹车还不够，调到 -210 m/s 左右就能一圈追上。"}`;
+        }
+      }
+      updateTelemetry();
+      draw();
+    }
+
+    function loop() {
+      const subSteps = 10;
+      const dt = 3.2; // ~32s per frame -> ~4 sec per full orbit
+      for (let i = 0; i < subSteps; i++) {
+        rk4Step(dt);
+        state.simT += dt;
+        state.targetAng = LEAD_RAD + (2 * Math.PI * state.simT) / T0;
+        const r = Math.hypot(state.x, state.y);
+        const spd = Math.hypot(state.vx, state.vy);
+        if (spd > state.maxVel) state.maxVel = spd;
+        if (r - RE <= 130) {
+          state.trail.push({ x: state.x, y: state.y });
+          finishRun("burned");
+          return;
+        }
+        const ang = Math.atan2(state.y, state.x);
+        let da = ang - state.prevAng;
+        if (da < -Math.PI) da += Math.PI * 2;
+        if (da > Math.PI) da -= Math.PI * 2;
+        state.swept += da;
+        state.prevAng = ang;
+        if (state.swept >= Math.PI * 2) {
+          state.trail.push({ x: state.x, y: state.y });
+          finishRun("orbit");
+          return;
+        }
+      }
+      state.trail.push({ x: state.x, y: state.y });
+      updateTelemetry();
+      draw();
+      state.rafId = requestAnimationFrame(loop);
+    }
+
+    function draw() {
+      const { width: w, height: h } = view.getSize();
+      LabCore.drawStarfield(ctx, w, h, stars);
+
+      const maxR = R0 * 1.48;
+      const scale = (Math.min(w, h) * 0.45) / maxR;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const toScreen = (px, py) => [cx + px * scale, cy - py * scale];
+
+      // Earth + atmosphere
+      const earthR = RE * scale;
+      ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, (RE + 140) * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      const eGrad = ctx.createRadialGradient(cx - earthR * 0.25, cy - earthR * 0.25, earthR * 0.1, cx, cy, earthR);
+      eGrad.addColorStop(0, "#3b82f6");
+      eGrad.addColorStop(0.7, "#1e3a8a");
+      eGrad.addColorStop(1, "#0f172a");
+      ctx.fillStyle = eGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      ctx.font = "600 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("地球", cx, cy + 4);
+      ctx.textAlign = "left";
+
+      // Reference 2000 km circular orbit
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.42)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R0 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Start marker
+      const [sx0, sy0] = toScreen(R0, 0);
+      ctx.fillStyle = "rgba(148, 163, 184, 0.8)";
+      ctx.beginPath();
+      ctx.arc(sx0, sy0, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "11px sans-serif";
+      ctx.fillText("点火起点", sx0 + 8, sy0 + 4);
+
+      // Ghost orbits
+      state.ghosts.forEach((g) => {
+        ctx.save();
+        ctx.strokeStyle = g.color;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        g.pts.forEach((p, idx) => {
+          const [px, py] = toScreen(p.x, p.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Active chaser trail
+      if (state.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = state.lastDv < 0 ? "#10b981" : state.lastDv > 0 ? "#ef4444" : "#38bdf8";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        state.trail.forEach((p, idx) => {
+          const [px, py] = toScreen(p.x, p.y);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Target satellite
+      const tx = R0 * Math.cos(state.targetAng);
+      const ty = R0 * Math.sin(state.targetAng);
+      const [stx, sty] = toScreen(tx, ty);
+      const [scx, scy] = toScreen(state.x, state.y);
+
+      // Distance line
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.beginPath();
+      ctx.moveTo(scx, scy);
+      ctx.lineTo(stx, sty);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(stx, sty, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "700 11.5px sans-serif";
+      ctx.fillText("前星", stx + 9, sty - 4);
+
+      // Chaser satellite
+      ctx.fillStyle = state.phase === "burned" ? "#ef4444" : "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(scx, scy, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("你的飞船", scx + 10, scy + 14);
+    }
+
+    launchBtn.addEventListener("click", startRun);
+    resetBtn.addEventListener("click", resetAll);
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && e.target.tagName !== "INPUT") {
+        e.preventDefault();
+        startRun();
+      } else if (e.key === "r" || e.key === "R") {
+        resetAll();
+      }
+    });
+
+    setDv(210);
+    updateTelemetry();
+    draw();
+  </script>
+</body>
+</html>
